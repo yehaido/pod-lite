@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto';
+import { createHash, createPublicKey, generateKeyPairSync, sign as cryptoSign, verify as cryptoVerify } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -309,27 +309,54 @@ test('RFC 6962 inclusion proof reconstruction matches a synthetic tree', () => {
 });
 
 function mockRekorFetch(leafIndex = 3) {
-  return async (_url, options) => {
+  const { privateKey: logKey, publicKey: logPublic } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const logPublicPem = logPublic.export({ type: 'spki', format: 'pem' });
+  const logKeySha256 = sha256Hex(logPublic.export({ type: 'spki', format: 'der' }));
+  const logKeyHash = logKeySha256.slice(0, 8);
+  const integratedTime = 1_765_000_000;
+  return async (url, options = {}) => {
+    if (!options.method || options.method === 'GET') {
+      if (String(url).endsWith('/api/v1/log/publicKey')) {
+        return { ok: true, status: 200, text: async () => logPublicPem };
+      }
+      throw new Error(`unexpected GET ${url}`);
+    }
     const proposal = JSON.parse(options.body);
     const body = Buffer.from(JSON.stringify(proposal));
     const leaves = [0, 1, 2, 3, 4, 5, 6, 7].map((index) =>
       index === leafIndex ? hashLeaf(body) : hashLeaf(Buffer.from(`other-${index}`)));
     const levels = buildPerfectTree(leaves);
+    const rootHash = levels.at(-1)[0];
+    const treeSize = 8;
+    const setPayload = {
+      body: body.toString('base64'),
+      integratedTime,
+      logID: logKeySha256,
+      logIndex: leafIndex,
+    };
+    const signedEntryTimestamp = cryptoSign(
+      'sha256',
+      Buffer.from(canonicalize(setPayload), 'utf8'),
+      logKey,
+    ).toString('base64');
+    const noteText = `rekor.sigstage.dev - 1\n${treeSize}\n${Buffer.from(rootHash, 'hex').toString('base64')}\n`;
+    const noteSignature = cryptoSign('sha256', Buffer.from(noteText, 'utf8'), logKey);
+    const checkpoint = `${noteText}\n— rekor.sigstage.dev ${Buffer.concat([Buffer.from(logKeyHash, 'hex'), noteSignature]).toString('base64')}\n`;
     const data = {
       'mock-uuid-1234': {
         body: body.toString('base64'),
-        integratedTime: 1_765_000_000,
-        logID: 'mock-log',
+        integratedTime,
+        logID: logKeySha256,
         logIndex: leafIndex,
         verification: {
           inclusionProof: {
             hashes: proofFor(levels, leafIndex),
-            rootHash: levels.at(-1)[0],
-            treeSize: 8,
+            rootHash,
+            treeSize,
             logIndex: leafIndex,
-            checkpoint: 'mock-checkpoint',
+            checkpoint,
           },
-          signedEntryTimestamp: null,
+          signedEntryTimestamp,
         },
       },
     };
@@ -389,6 +416,17 @@ test('Rekor anchor: dry-run proposal, mock log entry, verification and tamper de
   bodyJson.spec.signature.content = Buffer.from('forged signature').toString('base64');
   badBody.rekor.body = Buffer.from(JSON.stringify(bodyJson)).toString('base64');
   assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: badBody })).ok, false);
+
+  const badSet = structuredClone(anchored.anchor);
+  badSet.rekor.signedEntryTimestamp = Buffer.from('forged set').toString('base64');
+  assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: badSet })).ok, false);
+
+  const badCheckpoint = structuredClone(anchored.anchor);
+  badCheckpoint.rekor.inclusionProof.checkpoint = badCheckpoint.rekor.inclusionProof.checkpoint.replace(
+    /\n([A-Za-z0-9+/=]+)\n\n/,
+    `\n${Buffer.from('00'.repeat(32), 'hex').toString('base64')}\n\n`,
+  );
+  assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: badCheckpoint })).ok, false);
 
   await writeFile(sealed.manifestPath, `${manifestBytes.toString('utf8')}\n`, 'utf8');
   assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: anchored.anchor })).ok, false);

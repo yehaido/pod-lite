@@ -123,15 +123,18 @@ pod verify latest --online --require-anchor
 pod anchor-verify latest --online      # 单看锚定：签名 + Merkle 包含证明 + 在线回查
 ```
 
-锚定文件在 `.pod/anchors/<manifest-short>.json`，包含：Rekor URL、UUID、logIndex、integratedTime、条目 body、SET、inclusion proof、anchor 公钥。验证覆盖：
+锚定文件在 `.pod/anchors/<manifest-short>.json`，包含：Rekor URL、UUID、logIndex、integratedTime、条目 body、**日志公钥**、SET（signed entry timestamp）、checkpoint、inclusion proof、anchor 公钥。验证覆盖：
 
 1. 锚定记录的 manifest 哈希 = 当前 manifest 文件 sha256；
 2. Rekor 条目里的摘要一致，且条目公钥 = anchor key；
 3. ECDSA 签名对 manifest 字节校验通过；
-4. RFC 6962 Merkle 包含证明重建出的 root hash 与证明一致；
-5. `--online` 额外回查 Rekor API，确认该 UUID 的条目 body 未变。
+4. 日志公钥的 SPKI sha256 = Rekor 条目 `logID`，且与 checkpoint 内嵌的 4 字节 key hash 一致；
+5. **SET 验签**：日志公钥对 canonical JSON（body/integratedTime/logID/logIndex）的 ECDSA-SHA256 签名；
+6. **checkpoint 验签**：日志公钥对 signed note 文本的签名，并确认 checkpoint 的 treeSize / rootHash 与 inclusion proof 一致；
+7. RFC 6962 Merkle 包含证明重建出的 root hash 与证明一致；
+8. `--online` 额外回查 Rekor API，确认该 UUID 的条目 body 未变、当前日志公钥与锚定时一致。
 
-**限制（诚实声明）**：当前版本验证包含证明的数学正确性，但尚未验证 Rekor checkpoint / SET 的日志签名（`/api/v1/log/publicKey` + STH 验证是下一步）；因此它证明"某日志条目存在且与凭证一致"，还不构成端到端的透明日志无分裂证明。锚定会把 manifest 元数据（路径、哈希、审批文本）公开到公共日志，敏感项目请使用自建 Rekor 或先脱敏。
+**信任边界（诚实声明）**：PoD 在锚定时通过 HTTPS 从 Rekor 拉取日志公钥并写入锚定记录，验证时用该公钥校验 SET 与 checkpoint；这能证明条目确由该日志签名、且包含证明与签名 checkpoint 一致，但**尚未接入 Sigstore TUF 信任根，也没有 witness cosignature**——如果首次拉取日志公钥时 TLS/服务端已被攻破，仍可能被误导。生产级锚定建议固定已知 logID / TUF 根并做多日志交叉见证。另外锚定会把 manifest 元数据（路径、哈希、审批文本）公开到公共日志，敏感项目请使用自建 Rekor 或先脱敏。
 
 ## 多签审批链
 
@@ -162,7 +165,7 @@ pod approvals latest
 - **DSH 插件已安装并实时采集**本工作区会话：`usage` / `tool_call` / `tool_result` / `turn_end` 记录持续写入 `.pod/events.jsonl`。
 - `node scripts/verify-live-capture.mjs .pod/events.jsonl`：独立校验事件流结构、callId 配对、以及完整参数预览的 sha256 重算。
 - 示例凭证 [`examples/demo/manifest.json`](examples/demo/manifest.json) 可离线 `pod verify`，篡改任一产物会得到 3 项失败并以退出码 1 结束。
-- **Rekor 锚定已实测**：`.pod/anchors/` 中保存 staging 日志条目；`pod verify --online --require-anchor` 可通过。
+- **Rekor 锚定已实测**：`.pod/anchors/` 中保存 staging 日志条目；SET、checkpoint 签名、RFC 6962 包含证明、在线回查全部通过；`pod verify --online --require-anchor` 可通过。
 - **多签已实测**：两名审批人（reviewer + maintainer）的签名链满足 threshold=2 策略。
 
 ## 目录结构
@@ -197,9 +200,9 @@ pod/
 - [x] DSH Host 插件（会话事件采集）
 - [x] 单元 + 端到端测试
 - [x] GitHub Action 模板
-- [x] Sigstore/Rekor 锚定（MVP：hashedrekord + 包含证明校验）
+- [x] Sigstore/Rekor 锚定（hashedrekord + SET + checkpoint + 包含证明校验）
 - [x] 多签审批链（阈值 + 必需角色 + 防重排/防改策略）
-- [ ] Rekor checkpoint + SET 日志签名验证
+- [ ] Sigstore TUF 信任根 / 日志公钥轮换 / witness cosignature
 - [ ] 多签审批的团队身份治理 UI / SSO
 - [ ] `pod verify --replay` 的更强隔离（容器/临时 git worktree）
 - [ ] PoD 徽章与 Orca / OpenWorker / DSH 插件市场集成

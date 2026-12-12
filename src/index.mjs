@@ -63,6 +63,7 @@ export {
   hashLeaf,
   loadAnchor,
   verifyAnchor,
+  verifyCheckpoint,
 } from './core/rekor.mjs';
 export {
   approvalChainPath,

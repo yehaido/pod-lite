@@ -9,6 +9,7 @@ import {
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sha256Hex } from './hash.mjs';
+import { canonicalize } from './canonical.mjs';
 import { PodError, statePaths } from './manifest.mjs';
 
 /**
@@ -118,6 +119,11 @@ export async function anchorManifest({ root, manifestPath, manifest, url = defau
     return { proposal, anchor: null, anchorPath: anchorPath(root, manifest.id), manifestFileSha256 };
   }
 
+  // Fetch the log's public key before uploading: SET and checkpoint
+  // verification both need it, and a failed upload should leave no orphan.
+  const logPublicKeyPem = await fetchLogPublicKey(url, fetchImpl);
+  const logKeySha256 = sha256Hex(createPublicKey(logPublicKeyPem).export({ type: 'spki', format: 'der' }));
+
   let posted;
   try {
     posted = await postEntry(url, proposal, fetchImpl);
@@ -154,6 +160,9 @@ export async function anchorManifest({ root, manifestPath, manifest, url = defau
       publicKeyPem: key.publicPem,
       fingerprint: key.fingerprint,
     },
+    logPublicKeyPem,
+    logKeySha256,
+    logKeyHash: logKeySha256.slice(0, 8),
     rekor: {
       uuid: posted.uuid,
       logIndex: Number(entry.logIndex),
@@ -233,6 +242,69 @@ export async function verifyAnchor({ manifest, manifestPath, anchor, online = fa
     keyOk = false;
   }
   add('anchor:public-key', keyOk, keyOk ? 'entry key matches anchor key' : 'entry key differs from anchor key');
+
+  // --- log key, SET, and checkpoint -------------------------------------
+  let logKeyPem = typeof anchor.logPublicKeyPem === 'string' ? anchor.logPublicKeyPem : null;
+  let onlineLogKeyPem = null;
+  if (online) {
+    try {
+      onlineLogKeyPem = await fetchLogPublicKey(anchor.rekorUrl, fetchImpl);
+      const normalized = normalizePem(logKeyPem);
+      const current = normalizePem(onlineLogKeyPem);
+      if (!normalized) {
+        logKeyPem = onlineLogKeyPem;
+        add('anchor:online-log-key', true, 'fetched current log key (anchor recorded none)');
+      } else {
+        add('anchor:online-log-key', normalized === current, normalized === current ? 'current log key matches' : 'log key rotated since anchoring');
+      }
+    } catch (error) {
+      add('anchor:online-log-key', false, causeMessage(error));
+    }
+  }
+
+  let logKeyDerHex = null;
+  try {
+    if (!logKeyPem) throw new Error('anchor has no recorded log public key; re-anchor or use --online');
+    logKeyDerHex = sha256Hex(createPublicKey(logKeyPem).export({ type: 'spki', format: 'der' }));
+    add('anchor:log-key', true, `key ${logKeyDerHex.slice(0, 12)}`);
+  } catch (error) {
+    add('anchor:log-key', false, causeMessage(error));
+  }
+  add('anchor:log-id', Boolean(logKeyDerHex) && String(anchor.rekor.logID ?? '').toLowerCase() === logKeyDerHex,
+    `${String(anchor.rekor.logID ?? '').slice(0, 12)} vs ${String(logKeyDerHex ?? '').slice(0, 12)}`);
+
+  let setOk = false;
+  try {
+    if (!logKeyPem || !anchor.rekor.signedEntryTimestamp) throw new Error('missing SET or log key');
+    const payload = {
+      body: anchor.rekor.body,
+      integratedTime: Number(anchor.rekor.integratedTime),
+      logID: String(anchor.rekor.logID ?? ''),
+      logIndex: Number(anchor.rekor.logIndex),
+    };
+    setOk = cryptoVerify(
+      'sha256',
+      Buffer.from(canonicalize(payload), 'utf8'),
+      createPublicKey(logKeyPem),
+      Buffer.from(anchor.rekor.signedEntryTimestamp, 'base64'),
+    );
+    add('anchor:set', setOk, setOk ? 'signed by log key' : 'SET signature mismatch');
+  } catch (error) {
+    add('anchor:set', false, causeMessage(error));
+  }
+
+  try {
+    if (!logKeyPem) throw new Error('missing log key');
+    const checkpoint = verifyCheckpoint(
+      anchor.rekor.inclusionProof?.checkpoint,
+      logKeyPem,
+      String(anchor.rekor.inclusionProof?.rootHash ?? '').toLowerCase(),
+      Number(anchor.rekor.inclusionProof?.treeSize ?? -1),
+    );
+    add('anchor:checkpoint', checkpoint.ok, checkpoint.detail);
+  } catch (error) {
+    add('anchor:checkpoint', false, causeMessage(error));
+  }
 
   let proofOk = false;
   let treeSize = null;
@@ -355,4 +427,81 @@ function extractRekorMessage(text) {
   } catch {
     return text.slice(0, 300);
   }
+}
+
+async function fetchLogPublicKey(url, fetchImpl = fetch) {
+  const endpoint = `${String(url).replace(/\/$/, '')}/api/v1/log/publicKey`;
+  let response;
+  try {
+    response = await fetchImpl(endpoint, { signal: AbortSignal.timeout(20_000) });
+  } catch (error) {
+    throw new PodError(`could not fetch Rekor log public key: ${causeMessage(error)}`, 'EREKOR');
+  }
+  const text = await response.text();
+  if (!response.ok || !text.includes('BEGIN PUBLIC KEY')) {
+    throw new PodError(`Rekor log public key response is invalid (HTTP ${response.status})`, 'EREKOR');
+  }
+  return normalizePem(text);
+}
+
+function normalizePem(value) {
+  if (typeof value !== 'string' || value.trim() === '') return '';
+  return `${value.trim()}\n`;
+}
+
+/**
+ * Verify a Rekor checkpoint (signed note) with the log public key.
+ *
+ * Format: "<origin>\n<treeSize>\n<base64 rootHash>\n\n— <name> <base64(4-byte
+ * key hash || ECDSA signature)>". The signature covers the note text before
+ * the blank line, ECDSA-SHA256; the embedded key hash is the first four bytes
+ * of SHA-256 over the SPKI DER public key.
+ */
+export function verifyCheckpoint(checkpoint, logPublicKeyPem, expectedRootHashHex, expectedTreeSize) {
+  if (typeof checkpoint !== 'string' || checkpoint.trim() === '') {
+    return { ok: false, detail: 'no checkpoint in inclusion proof' };
+  }
+  const split = checkpoint.lastIndexOf('\n\n');
+  if (split < 0) return { ok: false, detail: 'malformed checkpoint: no signature block' };
+  const noteText = checkpoint.slice(0, split + 1);
+  const signatureBlock = checkpoint.slice(split + 2);
+  if (!signatureBlock.endsWith('\n')) return { ok: false, detail: 'malformed checkpoint: signature block' };
+
+  const logKey = createPublicKey(logPublicKeyPem);
+  const keyHash = sha256Hex(logKey.export({ type: 'spki', format: 'der' })).slice(0, 8);
+  let verified = false;
+  let signerName = '';
+  for (const line of signatureBlock.split('\n')) {
+    if (!line) continue;
+    if (!line.startsWith('— ')) return { ok: false, detail: 'malformed checkpoint signature line' };
+    const rest = line.slice(2);
+    const space = rest.indexOf(' ');
+    if (space <= 0) return { ok: false, detail: 'malformed checkpoint signature' };
+    const name = rest.slice(0, space);
+    const raw = Buffer.from(rest.slice(space + 1), 'base64');
+    if (raw.length < 5) return { ok: false, detail: 'short checkpoint signature' };
+    if (raw.subarray(0, 4).toString('hex') !== keyHash) continue;
+    if (!cryptoVerify('sha256', Buffer.from(noteText, 'utf8'), logKey, raw.subarray(4))) {
+      return { ok: false, detail: `invalid checkpoint signature for ${name}` };
+    }
+    signerName = name;
+    verified = true;
+    break;
+  }
+  if (!verified) return { ok: false, detail: 'checkpoint not signed by the log key' };
+
+  const bodyLines = noteText.split('\n');
+  const origin = bodyLines[0] ?? '';
+  const size = Number(bodyLines[1]);
+  const rootHash = Buffer.from(bodyLines[2] ?? '', 'base64').toString('hex');
+  const matches = size === Number(expectedTreeSize) && rootHash === String(expectedRootHashHex).toLowerCase();
+  return {
+    ok: matches,
+    detail: matches
+      ? `${signerName} · ${origin} · size ${size} · root matches`
+      : `checkpoint size/root mismatch (checkpoint ${size}/${rootHash.slice(0, 12)}, proof ${expectedTreeSize}/${String(expectedRootHashHex).slice(0, 12)})`,
+    origin,
+    size,
+    rootHash,
+  };
 }

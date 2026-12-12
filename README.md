@@ -114,6 +114,13 @@ Schema：[`schema/manifest.schema.json`](schema/manifest.schema.json)。14 个�
 - **Windows / macOS / Linux** 均已按路径与编码处理；测试覆盖 Windows。
 - `verify` 默认只做密码学与内容校验，不执行任何命令；`--replay` 才会重放标记为 `replayable` 的命令。
 
+## 验证状态（2026-12-12）
+
+- `node test/pod.test.mjs`：**8/8 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、CLI 端到端）。
+- **DSH 插件已安装并实时采集**本工作区会话：`usage` / `tool_call` / `tool_result` / `turn_end` 记录持续写入 `.pod/events.jsonl`。
+- `node scripts/verify-live-capture.mjs .pod/events.jsonl`：独立校验事件流结构、callId 配对、以及完整参数预览的 sha256 重算。
+- 示例凭证 [`examples/demo/manifest.json`](examples/demo/manifest.json) 可离线 `pod verify`，篡改任一产物会得到 3 项失败并以退出码 1 结束。
+
 ## 目录结构
 
 ```

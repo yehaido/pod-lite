@@ -61,6 +61,11 @@ node src/cli.mjs render latest
 | `pod seal [--artifact <p>]...` | 构建并签名 manifest（`latest` + `.pod/manifests/*.json`） |
 | `pod verify [latest\|<file>] [--replay] [--strict]` | 校验签名、id、产物哈希；可选重放命令 |
 | `pod render [latest\|<file>]` | 生成自包含 HTML 审查页 |
+| `pod anchor [latest\|<file>] [--staging\|--url <rekor>] [--dry-run]` | 把凭证哈希写进 Sigstore Rekor 透明日志 |
+| `pod anchor-verify [latest\|<file>] [--online]` | 校验 Rekor 条目、签名与 Merkle 包含证明 |
+| `pod keygen --name <approver> --role <role>` | 生成审批人 ed25519 密钥并登记公钥/角色 |
+| `pod approve [latest\|<file>] --by <name> --action <text>` | 追加一条签名审批（哈希链） |
+| `pod approvals [latest\|<file>]` | 查看审批链与阈值/角色是否满足 |
 | `pod status` | 查看项目状态与证据统计 |
 | `pod demo` | 生成端到端示例 |
 | `pod schema` | 输出 v0.1 JSON Schema 路径 |
@@ -107,6 +112,43 @@ Schema：[`schema/manifest.schema.json`](schema/manifest.schema.json)。14 个�
 
 隐私：只存**哈希 + 有界预览**，不存完整 payload；工具参数预览仍可能含敏感文本，**请把 `.pod/` 的关键文件排除出版本控制**（仓库 `.gitignore` 已给出模板）。插件不注册工具、不改 prompt、不发起模型请求；关闭后 CLI 仍可工作，只是失去自动采集的原始证据。
 
+## Sigstore / Rekor 透明日志锚定
+
+`pod anchor` 把**凭证文件本身的哈希**写进 Rekor 的 `hashedrekord` 条目：一个独立的 ECDSA P-256 "anchor key"（`.pod/keys/rekor-anchor.pem`）对 manifest 字节签名，Rekor 验证后返回带时间戳的公开条目。
+
+```bash
+pod anchor latest --staging            # 写入 Sigstore 测试日志 rekor.sigstage.dev
+pod anchor latest                      # 写入生产日志 rekor.sigstore.dev（需谨慎）
+pod verify latest --online --require-anchor
+pod anchor-verify latest --online      # 单看锚定：签名 + Merkle 包含证明 + 在线回查
+```
+
+锚定文件在 `.pod/anchors/<manifest-short>.json`，包含：Rekor URL、UUID、logIndex、integratedTime、条目 body、SET、inclusion proof、anchor 公钥。验证覆盖：
+
+1. 锚定记录的 manifest 哈希 = 当前 manifest 文件 sha256；
+2. Rekor 条目里的摘要一致，且条目公钥 = anchor key；
+3. ECDSA 签名对 manifest 字节校验通过；
+4. RFC 6962 Merkle 包含证明重建出的 root hash 与证明一致；
+5. `--online` 额外回查 Rekor API，确认该 UUID 的条目 body 未变。
+
+**限制（诚实声明）**：当前版本验证包含证明的数学正确性，但尚未验证 Rekor checkpoint / SET 的日志签名（`/api/v1/log/publicKey` + STH 验证是下一步）；因此它证明"某日志条目存在且与凭证一致"，还不构成端到端的透明日志无分裂证明。锚定会把 manifest 元数据（路径、哈希、审批文本）公开到公共日志，敏感项目请使用自建 Rekor 或先脱敏。
+
+## 多签审批链
+
+```bash
+pod init --threshold 2 --roles reviewer,maintainer --require-role maintainer
+pod keygen --name alice --role reviewer
+pod keygen --name bob --role maintainer
+pod approve latest --by alice --action "review passed" --scope merge
+pod approve latest --by bob   --action "approve merge"  --scope merge
+pod verify latest --require-approvals
+pod approvals latest
+```
+
+每条审批签名一个 payload，绑定：manifest id + manifest 文件 sha256 + 链上序号 + 上一条签名的哈希 + 审批人/角色/动作/时间 + **策略哈希**。因此不能重排、插入、移植到别的凭证，也不能通过改 `.pod/approvals/*.json` 里的 policy 来偷偷降低阈值。审批人公钥与角色登记在 `.pod/approvers/registry.json`；私钥在 `.pod/approvers/<name>.pem`，只留在各自机器上（团队应只提交 registry 与 approvals，不提交私钥）。
+
+信任边界：PoD 验证的是"**注册表里的这些 key 签了这些审批**"。注册表本身如何分发、谁有权改角色，属于团队身份治理，需要 out-of-band 信任（例如把 registry 纳入代码评审或企业 IdP）。
+
 ## 沙箱/CI 兼容性
 
 - **不依赖子进程管道**：`record` 与 `replay` 用临时文件承接 stdout/stderr（DSH file sandbox 下 `spawn` 的 piped stdio 会 `EPERM`），字节精确、可哈希。
@@ -116,10 +158,12 @@ Schema：[`schema/manifest.schema.json`](schema/manifest.schema.json)。14 个�
 
 ## 验证状态（2026-12-12）
 
-- `node test/pod.test.mjs`：**8/8 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、CLI 端到端）。
+- `node test/pod.test.mjs`：**12/12 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、RFC 6962 证明、Rekor 锚定、多签审批、CLI 端到端）。
 - **DSH 插件已安装并实时采集**本工作区会话：`usage` / `tool_call` / `tool_result` / `turn_end` 记录持续写入 `.pod/events.jsonl`。
 - `node scripts/verify-live-capture.mjs .pod/events.jsonl`：独立校验事件流结构、callId 配对、以及完整参数预览的 sha256 重算。
 - 示例凭证 [`examples/demo/manifest.json`](examples/demo/manifest.json) 可离线 `pod verify`，篡改任一产物会得到 3 项失败并以退出码 1 结束。
+- **Rekor 锚定已实测**：`.pod/anchors/` 中保存 staging 日志条目；`pod verify --online --require-anchor` 可通过。
+- **多签已实测**：两名审批人（reviewer + maintainer）的签名链满足 threshold=2 策略。
 
 ## 目录结构
 
@@ -153,9 +197,11 @@ pod/
 - [x] DSH Host 插件（会话事件采集）
 - [x] 单元 + 端到端测试
 - [x] GitHub Action 模板
+- [x] Sigstore/Rekor 锚定（MVP：hashedrekord + 包含证明校验）
+- [x] 多签审批链（阈值 + 必需角色 + 防重排/防改策略）
+- [ ] Rekor checkpoint + SET 日志签名验证
+- [ ] 多签审批的团队身份治理 UI / SSO
 - [ ] `pod verify --replay` 的更强隔离（容器/临时 git worktree）
-- [ ] 多签 / 团队审批链
-- [ ] Sigstore/Rekor 透明日志锚定（把 PoD 凭证接入外部可审计账本）
 - [ ] PoD 徽章与 Orca / OpenWorker / DSH 插件市场集成
 
 ## License

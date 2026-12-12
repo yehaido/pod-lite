@@ -9,8 +9,8 @@
 
 | kind | 来源事件 | 字段 |
 | --- | --- | --- |
-| `tool_call` | `tool/call` | `tool`、`callId`、`argsSha256`、`argsPreview` |
-| `tool_result` | `tool/result` | `tool`、`callId`、`isError`、`outputSha256`、`outputPreview` |
+| `tool_call` | `tool/call` | `tool`、`callId`、`argsSha256`、`argsTruncated`、`argsPreview` |
+| `tool_result` | `tool/result` | `tool`、`callId`、`isError`、`outputSha256`、`outputTruncated`、`outputPreview` |
 | `usage` | 带 token 用量的 `assistant/message` | `turn`、`step`、`inputTokens`、`outputTokens`、`provider`、`model` |
 | `turn_end` | `turn/end` | `turn`、`reason` |
 

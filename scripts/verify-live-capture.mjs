@@ -26,7 +26,10 @@ let tokensIn = 0;
 let tokensOut = 0;
 let usageRecords = 0;
 let verifiedArgs = 0;
-let fullArgPreviews = 0;
+let completeArgs = 0;
+let truncatedArgs = 0;
+let legacyVerifiedArgs = 0;
+let legacySkippedArgs = 0;
 let pairedResults = 0;
 
 const isHex64 = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -70,12 +73,37 @@ lines.forEach((line, index) => {
     }
     if (typeof record.argsPreview !== 'string') {
       errors.push(`line ${index + 1}: tool_call missing argsPreview`);
-    } else if (Buffer.byteLength(record.argsPreview, 'utf8') < 2048) {
-      // The plugin truncates previews at 2048 bytes; a shorter preview is the
-      // complete argument string and can be re-hashed end-to-end.
-      fullArgPreviews += 1;
+    }
+    // Only an explicitly complete preview can be re-hashed; a truncated
+    // preview has no defined relationship to the full-argument digest.
+    if (record.argsTruncated === false) {
+      completeArgs += 1;
       if (sha256Text(record.argsPreview) === record.argsSha256) verifiedArgs += 1;
       else errors.push(`line ${index + 1}: argsSha256 does not match complete argsPreview`);
+    } else if (record.argsTruncated === true) {
+      truncatedArgs += 1;
+    } else {
+      // Records written before argsTruncated existed: a preview that is short
+      // enough AND parses as JSON is complete enough to re-hash; a cut JSON
+      // string is not.
+      let parsesAsJson = false;
+      try {
+        JSON.parse(record.argsPreview);
+        parsesAsJson = true;
+      } catch {
+        parsesAsJson = false;
+      }
+      if (parsesAsJson && Buffer.byteLength(record.argsPreview, 'utf8') < 2048) {
+        completeArgs += 1;
+        if (sha256Text(record.argsPreview) === record.argsSha256) {
+          verifiedArgs += 1;
+          legacyVerifiedArgs += 1;
+        } else {
+          errors.push(`line ${index + 1}: argsSha256 does not match complete argsPreview`);
+        }
+      } else {
+        legacySkippedArgs += 1;
+      }
     }
     if (record.callId) calls.set(record.callId, record);
   }
@@ -137,8 +165,11 @@ const summary = {
     unpairedCalls: unpairedCalls.length,
   },
   hashes: {
-    completeArgPreviews: fullArgPreviews,
+    completeArgs,
     recomputedArgHashes: verifiedArgs,
+    truncatedArgs,
+    legacyVerifiedArgs,
+    legacySkippedArgs,
   },
   errors,
 };

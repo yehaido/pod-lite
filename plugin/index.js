@@ -111,6 +111,7 @@ function buildRecord(session, event, state) {
     const callId = toText(data.callId)
     const tool = toText(data.name) || 'unknown'
     const args = typeof data.arguments === 'string' ? data.arguments : ''
+    const argsTruncated = Buffer.byteLength(args, 'utf8') > state.maxPreviewBytes
     rememberToolCall(state, sessionId, callId, tool)
     return {
       v: common.v,
@@ -121,6 +122,7 @@ function buildRecord(session, event, state) {
       tool,
       callId,
       argsSha256: sha256Text(args),
+      argsTruncated,
       argsPreview: truncateUtf8(args, state.maxPreviewBytes),
       workspace,
     }
@@ -132,6 +134,7 @@ function buildRecord(session, event, state) {
     const callId = toText(message.toolCallId) || toText(source.callId)
     const tool = takeToolCall(state, sessionId, callId) || 'unknown'
     const content = message.content === undefined ? [] : message.content
+    const preview = firstTextBlock(content)
     return {
       v: common.v,
       kind: 'tool_result',
@@ -142,7 +145,8 @@ function buildRecord(session, event, state) {
       callId,
       isError: message.isError === true || data.error !== undefined,
       outputSha256: sha256Text(canonicalJson(content)),
-      outputPreview: truncateUtf8(firstTextBlock(content), state.maxPreviewBytes),
+      outputTruncated: Buffer.byteLength(preview, 'utf8') > state.maxPreviewBytes,
+      outputPreview: truncateUtf8(preview, state.maxPreviewBytes),
       workspace,
     }
   }

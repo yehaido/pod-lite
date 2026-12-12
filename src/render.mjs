@@ -177,6 +177,36 @@ export function renderReviewHtml(manifest, verification = null, options = {}) {
       : `<ul class="list">${approvals.map((approval) => `<li><b>${esc(approval.action)}</b> · by ${esc(approval.approvedBy)} @ ${esc(fmtTime(approval.at))}<br><span class="hash">scope: ${esc(approval.scope)}</span>${approval.note ? `<br>${esc(approval.note)}` : ''}</li>`).join('')}</ul>`}
   </section>
 
+  ${
+    options.approval
+      ? `<section>
+    <h2>多签审批链 <span>${options.approval.summary.distinctApprovers}/${options.approval.summary.policy.threshold} distinct · ${options.approval.ok ? 'satisfied' : 'PENDING'}</span></h2>
+    <div class="meta">
+      <div class="cell"><div class="k">Policy</div><div class="v">threshold <b>${options.approval.summary.policy.threshold}</b> · roles <b>${esc(options.approval.summary.policy.roles.join(', ') || 'any')}</b></div><div class="v">required: <b>${esc(options.approval.summary.policy.requireRoles.join(', ') || 'none')}</b></div></div>
+      <div class="cell"><div class="k">Approvers</div><div class="v"><b>${esc(options.approval.summary.approvers.join(', ') || 'none')}</b></div><div class="v">roles: ${esc(options.approval.summary.roles.join(', ') || 'none')}</div></div>
+    </div>
+    ${Array.isArray(options.approvalChain?.approvals) && options.approvalChain.approvals.length > 0
+      ? `<table style="margin-top:12px"><thead><tr><th>#</th><th>审批人</th><th>角色</th><th>动作</th><th>时间</th><th>签名指纹</th></tr></thead><tbody>
+        ${options.approvalChain.approvals.map((entry, index) => `<tr><td>${index + 1}</td><td>${esc(entry.payload.by)}</td><td>${esc(entry.payload.role)}</td><td>${esc(entry.payload.action)}</td><td>${esc(fmtTime(entry.payload.at))}</td><td><span class="hash">${esc(shortHash(Buffer.from(entry.signature, 'base64').toString('hex')))}</span></td></tr>`).join('')}
+      </tbody></table>`
+      : '<div class="empty">尚未产生审批记录。</div>'}
+  </section>`
+      : ''
+  }
+
+  ${
+    options.anchor
+      ? `<section>
+    <h2>透明日志锚定（Rekor） <span>${options.anchor.ok ? 'inclusion verified' : 'INVALID'}</span></h2>
+    <div class="meta">
+      <div class="cell"><div class="k">Entry</div><div class="v"><b>${esc(options.anchor.anchor.uuid)}</b></div><div class="v">logIndex <b>${esc(String(options.anchor.anchor.logIndex))}</b> · treeSize <b>${esc(String(options.anchor.anchor.treeSize ?? '?'))}</b></div></div>
+      <div class="cell"><div class="k">Integrated</div><div class="v">${esc(fmtTime(new Date((options.anchor.anchor.integratedTime ?? 0) * 1000).toISOString()))}</div><div class="v">anchor key <span class="mono">${esc(options.anchor.anchor.fingerprint)}</span></div></div>
+    </div>
+    <div class="empty" style="color:var(--dim)">公开账本：<a href="${esc(options.anchor.anchor.entryUrl)}" style="color:var(--blue)">${esc(options.anchor.anchor.entryUrl)}</a></div>
+  </section>`
+      : ''
+  }
+
   ${manifest.note ? `<section><h2>备注</h2><div class="empty" style="color:var(--dim)">${esc(manifest.note)}</div></section>` : ''}
 
   <section>

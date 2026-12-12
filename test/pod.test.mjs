@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { canonicalize } from '../src/core/canonical.mjs';
-import { sha256Canonical, sha256Text } from '../src/core/hash.mjs';
+import { sha256Canonical, sha256Hex, sha256Text } from '../src/core/hash.mjs';
 import {
   generateKeyPair,
   importPrivateKey,
@@ -25,6 +26,13 @@ import {
   verifyManifest,
 } from '../src/core/manifest.mjs';
 import { renderReviewHtml } from '../src/render.mjs';
+import { anchorManifest, computeRoot, hashLeaf, verifyAnchor } from '../src/core/rekor.mjs';
+import {
+  createApproval,
+  keygenApprover,
+  loadApprovalChain,
+  verifyApprovalChain,
+} from '../src/core/approvals.mjs';
 
 const CLI = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 
@@ -220,7 +228,9 @@ test('DSH plugin contract: session events become hash-consistent JSONL evidence'
     ['tool_call', 'tool_result', 'usage', 'turn_end'],
   );
   assert.equal(lines[0].argsSha256, sha256Text(args));
+  assert.equal(lines[0].argsTruncated, false);
   assert.equal(lines[1].outputSha256, sha256Text(canonicalize([{ type: 'text', text: 'hello' }])));
+  assert.equal(lines[1].outputTruncated, false);
   assert.equal(lines[2].inputTokens, 12);
   assert.equal(lines[2].outputTokens, 7);
   assert.ok(Buffer.byteLength(lines[0].argsPreview, 'utf8') <= 64);
@@ -253,6 +263,201 @@ async function waitForJsonLines(filePath, count) {
   }
   throw new Error(`timed out waiting for ${count} event lines in ${filePath}`);
 }
+
+// ---------------------------------------------------------------------------
+// Rekor anchoring
+// ---------------------------------------------------------------------------
+
+function hashNode(leftHex, rightHex) {
+  return createHash('sha256')
+    .update(Buffer.from([1]))
+    .update(Buffer.from(leftHex, 'hex'))
+    .update(Buffer.from(rightHex, 'hex'))
+    .digest('hex');
+}
+
+function buildPerfectTree(leafHashes) {
+  const levels = [leafHashes];
+  while (levels.at(-1).length > 1) {
+    const previous = levels.at(-1);
+    const next = [];
+    for (let index = 0; index < previous.length; index += 2) {
+      next.push(hashNode(previous[index], previous[index + 1]));
+    }
+    levels.push(next);
+  }
+  return levels;
+}
+
+function proofFor(levels, leafIndex) {
+  const hashes = [];
+  let index = leafIndex;
+  for (let level = 0; level < levels.length - 1; level += 1) {
+    hashes.push(levels[level][index ^ 1]);
+    index = Math.floor(index / 2);
+  }
+  return hashes;
+}
+
+test('RFC 6962 inclusion proof reconstruction matches a synthetic tree', () => {
+  const leaves = [0, 1, 2, 3, 4, 5, 6, 7].map((index) => hashLeaf(Buffer.from(`leaf-${index}`)));
+  const levels = buildPerfectTree(leaves);
+  const root = levels.at(-1)[0];
+  const proof = proofFor(levels, 3);
+  assert.equal(computeRoot(3, 8, leaves[3], proof), root);
+  assert.throws(() => computeRoot(3, 8, leaves[3], proof.slice(0, 1)));
+});
+
+function mockRekorFetch(leafIndex = 3) {
+  return async (_url, options) => {
+    const proposal = JSON.parse(options.body);
+    const body = Buffer.from(JSON.stringify(proposal));
+    const leaves = [0, 1, 2, 3, 4, 5, 6, 7].map((index) =>
+      index === leafIndex ? hashLeaf(body) : hashLeaf(Buffer.from(`other-${index}`)));
+    const levels = buildPerfectTree(leaves);
+    const data = {
+      'mock-uuid-1234': {
+        body: body.toString('base64'),
+        integratedTime: 1_765_000_000,
+        logID: 'mock-log',
+        logIndex: leafIndex,
+        verification: {
+          inclusionProof: {
+            hashes: proofFor(levels, leafIndex),
+            rootHash: levels.at(-1)[0],
+            treeSize: 8,
+            logIndex: leafIndex,
+            checkpoint: 'mock-checkpoint',
+          },
+          signedEntryTimestamp: null,
+        },
+      },
+    };
+    return {
+      ok: true,
+      status: 201,
+      text: async () => JSON.stringify(data),
+      json: async () => data,
+    };
+  };
+}
+
+test('Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection', async () => {
+  const root = await tempProject('anchor test');
+  await writeFile(path.join(root, 'artifact.txt'), 'anchor me\n', 'utf8');
+  const sealed = await sealProject(root, { artifacts: ['artifact.txt'] });
+  const manifestBytes = await readFile(sealed.manifestPath);
+
+  const dryRun = await anchorManifest({
+    root,
+    manifestPath: sealed.manifestPath,
+    manifest: sealed.manifest,
+    url: 'https://rekor.example',
+    dryRun: true,
+  });
+  assert.equal(dryRun.proposal.kind, 'hashedrekord');
+  assert.equal(dryRun.proposal.spec.data.hash.value, sha256Hex(manifestBytes));
+  const publicPem = Buffer.from(dryRun.proposal.spec.signature.publicKey.content, 'base64').toString('utf8');
+  assert.equal(
+    cryptoVerify(
+      'sha256',
+      manifestBytes,
+      createPublicKey(publicPem),
+      Buffer.from(dryRun.proposal.spec.signature.content, 'base64'),
+    ),
+    true,
+  );
+
+  const anchored = await anchorManifest({
+    root,
+    manifestPath: sealed.manifestPath,
+    manifest: sealed.manifest,
+    url: 'https://rekor.example',
+    fetchImpl: mockRekorFetch(3),
+  });
+  assert.equal(anchored.anchor.rekor.uuid, 'mock-uuid-1234');
+
+  const verification = await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: anchored.anchor });
+  assert.equal(verification.ok, true, JSON.stringify(verification.checks));
+
+  const badProof = structuredClone(anchored.anchor);
+  badProof.rekor.inclusionProof.hashes[0] = '0'.repeat(64);
+  assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: badProof })).ok, false);
+
+  const badBody = structuredClone(anchored.anchor);
+  const bodyJson = JSON.parse(Buffer.from(badBody.rekor.body, 'base64').toString('utf8'));
+  bodyJson.spec.signature.content = Buffer.from('forged signature').toString('base64');
+  badBody.rekor.body = Buffer.from(JSON.stringify(bodyJson)).toString('base64');
+  assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: badBody })).ok, false);
+
+  await writeFile(sealed.manifestPath, `${manifestBytes.toString('utf8')}\n`, 'utf8');
+  assert.equal((await verifyAnchor({ manifest: sealed.manifest, manifestPath: sealed.manifestPath, anchor: anchored.anchor })).ok, false);
+  await writeFile(sealed.manifestPath, manifestBytes);
+});
+
+// ---------------------------------------------------------------------------
+// Multi-signature approvals
+// ---------------------------------------------------------------------------
+
+test('multi-signature chain: threshold, required roles, ordering and tamper detection', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'pod-approvals-'));
+  await initProject(root, {
+    title: 'approval chain test',
+    approvalThreshold: 2,
+    approvalRoles: ['reviewer', 'maintainer'],
+    approvalRequireRoles: ['maintainer'],
+  });
+  await writeFile(path.join(root, 'artifact.txt'), 'approve me\n', 'utf8');
+  const sealed = await sealProject(root, { artifacts: ['artifact.txt'] });
+  const manifestPath = sealed.manifestPath;
+  const manifest = sealed.manifest;
+
+  await keygenApprover({ root, name: 'alice', role: 'reviewer' });
+  await keygenApprover({ root, name: 'bob', role: 'maintainer' });
+
+  await createApproval({ root, manifestPath, manifest, by: 'alice', action: 'review plan', scope: 'merge' });
+  let chain = await loadApprovalChain(root, manifest.id);
+  let verification = await verifyApprovalChain({ root, manifestPath, manifest, chain });
+  assert.equal(verification.ok, false, 'one of two approvals must be pending');
+  assert.equal(verification.summary.distinctApprovers, 1);
+
+  await createApproval({ root, manifestPath, manifest, by: 'bob', action: 'approve merge', scope: 'merge' });
+  chain = await loadApprovalChain(root, manifest.id);
+  verification = await verifyApprovalChain({ root, manifestPath, manifest, chain });
+  assert.equal(verification.ok, true, JSON.stringify(verification.checks));
+  assert.equal(verification.summary.distinctApprovers, 2);
+
+  const badSignature = structuredClone(chain);
+  badSignature.approvals[1].signature = Buffer.from('forged').toString('base64');
+  assert.equal((await verifyApprovalChain({ root, manifestPath, manifest, chain: badSignature })).ok, false);
+
+  const reordered = structuredClone(chain);
+  reordered.approvals.reverse();
+  assert.equal((await verifyApprovalChain({ root, manifestPath, manifest, chain: reordered })).ok, false);
+
+  const downgradedPolicy = structuredClone(chain);
+  downgradedPolicy.policy.threshold = 1;
+  downgradedPolicy.policy.requireRoles = [];
+  assert.equal((await verifyApprovalChain({ root, manifestPath, manifest, chain: downgradedPolicy })).ok, false);
+
+  const changedManifest = `${await readFile(manifestPath, 'utf8')}\n`;
+  await writeFile(manifestPath, changedManifest, 'utf8');
+  assert.equal((await verifyApprovalChain({ root, manifestPath, manifest, chain })).ok, false);
+});
+
+test('CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'pod-cli-anchor-'));
+  const init = runCli(['init', '--dir', root, '--title', 'cli anchor', '--threshold', '2', '--roles', 'reviewer,maintainer', '--require-role', 'maintainer']);
+  assert.equal(init.status, 0, init.stderr);
+  await writeFile(path.join(root, 'artifact.txt'), 'cli anchor\n', 'utf8');
+  const seal = runCli(['seal', '--dir', root, '--artifact', 'artifact.txt']);
+  assert.equal(seal.status, 0, seal.stderr);
+  const anchor = runCli(['anchor', 'latest', '--dir', root, '--dry-run', '--json']);
+  assert.equal(anchor.status, 0, anchor.stderr);
+  const parsed = JSON.parse(anchor.stdout);
+  assert.equal(parsed.proposal.kind, 'hashedrekord');
+  assert.match(parsed.proposal.spec.data.hash.value, /^[a-f0-9]{64}$/);
+});
 
 test('CLI demo runs end-to-end and verifies', () => {
   const result = runCli(['demo']);

@@ -52,3 +52,23 @@ export {
   verifyPayload,
 } from './core/keys.mjs';
 export { renderReviewHtml } from './render.mjs';
+export {
+  REKOR_URLS,
+  anchorManifest,
+  anchorPath,
+  buildHashedRekordProposal,
+  computeRoot,
+  defaultRekorUrl,
+  ensureAnchorKey,
+  hashLeaf,
+  loadAnchor,
+  verifyAnchor,
+} from './core/rekor.mjs';
+export {
+  approvalChainPath,
+  createApproval,
+  keygenApprover,
+  loadApprovalChain,
+  loadApproverRegistry,
+  verifyApprovalChain,
+} from './core/approvals.mjs';

@@ -106,6 +106,13 @@ export async function initProject(root = process.cwd(), options = {}) {
       harness: options.harness ?? 'manual',
       model: options.model ?? 'unknown',
     },
+    approvalPolicy: {
+      threshold: Number.isInteger(options.approvalThreshold) && options.approvalThreshold > 0
+        ? options.approvalThreshold
+        : 1,
+      roles: Array.isArray(options.approvalRoles) ? options.approvalRoles : [],
+      requireRoles: Array.isArray(options.approvalRequireRoles) ? options.approvalRequireRoles : [],
+    },
     artifacts: options.artifacts ?? [],
     previewBytes: options.previewBytes ?? 2048,
   };

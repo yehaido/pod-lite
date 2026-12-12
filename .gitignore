@@ -3,5 +3,7 @@
 .pod/events.jsonl
 .pod/review-*.html
 .pod/tmp/
+.pod/approvers/*.pem
+.pod/anchors/*.proposal.json
 node_modules/
 *.log

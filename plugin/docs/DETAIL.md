@@ -9,8 +9,8 @@ request, no tool registration, no prompt-driven behaviour.
 
 | kind | source event | payload |
 | --- | --- | --- |
-| `tool_call` | `tool/call` | `tool`, `callId`, `argsSha256`, `argsPreview` |
-| `tool_result` | `tool/result` | `tool`, `callId`, `isError`, `outputSha256`, `outputPreview` |
+| `tool_call` | `tool/call` | `tool`, `callId`, `argsSha256`, `argsTruncated`, `argsPreview` |
+| `tool_result` | `tool/result` | `tool`, `callId`, `isError`, `outputSha256`, `outputTruncated`, `outputPreview` |
 | `usage` | `assistant/message` with token usage | `turn`, `step`, `inputTokens`, `outputTokens`, `provider`, `model` |
 | `turn_end` | `turn/end` | `turn`, `reason` |
 

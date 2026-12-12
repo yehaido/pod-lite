@@ -24,9 +24,37 @@ import {
 import { readEvents, summarizeEvents } from './core/events.mjs';
 import { sha256Hex, truncateUtf8 } from './core/hash.mjs';
 import { renderReviewHtml } from './render.mjs';
+import {
+  REKOR_URLS,
+  anchorManifest,
+  defaultRekorUrl,
+  loadAnchor,
+  verifyAnchor,
+} from './core/rekor.mjs';
+import {
+  createApproval,
+  keygenApprover,
+  loadApprovalChain,
+  verifyApprovalChain,
+} from './core/approvals.mjs';
 
-const BOOLEAN_FLAGS = new Set(['json', 'force', 'replay', 'strict', 'replayable', 'help', 'quiet', 'propagate']);
-const REPEATABLE_FLAGS = new Set(['artifact']);
+const BOOLEAN_FLAGS = new Set([
+  'json',
+  'force',
+  'replay',
+  'strict',
+  'replayable',
+  'help',
+  'quiet',
+  'propagate',
+  'online',
+  'dry-run',
+  'staging',
+  'require-anchor',
+  'require-approvals',
+  'verbose',
+]);
+const REPEATABLE_FLAGS = new Set(['artifact', 'require-role']);
 
 const HELP = `pod-lite — Proof of Delivery receipts for Agent work
 
@@ -38,6 +66,11 @@ Usage:
   pod seal [--artifact <path>]... [--title <title>] [--note <text>] [--out <file>]
   pod verify [latest|<manifest.json>] [--replay] [--strict] [--json] [--dir <root>]
   pod render [latest|<manifest.json>] [--out <file>] [--dir <root>]
+  pod anchor [latest|<manifest.json>] [--url <rekor-url>] [--staging] [--dry-run] [--json]
+  pod anchor-verify [latest|<manifest.json>] [--online] [--json]
+  pod keygen --name <approver> [--role reviewer|maintainer|...] [--force]
+  pod approve [latest|<manifest.json>] --by <approver> --action <text> [--scope merge] [--note <text>]
+  pod approvals [latest|<manifest.json>] [--json]
   pod status [--json]
   pod demo [--out <dir>]
   pod schema [--json]
@@ -74,6 +107,16 @@ export async function main(argv = process.argv.slice(2)) {
       return commandNote(root, flags);
     case 'seal':
       return commandSeal(root, flags);
+    case 'anchor':
+      return commandAnchor(root, flags, positional);
+    case 'anchor-verify':
+      return commandAnchorVerify(root, flags, positional);
+    case 'keygen':
+      return commandKeygen(root, flags);
+    case 'approve':
+      return commandApprove(root, flags, positional);
+    case 'approvals':
+      return commandApprovals(root, flags, positional);
     case 'verify':
       return commandVerify(root, flags, positional);
     case 'render':
@@ -99,6 +142,9 @@ async function commandInit(root, flags) {
     agentVersion: flags['agent-version'],
     harness: flags.harness,
     model: flags.model,
+    approvalThreshold: flags.threshold === undefined ? undefined : Number(flags.threshold),
+    approvalRoles: flags.roles === undefined ? undefined : String(flags.roles).split(',').map((role) => role.trim()).filter(Boolean),
+    approvalRequireRoles: flags['require-role'] ?? [],
     artifacts: flags.artifact ?? [],
     force: Boolean(flags.force),
   });
@@ -200,8 +246,16 @@ async function commandVerify(root, flags, positional) {
     replay: Boolean(flags.replay),
     strict: Boolean(flags.strict),
   });
+  await applySidecarChecks(verification, { verifyRoot, manifestPath, manifest, flags });
   if (flags.json) {
-    printJson({ id: manifest.id, ok: verification.ok, checks: verification.checks, fingerprint: verification.fingerprint });
+    printJson({
+      id: manifest.id,
+      ok: verification.ok,
+      checks: verification.checks,
+      fingerprint: verification.fingerprint,
+      approval: verification.approval,
+      anchor: verification.anchor,
+    });
     return verification.ok ? 0 : 1;
   }
   process.stdout.write(`pod: verifying ${manifest.id}\n`);
@@ -219,6 +273,14 @@ async function commandVerify(root, flags, positional) {
   if (flags.replay) {
     process.stdout.write(`  replay: ${verification.replayed.filter((entry) => entry.ok).length}/${verification.replayed.length} commands matched\n`);
   }
+  if (verification.approval) {
+    const summary = verification.approval.summary;
+    process.stdout.write(`  approvals: ${summary.distinctApprovers}/${summary.policy.threshold} distinct · ${summary.roles.join(', ') || 'no roles'}\n`);
+  }
+  if (verification.anchor) {
+    const anchor = verification.anchor.anchor;
+    process.stdout.write(`  rekor: ${anchor.uuid.slice(0, 16)}… @ ${anchor.url} · logIndex ${anchor.logIndex}\n`);
+  }
   return verification.ok ? 0 : 1;
 }
 
@@ -228,14 +290,55 @@ async function commandRender(root, flags, positional) {
   const manifest = await loadManifest(manifestPath);
   const verifyRoot = flags.dir ? path.resolve(flags.dir) : deriveRootFromManifest(manifestPath);
   const verification = await verifyManifest(manifest, { root: verifyRoot });
+  await applySidecarChecks(verification, { verifyRoot, manifestPath, manifest, flags: {} });
   const outputPath = flags.out
     ? path.resolve(root, flags.out)
     : path.join(root, '.pod', `review-${manifest.id.slice(4, 16)}.html`);
   await mkdir(path.dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, renderReviewHtml(manifest, verification), 'utf8');
+  await writeFile(outputPath, renderReviewHtml(manifest, verification, {
+    approval: verification.approval,
+    approvalChain: verification.approvalChain,
+    anchor: verification.anchor,
+  }), 'utf8');
   process.stdout.write(`pod: rendered ${outputPath}\n`);
   process.stdout.write(`  status: ${verification.ok ? 'verified' : 'INVALID'}\n`);
   return 0;
+}
+
+async function applySidecarChecks(verification, { verifyRoot, manifestPath, manifest, flags }) {
+  const approvalChain = await loadApprovalChain(verifyRoot, manifest.id);
+  if (approvalChain) {
+    const approval = await verifyApprovalChain({ root: verifyRoot, manifestPath, manifest, chain: approvalChain });
+    verification.checks.push(...approval.checks);
+    verification.ok = verification.ok && approval.ok;
+    verification.approval = approval;
+    verification.approvalChain = approvalChain;
+  } else {
+    const ok = !flags['require-approvals'];
+    verification.checks.push({
+      name: 'approvals:presence',
+      ok,
+      detail: ok ? 'no approval chain (optional)' : 'no approval chain and --require-approvals was set',
+    });
+    if (!ok) verification.ok = false;
+  }
+
+  const anchor = await loadAnchor(verifyRoot, manifest.id);
+  if (anchor) {
+    const anchorResult = await verifyAnchor({ manifest, manifestPath, anchor, online: Boolean(flags.online) });
+    verification.checks.push(...anchorResult.checks);
+    verification.ok = verification.ok && anchorResult.ok;
+    verification.anchor = anchorResult;
+  } else {
+    const ok = !flags['require-anchor'];
+    verification.checks.push({
+      name: 'anchor:presence',
+      ok,
+      detail: ok ? 'no Rekor anchor (optional)' : 'no Rekor anchor and --require-anchor was set',
+    });
+    if (!ok) verification.ok = false;
+  }
+  return verification;
 }
 
 async function commandStatus(root, flags) {
@@ -269,6 +372,138 @@ async function commandStatus(root, flags) {
   process.stdout.write(`  events    ${summary.total} total · ${formatCounts(summary.counts)}\n`);
   process.stdout.write(`  latest    ${latest ? `${latest.id} · ${latest.task.title}` : 'no sealed manifest yet'}\n`);
   return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Transparency-log anchoring and multi-signature approvals
+// ---------------------------------------------------------------------------
+
+async function commandAnchor(root, flags, positional) {
+  const reference = positional[0] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  const url = flags.url ?? (flags.staging ? REKOR_URLS.staging : defaultRekorUrl());
+  const result = await anchorManifest({
+    root,
+    manifestPath,
+    manifest,
+    url,
+    keyPath: flags.key,
+    dryRun: Boolean(flags['dry-run']),
+  });
+  if (flags['dry-run']) {
+    if (flags.json) {
+      printJson({ manifestId: manifest.id, manifestFileSha256: result.manifestFileSha256, proposal: result.proposal });
+    } else {
+      process.stdout.write(`${JSON.stringify(result.proposal, null, 2)}\n`);
+    }
+    return 0;
+  }
+  if (flags.json) {
+    printJson({ anchor: result.anchor, anchorPath: result.anchorPath });
+    return 0;
+  }
+  process.stdout.write(`pod: anchored ${manifest.id}\n`);
+  process.stdout.write(`  rekor     ${result.anchor.rekorUrl}\n`);
+  process.stdout.write(`  uuid      ${result.anchor.rekor.uuid}\n`);
+  process.stdout.write(`  logIndex  ${result.anchor.rekor.logIndex}   treeSize ${result.anchor.rekor.inclusionProof?.treeSize ?? '?'}\n`);
+  process.stdout.write(`  anchor    ${result.anchorPath}\n`);
+  return 0;
+}
+
+async function commandAnchorVerify(root, flags, positional) {
+  const reference = positional[0] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  let anchor;
+  if (flags.file) {
+    anchor = JSON.parse(await readFile(path.resolve(root, flags.file), 'utf8'));
+  } else {
+    anchor = await loadAnchor(root, manifest.id);
+  }
+  if (!anchor) {
+    throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
+  }
+  const result = await verifyAnchor({ manifest, manifestPath, anchor, online: Boolean(flags.online) });
+  if (flags.json) {
+    printJson({ id: manifest.id, ...result });
+    return result.ok ? 0 : 1;
+  }
+  process.stdout.write(`pod: verifying Rekor anchor for ${manifest.id}\n`);
+  for (const check of result.checks) {
+    const mark = check.ok ? 'ok  ' : 'FAIL';
+    process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
+  }
+  process.stdout.write(result.ok
+    ? `pod: anchor verified — ${result.anchor.entryUrl}\n`
+    : 'pod: anchor INVALID\n');
+  return result.ok ? 0 : 1;
+}
+
+async function commandKeygen(root, flags) {
+  const name = flags.name;
+  if (!name) throw new PodError('pod keygen: --name <approver> is required', 'EUSAGE');
+  const result = await keygenApprover({
+    root,
+    name,
+    role: flags.role ?? 'reviewer',
+    force: Boolean(flags.force),
+  });
+  process.stdout.write(`pod: approver "${result.name}" registered as ${result.role}\n`);
+  process.stdout.write(`  fingerprint ${result.fingerprint}\n`);
+  process.stdout.write(`  private key ${result.keyPath}  (share the public key via .pod/approvers/registry.json, never this file)\n`);
+  return 0;
+}
+
+async function commandApprove(root, flags, positional) {
+  const reference = positional[0] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  const result = await createApproval({
+    root,
+    manifestPath,
+    manifest,
+    by: flags.by,
+    action: flags.action,
+    scope: flags.scope ?? 'merge',
+    note: flags.note ?? '',
+    keyPath: flags.key,
+  });
+  const verification = await verifyApprovalChain({ root, manifestPath, manifest, chain: result.chain });
+  process.stdout.write(`pod: approval #${result.entry.payload.index + 1} by ${result.entry.payload.by} (${result.entry.payload.role})\n`);
+  process.stdout.write(`  chain     ${result.chainPath}\n`);
+  process.stdout.write(`  policy    ${verification.summary.distinctApprovers}/${verification.summary.policy.threshold} distinct approvers\n`);
+  if (!verification.ok) {
+    const failed = verification.checks.filter((check) => !check.ok);
+    process.stdout.write(`  status    pending (${failed.map((check) => check.name).join(', ')})\n`);
+  } else {
+    process.stdout.write('  status    satisfied\n');
+  }
+  return 0;
+}
+
+async function commandApprovals(root, flags, positional) {
+  const reference = positional[0] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  const chain = await loadApprovalChain(root, manifest.id);
+  if (!chain) {
+    process.stdout.write('pod: no approval chain for this manifest\n');
+    return 0;
+  }
+  const verification = await verifyApprovalChain({ root, manifestPath, manifest, chain });
+  if (flags.json) {
+    printJson({ chain, verification });
+    return verification.ok ? 0 : 1;
+  }
+  process.stdout.write(`pod: approval chain for ${manifest.id}\n`);
+  process.stdout.write(`  policy  threshold ${verification.summary.policy.threshold} · roles ${verification.summary.policy.roles.join(', ') || 'any'} · required ${verification.summary.policy.requireRoles.join(', ') || 'none'}\n`);
+  for (const [index, entry] of chain.approvals.entries()) {
+    const payload = entry.payload;
+    process.stdout.write(`  ${index + 1}. ${payload.by} (${payload.role}) · ${payload.action} · ${payload.at.slice(0, 19)}Z\n`);
+  }
+  process.stdout.write(`  result  ${verification.ok ? 'satisfied' : 'PENDING'} · ${verification.summary.distinctApprovers}/${verification.summary.policy.threshold} distinct\n`);
+  return verification.ok ? 0 : 1;
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PoD 会话证据日志",
+    "description": "记录 PoD 交付凭证所需的原始证据：工具调用与结果（SHA-256 哈希 + 2 KiB 预览）、token 用量、回合结束，以 JSONL 追加写入 <工作区>/.pod/events.jsonl。仅写入会话工作区内部，不触发模型请求，也不采集其他内容；关闭插件即停止采集，CLI 将失去原始证据。工具参数与结果预览可能含敏感文本，请勿将 .pod/ 纳入版本控制。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

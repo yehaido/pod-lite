@@ -1,0 +1,490 @@
+#!/usr/bin/env node
+import { spawn } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  PodError,
+  appendApproval,
+  appendCheck,
+  appendCommandEvent,
+  appendNote,
+  deriveRootFromManifest,
+  explainManifest,
+  initProject,
+  loadManifest,
+  readConfig,
+  resolveManifestPath,
+  sealProject,
+  statePaths,
+  verifyManifest,
+} from './core/manifest.mjs';
+import { readEvents, summarizeEvents } from './core/events.mjs';
+import { sha256Hex, truncateUtf8 } from './core/hash.mjs';
+import { renderReviewHtml } from './render.mjs';
+
+const BOOLEAN_FLAGS = new Set(['json', 'force', 'replay', 'strict', 'replayable', 'help', 'quiet', 'propagate']);
+const REPEATABLE_FLAGS = new Set(['artifact']);
+
+const HELP = `pod-lite — Proof of Delivery receipts for Agent work
+
+Usage:
+  pod init [--title <title>] [--agent <name>] [--model <model>] [--force]
+  pod record [--replayable] -- <command...>
+  pod check --name <name> [--detail <text>] -- <command...>
+  pod note (--kind approval --action <text> --by <who> | --text <note>)
+  pod seal [--artifact <path>]... [--title <title>] [--note <text>] [--out <file>]
+  pod verify [latest|<manifest.json>] [--replay] [--strict] [--json] [--dir <root>]
+  pod render [latest|<manifest.json>] [--out <file>] [--dir <root>]
+  pod status [--json]
+  pod demo [--out <dir>]
+  pod schema [--json]
+  pod help
+
+Global options:
+  --dir <root>     Workspace root (default: current directory)
+  --json           Machine-readable output where supported
+
+Exit codes:
+  0 success · 1 verification or command failure · 2 usage error
+`;
+
+export async function main(argv = process.argv.slice(2)) {
+  const command = argv[0];
+  if (!command || command === 'help' || command === '--help' || command === '-h') {
+    process.stdout.write(HELP);
+    return 0;
+  }
+  if (command === 'schema') return commandSchema(argv.slice(1));
+  if (command === 'demo') return commandDemo(argv.slice(1));
+
+  const { flags, positional } = parseOptions(argv.slice(1));
+  const root = path.resolve(flags.dir ?? process.cwd());
+
+  switch (command) {
+    case 'init':
+      return commandInit(root, flags);
+    case 'record':
+      return commandRecord(root, flags, argv.slice(1));
+    case 'check':
+      return commandCheck(root, flags, argv.slice(1));
+    case 'note':
+      return commandNote(root, flags);
+    case 'seal':
+      return commandSeal(root, flags);
+    case 'verify':
+      return commandVerify(root, flags, positional);
+    case 'render':
+      return commandRender(root, flags, positional);
+    case 'status':
+      return commandStatus(root, flags);
+    default:
+      process.stderr.write(`pod: unknown command "${command}"\n\n${HELP}`);
+      return 2;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Commands
+// ---------------------------------------------------------------------------
+
+async function commandInit(root, flags) {
+  const { config, paths } = await initProject(root, {
+    title: flags.title,
+    source: flags.source,
+    taskId: flags['task-id'],
+    agentName: flags.agent,
+    agentVersion: flags['agent-version'],
+    harness: flags.harness,
+    model: flags.model,
+    artifacts: flags.artifact ?? [],
+    force: Boolean(flags.force),
+  });
+  if (flags.json) {
+    printJson({ root, configPath: paths.config, keyFingerprint: config.keyFingerprint });
+    return 0;
+  }
+  process.stdout.write(`pod: initialised ${root}\n`);
+  process.stdout.write(`  config      ${paths.config}\n`);
+  process.stdout.write(`  private key ${paths.key}  (never share; keep out of git)\n`);
+  process.stdout.write(`  signer      ${config.keyFingerprint}\n`);
+  process.stdout.write(`\nNext: pod record -- <command>   |   pod seal --artifact <path>\n`);
+  return 0;
+}
+
+async function commandRecord(root, flags, tokens) {
+  await readConfig(root);
+  const argv = splitCommand(tokens);
+  const recorded = await runRecordedCommand(root, argv, { replayable: Boolean(flags.replayable) });
+  if (!flags.quiet) {
+    process.stdout.write(`pod: recorded command (exit ${recorded.exitCode}, ${formatMs(recorded.durationMs)}) · ${recorded.id}\n`);
+  }
+  return flags.propagate ? Number(recorded.exitCode ?? 1) : 0;
+}
+
+async function commandCheck(root, flags, tokens) {
+  await readConfig(root);
+  const argv = splitCommand(tokens);
+  const name = flags.name;
+  if (!name) throw new PodError('pod check: --name <name> is required', 'EUSAGE');
+  const recorded = await runRecordedCommand(root, argv, { replayable: Boolean(flags.replayable) });
+  const status = recorded.exitCode === 0 ? 'pass' : 'fail';
+  await appendCheck(root, {
+    name,
+    status,
+    detail: flags.detail ?? `exit ${recorded.exitCode ?? 'null'} · ${formatMs(recorded.durationMs)}`,
+    evidenceSha256: recorded.stdoutSha256,
+  });
+  process.stdout.write(`pod: check "${name}" ${status} (exit ${recorded.exitCode})\n`);
+  return recorded.exitCode === 0 ? 0 : 1;
+}
+
+async function commandNote(root, flags) {
+  await readConfig(root);
+  const kind = flags.kind ?? 'note';
+  if (kind === 'approval') {
+    const action = flags.action ?? flags.text;
+    if (!action) throw new PodError('pod note: --action <text> is required for approvals', 'EUSAGE');
+    const event = await appendApproval(root, {
+      action,
+      approvedBy: flags.by ?? 'user',
+      scope: flags.scope ?? 'task',
+      note: flags.note ?? flags.text ?? '',
+    });
+    process.stdout.write(`pod: approval recorded (${event.id}) by ${event.approvedBy}\n`);
+    return 0;
+  }
+  const text = flags.text ?? flags.note;
+  if (!text) throw new PodError('pod note: --text <note> is required', 'EUSAGE');
+  await appendNote(root, text);
+  process.stdout.write('pod: note recorded\n');
+  return 0;
+}
+
+async function commandSeal(root, flags) {
+  const result = await sealProject(root, {
+    artifacts: flags.artifact ?? [],
+    title: flags.title,
+    source: flags.source,
+    agentName: flags.agent,
+    model: flags.model,
+    harness: flags.harness,
+    sessionId: flags['session-id'],
+    usd: flags.usd === undefined ? undefined : Number(flags.usd),
+    note: flags.note,
+    out: flags.out,
+  });
+  if (flags.json) {
+    printJson({ ...explainManifest(result.manifest), manifestPath: result.manifestPath });
+    return 0;
+  }
+  const manifest = result.manifest;
+  process.stdout.write(`pod: sealed ${manifest.id}\n`);
+  process.stdout.write(`  manifest  ${result.manifestPath}\n`);
+  process.stdout.write(`  title     ${manifest.task.title}\n`);
+  process.stdout.write(`  commands  ${manifest.commands.length}   artifacts ${manifest.artifacts.length}   checks ${manifest.checks.length}   approvals ${manifest.approvals.length}\n`);
+  process.stdout.write(`  signer    ${manifest.signer.signature.slice(0, 16)}…\n`);
+  process.stdout.write(`\nNext: pod verify latest  |  pod render latest\n`);
+  return 0;
+}
+
+async function commandVerify(root, flags, positional) {
+  const reference = positional[0] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  const verifyRoot = flags.dir ? path.resolve(flags.dir) : deriveRootFromManifest(manifestPath);
+  const verification = await verifyManifest(manifest, {
+    root: verifyRoot,
+    replay: Boolean(flags.replay),
+    strict: Boolean(flags.strict),
+  });
+  if (flags.json) {
+    printJson({ id: manifest.id, ok: verification.ok, checks: verification.checks, fingerprint: verification.fingerprint });
+    return verification.ok ? 0 : 1;
+  }
+  process.stdout.write(`pod: verifying ${manifest.id}\n`);
+  for (const check of verification.checks) {
+    if (check.ok && !flags.verbose) continue;
+    const mark = check.ok ? 'ok  ' : 'FAIL';
+    process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
+  }
+  const failed = verification.checks.filter((check) => !check.ok);
+  process.stdout.write(
+    verification.ok
+      ? `pod: verified — signature, id and ${verification.artifacts.length} artifact hash(es) match\n`
+      : `pod: INVALID — ${failed.length} check(s) failed\n`,
+  );
+  if (flags.replay) {
+    process.stdout.write(`  replay: ${verification.replayed.filter((entry) => entry.ok).length}/${verification.replayed.length} commands matched\n`);
+  }
+  return verification.ok ? 0 : 1;
+}
+
+async function commandRender(root, flags, positional) {
+  const reference = positional[0] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  const verifyRoot = flags.dir ? path.resolve(flags.dir) : deriveRootFromManifest(manifestPath);
+  const verification = await verifyManifest(manifest, { root: verifyRoot });
+  const outputPath = flags.out
+    ? path.resolve(root, flags.out)
+    : path.join(root, '.pod', `review-${manifest.id.slice(4, 16)}.html`);
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, renderReviewHtml(manifest, verification), 'utf8');
+  process.stdout.write(`pod: rendered ${outputPath}\n`);
+  process.stdout.write(`  status: ${verification.ok ? 'verified' : 'INVALID'}\n`);
+  return 0;
+}
+
+async function commandStatus(root, flags) {
+  let config;
+  try {
+    config = await readConfig(root);
+  } catch (error) {
+    if (error instanceof PodError) {
+      process.stdout.write(`pod: ${root} is not a PoD project. Run "pod init".\n`);
+      return 1;
+    }
+    throw error;
+  }
+  const events = await readEvents(root);
+  const summary = summarizeEvents(events);
+  const paths = statePaths(root);
+  let latest = null;
+  try {
+    latest = await loadManifest(paths.latest);
+  } catch {
+    latest = null;
+  }
+  if (flags.json) {
+    printJson({ root, config, events: summary, latest: latest ? explainManifest(latest) : null });
+    return 0;
+  }
+  process.stdout.write(`pod status — ${root}\n`);
+  process.stdout.write(`  task      ${config.task.title} (${config.task.id})\n`);
+  process.stdout.write(`  agent     ${config.agent.name} ${config.agent.version} · ${config.agent.harness}/${config.agent.model}\n`);
+  process.stdout.write(`  signer    ${config.keyFingerprint}\n`);
+  process.stdout.write(`  events    ${summary.total} total · ${formatCounts(summary.counts)}\n`);
+  process.stdout.write(`  latest    ${latest ? `${latest.id} · ${latest.task.title}` : 'no sealed manifest yet'}\n`);
+  return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Demo
+// ---------------------------------------------------------------------------
+
+async function commandDemo(tokens) {
+  const { flags } = parseOptions(tokens);
+  const root = flags.out
+    ? path.resolve(flags.out)
+    : await mkdtemp(path.join(os.tmpdir(), 'pod-demo-'));
+  await mkdir(root, { recursive: true });
+  await initProject(root, {
+    title: 'PoD demo delivery',
+    agentName: 'demo-agent',
+    agentVersion: '0.1.0',
+    harness: 'pod-demo',
+    model: 'demo-model',
+  });
+  await writeFile(path.join(root, 'artifact.txt'), 'hello from pod-lite\n', 'utf8');
+  await writeFile(path.join(root, 'notes.md'), '# Demo task\n\nGenerated by `pod demo`.\n', 'utf8');
+
+  const command = await runRecordedCommand(
+    root,
+    [process.execPath, '-e', 'console.log("demo-check-ok")'],
+    { replayable: true },
+  );
+  await appendCheck(root, {
+    name: 'demo-output',
+    status: command.exitCode === 0 ? 'pass' : 'fail',
+    detail: `exit ${command.exitCode}`,
+    evidenceSha256: command.stdoutSha256,
+  });
+  await appendApproval(root, {
+    action: 'approve demo delivery',
+    approvedBy: 'demo-user',
+    scope: 'demo',
+    note: 'generated by pod demo',
+  });
+
+  const sealed = await sealProject(root, { artifacts: ['artifact.txt', 'notes.md'], usd: 0 });
+  const verification = await verifyManifest(sealed.manifest, { root, replay: true });
+  const reviewPath = path.join(root, '.pod', `review-${sealed.manifest.id.slice(4, 16)}.html`);
+  await writeFile(reviewPath, renderReviewHtml(sealed.manifest, verification), 'utf8');
+
+  process.stdout.write(`pod demo: ${root}\n`);
+  process.stdout.write(`  manifest  ${sealed.manifestPath}\n`);
+  process.stdout.write(`  review    ${reviewPath}\n`);
+  process.stdout.write(`  verified  ${verification.ok ? 'yes' : 'NO'}\n`);
+  return verification.ok ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// Runtime helpers
+// ---------------------------------------------------------------------------
+
+export function runRecordedCommand(root, argv, options = {}) {
+  if (!Array.isArray(argv) || argv.length === 0) {
+    throw new PodError('missing command. Usage: pod record -- <command...>', 'EUSAGE');
+  }
+  return (async () => {
+    const startedAt = Date.now();
+    const startedIso = new Date(startedAt).toISOString();
+    const tempDir = path.join(root, '.pod', 'tmp');
+    await mkdir(tempDir, { recursive: true });
+    const stamp = `${startedAt.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const stdoutPath = path.join(tempDir, `${stamp}.out`);
+    const stderrPath = path.join(tempDir, `${stamp}.err`);
+    const stdoutFd = openSync(stdoutPath, 'w');
+    const stderrFd = openSync(stderrPath, 'w');
+    let child;
+    try {
+      child = spawn(argv[0], argv.slice(1), {
+        cwd: root,
+        // File-backed stdio instead of pipes: works inside DSH/sandboxed
+        // sessions that cannot open child pipes (spawn EPERM), and keeps a
+        // byte-exact copy for hashing.
+        stdio: ['inherit', stdoutFd, stderrFd],
+        windowsHide: true,
+      });
+    } catch (error) {
+      closeSync(stdoutFd);
+      closeSync(stderrFd);
+      await rm(stdoutPath, { force: true }).catch(() => {});
+      await rm(stderrPath, { force: true }).catch(() => {});
+      throw new PodError(`failed to spawn "${argv[0]}": ${error.message}`, 'ESPAWN');
+    }
+
+    let exitCode;
+    try {
+      exitCode = await new Promise((resolve, reject) => {
+        let settled = false;
+        child.on('error', (error) => {
+          if (settled) return;
+          settled = true;
+          reject(new PodError(`failed to spawn "${argv[0]}": ${error.message}`, 'ESPAWN'));
+        });
+        child.on('close', (code) => {
+          if (settled) return;
+          settled = true;
+          resolve(typeof code === 'number' ? code : null);
+        });
+      });
+    } finally {
+      closeSync(stdoutFd);
+      closeSync(stderrFd);
+    }
+
+    const stdout = await readFile(stdoutPath).catch(() => Buffer.alloc(0));
+    const stderr = await readFile(stderrPath).catch(() => Buffer.alloc(0));
+    await rm(stdoutPath, { force: true }).catch(() => {});
+    await rm(stderrPath, { force: true }).catch(() => {});
+
+    if (options.echo !== false) {
+      if (stdout.length > 0) process.stdout.write(stdout);
+      if (stderr.length > 0) process.stderr.write(stderr);
+    }
+
+    const event = {
+      kind: 'command',
+      id: `cmd-${startedAt.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      argv,
+      cwd: '.',
+      startedAt: startedIso,
+      durationMs: Date.now() - startedAt,
+      exitCode,
+      stdoutSha256: sha256Hex(stdout),
+      stdoutBytes: stdout.length,
+      stderrSha256: sha256Hex(stderr),
+      stderrBytes: stderr.length,
+      replayable: Boolean(options.replayable),
+      stdoutPreview: truncateUtf8(stdout.toString('utf8'), 2048),
+      stderrPreview: truncateUtf8(stderr.toString('utf8'), 2048),
+    };
+    await appendCommandEvent(root, event);
+    return event;
+  })();
+}
+
+function parseOptions(tokens) {
+  const flags = {};
+  const positional = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token === '--') break;
+    if (token.startsWith('--')) {
+      const equals = token.indexOf('=');
+      const key = equals === -1 ? token.slice(2) : token.slice(2, equals);
+      const inline = equals === -1 ? undefined : token.slice(equals + 1);
+      if (REPEATABLE_FLAGS.has(key)) {
+        const value = inline ?? tokens[++index];
+        if (value === undefined) throw new PodError(`--${key} needs a value`, 'EUSAGE');
+        (flags[key] ??= []).push(value);
+      } else if (BOOLEAN_FLAGS.has(key)) {
+        flags[key] = inline === undefined ? true : inline !== 'false';
+      } else {
+        const value = inline ?? tokens[++index];
+        if (value === undefined) throw new PodError(`--${key} needs a value`, 'EUSAGE');
+        flags[key] = value;
+      }
+    } else {
+      positional.push(token);
+    }
+  }
+  return { flags, positional };
+}
+
+function splitCommand(tokens) {
+  const separator = tokens.indexOf('--');
+  if (separator === -1) {
+    throw new PodError('missing command separator. Usage: pod record -- <command...>', 'EUSAGE');
+  }
+  const argv = tokens.slice(separator + 1);
+  if (argv.length === 0) {
+    throw new PodError('missing command after "--"', 'EUSAGE');
+  }
+  return argv;
+}
+
+async function commandSchema(tokens) {
+  const { flags } = parseOptions(tokens);
+  const schemaPath = fileURLToPath(new URL('../schema/manifest.schema.json', import.meta.url));
+  if (flags.json) {
+    const schema = JSON.parse(await readFile(schemaPath, 'utf8'));
+    printJson(schema);
+    return 0;
+  }
+  process.stdout.write(`${schemaPath}\n`);
+  return 0;
+}
+
+function printJson(value) {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+function formatMs(ms) {
+  return ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;
+}
+
+function formatCounts(counts) {
+  return Object.entries(counts)
+    .map(([kind, count]) => `${kind}=${count}`)
+    .join(' ') || 'none';
+}
+
+const invokedDirectly = process.argv[1]
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (invokedDirectly) {
+  main()
+    .then((code) => {
+      if (typeof code === 'number' && code !== 0) process.exitCode = code;
+    })
+    .catch((error) => {
+      const message = error instanceof Error ? error.message : String(error);
+      process.stderr.write(`pod: ${message}\n`);
+      process.exitCode = error instanceof PodError && error.code === 'EUSAGE' ? 2 : 1;
+    });
+}

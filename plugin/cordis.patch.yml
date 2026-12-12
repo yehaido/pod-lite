@@ -1,0 +1,6 @@
+- insert:
+    - id: pod-lite-events
+      name: 'pod-lite-dsh-events'
+      config:
+        enabled: true
+        dir: .pod

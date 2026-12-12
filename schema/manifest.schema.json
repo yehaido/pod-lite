@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pod-lite.dev/schema/manifest-0.1.json",
+  "title": "PoD Delivery Manifest",
+  "description": "A PoD-lite v0.1 proof-of-delivery manifest: the task, the agent, the workspace state, the diff, the executed commands, the artifacts, the checks, the approvals, the cost, the environment and an ed25519 signature over the canonical payload.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "podVersion",
+    "id",
+    "createdAt",
+    "task",
+    "agent",
+    "workspace",
+    "diff",
+    "commands",
+    "artifacts",
+    "checks",
+    "approvals",
+    "cost",
+    "environment",
+    "signer"
+  ],
+  "properties": {
+    "podVersion": {
+      "const": "0.1",
+      "description": "Manifest format version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^pod:[a-f0-9]{64}$",
+      "description": "Content address: sha256 of the canonical unsigned payload."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the receipt was sealed."
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "source"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "promptSha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "harness"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "version": { "type": "string", "maxLength": 100 },
+        "harness": { "type": "string", "maxLength": 100 },
+        "model": { "type": "string", "maxLength": 200 },
+        "sessionId": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "gitRepo", "baseCommit", "branch", "dirty"],
+      "properties": {
+        "root": { "type": "string" },
+        "gitRepo": { "type": "boolean" },
+        "baseCommit": { "type": ["string", "null"], "maxLength": 100 },
+        "branch": { "type": ["string", "null"], "maxLength": 300 },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["patchSha256", "files"],
+      "properties": {
+        "patchSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "status", "additions", "deletions", "sha256"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "status": {
+                "enum": ["added", "modified", "deleted", "renamed"]
+              },
+              "additions": { "type": "integer", "minimum": 0 },
+              "deletions": { "type": "integer", "minimum": 0 },
+              "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "argv",
+          "cwd",
+          "startedAt",
+          "durationMs",
+          "exitCode",
+          "stdoutSha256",
+          "stdoutBytes",
+          "stderrSha256",
+          "stderrBytes"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "argv": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "cwd": { "type": "string" },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "durationMs": { "type": "integer", "minimum": 0 },
+          "exitCode": { "type": ["integer", "null"] },
+          "stdoutSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "stdoutBytes": { "type": "integer", "minimum": 0 },
+          "stderrSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "stderrBytes": { "type": "integer", "minimum": 0 },
+          "replayable": { "type": "boolean" },
+          "stdoutPreview": { "type": "string" },
+          "stderrPreview": { "type": "string" }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "bytes", "kind"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "kind": {
+            "enum": ["file", "report", "evidence", "review", "other"]
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "Raw tool-call evidence captured by a harness plugin (DSH session evidence), paired by callId.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["callId", "tool", "startedAt"],
+        "properties": {
+          "callId": { "type": "string" },
+          "tool": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "argsSha256": {
+            "type": ["string", "null"],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "finishedAt": { "type": ["string", "null"], "format": "date-time" },
+          "outputSha256": {
+            "type": ["string", "null"],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "isError": { "type": ["boolean", "null"] }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "status": { "enum": ["pass", "fail", "skip"] },
+          "detail": { "type": "string", "maxLength": 2000 },
+          "evidenceSha256": {
+            "type": ["string", "null"],
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "action", "approvedBy", "at", "scope"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "approvedBy": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "at": { "type": "string", "format": "date-time" },
+          "scope": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "note": { "type": "string", "maxLength": 2000 }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokensIn", "tokensOut", "usd", "wallClockMs"],
+      "properties": {
+        "tokensIn": { "type": ["integer", "null"], "minimum": 0 },
+        "tokensOut": { "type": ["integer", "null"], "minimum": 0 },
+        "usd": { "type": ["number", "null"], "minimum": 0 },
+        "wallClockMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "arch", "node", "cwd"],
+      "properties": {
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "node": { "type": "string" },
+        "cwd": { "type": "string" }
+      }
+    },
+    "note": { "type": "string", "maxLength": 4000 },
+    "links": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "publicKey", "signature", "signedAt"],
+      "properties": {
+        "alg": { "const": "ed25519" },
+        "publicKey": {
+          "type": "string",
+          "minLength": 16,
+          "description": "Base64 SPKI DER of the ed25519 public key."
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 16,
+          "description": "Base64 signature over the canonical payload (manifest without signer)."
+        },
+        "signedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

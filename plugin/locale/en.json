@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PoD session evidence log",
+    "description": "Records the raw evidence behind a PoD delivery receipt: tool calls and results (SHA-256 hashed, 2 KiB previews), token usage, and turn endings are appended as JSONL to <workspace>/.pod/events.jsonl. It only writes inside the session workspace, never prompts the model, and captures nothing else; turning it off stops capture and leaves the CLI without raw evidence. Tool arguments and result previews can contain sensitive text, so keep .pod/ out of version control.",
+    "detail": "docs/DETAIL.md"
+  }
+}

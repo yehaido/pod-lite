@@ -1,0 +1,156 @@
+# PoD-lite — Proof of Delivery for Agent work
+
+**给 Agent 的每一次交付发一张可独立复现、可签名验证的"交付凭证"。**
+
+Agent 说"任务完成"的时候，交付物到底是什么？谁在什么环境下跑了哪些命令？测试真的过了吗？改动的文件有没有被后改过？谁批准了不可逆操作？PoD-lite 把这些证据封存进一份 manifest，用 ed25519 签名，并提供一个 3 分钟能看完的 HTML 审查页。
+
+> 定位：**Agent 界的 SLSA provenance**——不生产日志，生产"证明"。
+
+## 30 秒体验
+
+```bash
+node src/cli.mjs demo
+```
+
+它会在临时目录里生成一个完整示例（命令证据、检查、审批、产物哈希、签名），自动验证并渲染 `review-*.html`。仓库内还有一个已提交的示例：[`examples/demo/`](examples/demo/)。
+
+## 它证明什么，不证明什么
+
+**证明（可机械校验）：**
+- 这份 manifest 自封存后**未被篡改**（内容寻址 id + ed25519 签名）；
+- 交付时列出的每个产物**当时就是那个字节**（sha256 逐文件校验）；
+- 记录了哪些命令被执行、退出码、耗时、stdout/stderr 哈希；
+- 哪些检查通过/失败、谁在什么时候批准了什么；
+- 如果命令标记为 `replayable`，可以在干净工作区**重放并比对退出码/输出哈希**。
+
+**不证明：**
+- 代码质量、安全性、业务正确性；
+- 记录里的 agent 身份属实（签名只证明"这把 key 签了这份记录"，不证明操作者是人）；
+- 未列入 artifacts 的文件没有被改动过；
+- 测试覆盖了所有风险。凭证是**审查的起点**，不是终点。
+
+## 快速开始
+
+```bash
+# 1. 初始化：生成项目状态和 ed25519 私钥（.pod/keys，永不入库）
+node src/cli.mjs init --title "修复支付回调幂等" --agent "claude-code" --model "opus"
+
+# 2. 记录证据
+node src/cli.mjs check --name "unit tests" -- npm test        # 命令 + 通过/失败检查
+node src/cli.mjs record --replayable -- node scripts/smoke.mjs # 可重放的命令
+node src/cli.mjs note --kind approval --action "允许合并 PR" --by alice --scope merge
+
+# 3. 封存凭证（自动收集 git diff、事件日志、产物哈希并签名）
+node src/cli.mjs seal --artifact src --artifact README.md
+
+# 4. 验证 + 人看的审查页
+node src/cli.mjs verify latest --replay
+node src/cli.mjs render latest
+```
+
+> 建议把 `pod` 安装到 PATH：`npm link` 或 `npm i -g .`，之后命令简写为 `pod ...`。
+
+### 命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `pod init` | 初始化 `.pod/`：配置 + ed25519 密钥对 |
+| `pod record -- <cmd>` | 执行并记录一条命令（stdout/stderr 哈希 + 预览） |
+| `pod check --name <n> -- <cmd>` | 记录命令并将其作为一次检查（退出码→pass/fail） |
+| `pod note --kind approval --action <a> --by <who>` | 记录人类审批 |
+| `pod seal [--artifact <p>]...` | 构建并签名 manifest（`latest` + `.pod/manifests/*.json`） |
+| `pod verify [latest\|<file>] [--replay] [--strict]` | 校验签名、id、产物哈希；可选重放命令 |
+| `pod render [latest\|<file>]` | 生成自包含 HTML 审查页 |
+| `pod status` | 查看项目状态与证据统计 |
+| `pod demo` | 生成端到端示例 |
+| `pod schema` | 输出 v0.1 JSON Schema 路径 |
+
+所有命令支持 `--dir <workspace>`、`--json`（部分命令）。
+
+## Manifest v0.1
+
+Schema：[`schema/manifest.schema.json`](schema/manifest.schema.json)。14 个必填字段：
+
+| 字段 | 内容 |
+| --- | --- |
+| `podVersion` / `id` / `createdAt` | 格式版本、内容寻址（`pod:sha256`）、封存时间 |
+| `task` | 任务 id、标题、来源、prompt 哈希（不存 prompt 原文） |
+| `agent` | agent 名称/版本/harness/model/sessionId |
+| `workspace` | 是否 git、base commit、分支、是否 dirty |
+| `diff` | patch 哈希 + 文件级 status/additions/deletions/sha256 |
+| `commands` | argv、cwd、时间、耗时、退出码、stdout/stderr 哈希与预览 |
+| `tools` | 可选：插件采集的工具调用/结果（按 callId 配对，哈希） |
+| `artifacts` | 产物路径、大小、sha256、类型 |
+| `checks` | 检查名、状态、详情、证据哈希 |
+| `approvals` | 谁在何时批准了什么、scope、备注 |
+| `cost` | tokens in/out、美元、wall clock |
+| `environment` | OS/arch/node/cwd |
+| `signer` | ed25519 公钥、签名、签名时间 |
+
+签名覆盖 canonical JSON（对象 key 递归排序）后的完整 payload；`id` 是同一 payload 的 sha256。因此**改一个字节，id 和签名同时失效**——`pod verify` 会明确告出是哪一项。
+
+## DSH 插件：自动采集会话证据
+
+`plugin/` 是一个 Host-only DSH bundle（`engines.dsh: ^0.3.0-rc.1`）：它订阅 `session/event`，把工具调用/结果、token 用量、回合结束写入 `<workspace>/.pod/events.jsonl`，供 `pod seal` 直接消费。
+
+安装：DSH → **Plugins** → **Add plugin** → 选择本地目录 `pod/plugin/`（或由插件管理器安装该目录）。配置位于 `cordis.patch.yml`：
+
+```yaml
+- insert:
+    - id: pod-lite-events
+      name: pod-lite-dsh-events
+      config:
+        enabled: true
+        dir: .pod            # 写入 <session cwd>/.pod/
+        maxPreviewBytes: 2048
+```
+
+隐私：只存**哈希 + 有界预览**，不存完整 payload；工具参数预览仍可能含敏感文本，**请把 `.pod/` 的关键文件排除出版本控制**（仓库 `.gitignore` 已给出模板）。插件不注册工具、不改 prompt、不发起模型请求；关闭后 CLI 仍可工作，只是失去自动采集的原始证据。
+
+## 沙箱/CI 兼容性
+
+- **不依赖子进程管道**：`record` 与 `replay` 用临时文件承接 stdout/stderr（DSH file sandbox 下 `spawn` 的 piped stdio 会 `EPERM`），字节精确、可哈希。
+- **零运行时依赖**：只用 Node ≥20 内置模块。
+- **Windows / macOS / Linux** 均已按路径与编码处理；测试覆盖 Windows。
+- `verify` 默认只做密码学与内容校验，不执行任何命令；`--replay` 才会重放标记为 `replayable` 的命令。
+
+## 目录结构
+
+```
+pod/
+  schema/manifest.schema.json   # v0.1 JSON Schema
+  src/
+    cli.mjs                     # 命令入口
+    render.mjs                  # 自包含 HTML 审查页
+    core/                       # canonical / hash / keys / events / workspace / manifest
+  plugin/                       # DSH Host bundle：会话证据采集
+  examples/demo/                # 已签名、可验证的示例凭证
+  test/                         # 单元 + 端到端 + 插件契约测试
+  .github/workflows/pod.yml     # CI：测试 + 校验仓库内所有凭证
+```
+
+## 设计原则
+
+1. **证明优先于日志。** 日志可以被选择性丢弃；凭证是内容寻址 + 签名的完整包。
+2. **哈希优先于原文。** 默认只存哈希与有界预览，降低泄密面。
+3. **独立可验证。** 公钥随凭证走，任何人不依赖签发平台即可验证。
+4. **可重放才可采信。** 标了 `replayable` 的命令可以被第三方在干净环境重跑。
+5. **最小依赖。** 零依赖，便于长期归档与审计。
+
+## 路线图
+
+- [x] Manifest v0.1 + JSON Schema
+- [x] ed25519 签名 / 内容寻址 / 篡改检测
+- [x] CLI：init / record / check / note / seal / verify / render / status / demo
+- [x] 自包含 HTML 审查页
+- [x] DSH Host 插件（会话事件采集）
+- [x] 单元 + 端到端测试
+- [x] GitHub Action 模板
+- [ ] `pod verify --replay` 的更强隔离（容器/临时 git worktree）
+- [ ] 多签 / 团队审批链
+- [ ] Sigstore/Rekor 透明日志锚定（把 PoD 凭证接入外部可审计账本）
+- [ ] PoD 徽章与 Orca / OpenWorker / DSH 插件市场集成
+
+## License
+
+MIT

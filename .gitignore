@@ -1,0 +1,7 @@
+# PoD-lite local state
+.pod/keys/
+.pod/events.jsonl
+.pod/review-*.html
+.pod/tmp/
+node_modules/
+*.log

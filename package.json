@@ -1,0 +1,27 @@
+{
+  "name": "pod-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PoD-lite — Proof of Delivery receipts for Agent work. Capture, seal, render and verify an independent, tamper-evident delivery manifest.",
+  "bin": {
+    "pod": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "schema",
+    "templates",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node test/pod.test.mjs",
+    "demo": "node src/cli.mjs demo"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

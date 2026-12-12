@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoD 交付凭证 · PoD demo delivery</title>
+<style>
+  :root {
+    --bg:#0b0f14; --panel:#111820; --panel2:#0e141b; --line:#1e2a36;
+    --txt:#e9eff7; --dim:#93a3b5; --faint:#617184;
+    --mint:#64e6b3; --blue:#5bc0ff; --amber:#ffbf66; --red:#ff7b72;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 80% -10%, rgba(91,192,255,.10), transparent 60%),var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:44px 26px 72px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--mint);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+  .brand:before{content:"";width:26px;height:1px;background:var(--mint)}
+  h1{font-size:clamp(26px,3.6vw,38px);line-height:1.2;letter-spacing:-.01em;margin:14px 0 8px;font-weight:800}
+  .task-id{font-family:var(--mono);font-size:12px;color:var(--dim);word-break:break-all}
+  .banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 6px;border:1px solid var(--line);border-radius:12px;padding:13px 16px;background:var(--panel)}
+  .banner.ok{border-color:rgba(100,230,179,.45);background:linear-gradient(90deg,rgba(100,230,179,.10),var(--panel2))}
+  .banner.bad{border-color:rgba(255,123,114,.5);background:linear-gradient(90deg,rgba(255,123,114,.10),var(--panel2))}
+  .banner.warn{border-color:rgba(255,191,102,.4);background:linear-gradient(90deg,rgba(255,191,102,.08),var(--panel2))}
+  .chip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+  .chip.ok{color:var(--mint);border-color:rgba(100,230,179,.4)}
+  .chip.bad{color:var(--red);border-color:rgba(255,123,114,.45)}
+  .chip.warn{color:var(--amber);border-color:rgba(255,191,102,.4)}
+  .banner p{margin:0;font-size:13px;color:var(--dim)}
+  .banner b{color:var(--txt)}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin:18px 0 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .stat .l{font-size:11.5px;color:var(--faint);margin-top:2px}
+  .stat .n small{font-size:12px;color:var(--faint);font-weight:500}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px}
+  .meta .cell{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-width:0}
+  .k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+  .v{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+  .v b{color:var(--txt);font-weight:650}
+  .mono{font-family:var(--mono);font-size:12px}
+  section{margin-top:34px}
+  h2{font-size:15.5px;letter-spacing:.02em;margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:9px}
+  h2 span{font-size:11px;color:var(--faint);font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:7px 9px;border-bottom:1px solid var(--line)}
+  td{padding:8px 9px;border-bottom:1px solid rgba(30,42,54,.65);color:var(--dim);vertical-align:top}
+  td:first-child{color:var(--txt)}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  .badge.pass{color:var(--mint);border-color:rgba(100,230,179,.4)}
+  .badge.fail{color:var(--red);border-color:rgba(255,123,114,.45)}
+  .badge.skip{color:var(--faint)}
+  .badge.replay{color:var(--blue);border-color:rgba(91,192,255,.4)}
+  .empty{color:var(--faint);font-size:12.5px;padding:10px 2px}
+  .hash{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+  .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .list li{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:12.5px;color:var(--dim)}
+  .list li b{color:var(--txt);font-weight:600}
+  details{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:12px 16px}
+  summary{cursor:pointer;font-size:12.5px;color:var(--dim);font-weight:600}
+  pre{margin:12px 0 0;max-height:420px;overflow:auto;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--dim);background:#080d12;border:1px solid var(--line);border-radius:8px;padding:12px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--faint);font-size:11.5px}
+  footer b{color:var(--dim)}
+  @media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.meta{grid-template-columns:1fr}}
+  @media print{body{background:#fff;color:#111}.wrap{max-width:none}.stat,.meta .cell,.list li,details{border-color:#ddd;background:#fafafa}h2{border-color:#ddd}.hash,.task-id,footer{color:#666}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Proof of Delivery · pod-lite v0.1</div>
+  <h1>PoD demo delivery</h1>
+  <div class="task-id">pod:97873bf86b952863f86cc2800a7d0c670be02c101ccdf9d22fce095a6816a508 · task task-353b29df7169</div>
+
+  <div class="banner ok">
+    <span class="chip ok">已验证</span>
+    <p>ed25519 签名与全部产物哈希均通过校验；凭证内容未被篡改。</p>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><div class="n">1</div><div class="l">记录的命令</div></div>
+    <div class="stat"><div class="n">2 <small>· 58 B</small></div><div class="l">产物（已哈希）</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">工具调用（已哈希）</div></div>
+    <div class="stat"><div class="n">1<small> / 1</small></div><div class="l">通过的检查</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">人类审批记录</div></div>
+  </div>
+
+  <div class="meta">
+    <div class="cell"><div class="k">Agent</div><div class="v"><b>demo-agent</b> 0.1.0 · pod-demo</div><div class="v">model <b>demo-model</b></div></div>
+    <div class="cell"><div class="k">Sealed</div><div class="v">2026-12-12 13:59:31Z</div><div class="v">signer <span class="mono">ed25519:2daefd850ae2bd5e</span></div></div>
+    <div class="cell"><div class="k">Workspace</div><div class="v">non-git workspace</div><div class="v">dirty <b>no</b></div></div>
+    <div class="cell"><div class="k">Cost</div><div class="v">tokens <b>—</b> in / <b>—</b> out</div><div class="v">wall clock <b>10 ms</b></div></div>
+  </div>
+
+  <section>
+    <h2>检查项 <span>1 checks</span></h2>
+    <table><thead><tr><th>名称</th><th>状态</th><th>详情</th><th>证据哈希</th></tr></thead><tbody>
+        <tr><td>demo-output</td><td><span class="badge pass">pass</span></td><td>exit 0</td><td><span class="hash">ffc7c6ff5895…51a6</span></td></tr>
+      </tbody></table>
+  </section>
+
+  <section>
+    <h2>已执行的命令 <span>1 commands</span></h2>
+    <table><thead><tr><th>命令</th><th class="num">退出码</th><th class="num">耗时</th><th>stdout sha256</th><th>重放</th></tr></thead><tbody>
+        <tr><td class="mono">D:\app\nodejs\node.exe -e console.log(&quot;demo-check-ok&quot;)</td><td class="num">0</td><td class="num">198 ms</td><td><span class="hash">ffc7c6ff5895…51a6</span></td><td><span class="badge replay">replayable</span></td></tr>
+      </tbody></table>
+  </section>
+
+  <section>
+    <h2>产物哈希 <span>2 artifacts</span></h2>
+    <table><thead><tr><th>路径</th><th class="num">字节</th><th>sha256</th><th>类型</th></tr></thead><tbody>
+        <tr><td class="mono">artifact.txt</td><td class="num">20 B</td><td><span class="hash">7ae7ccd874ac…a748</span></td><td>file</td></tr><tr><td class="mono">notes.md</td><td class="num">38 B</td><td><span class="hash">640e4674e92f…2242</span></td><td>report</td></tr>
+      </tbody></table>
+  </section>
+
+  
+
+  <section>
+    <h2>变更集 <span>2 files · patch 579e8b0ec3c6…5fc8</span></h2>
+    <table><thead><tr><th>文件</th><th>状态</th><th class="num">+</th><th class="num">−</th><th>sha256</th></tr></thead><tbody>
+      <tr><td class="mono">artifact.txt</td><td>added</td><td class="num">0</td><td class="num">0</td><td><span class="hash">7ae7ccd874ac…a748</span></td></tr><tr><td class="mono">notes.md</td><td>added</td><td class="num">0</td><td class="num">0</td><td><span class="hash">640e4674e92f…2242</span></td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>人类审批 <span>1 approvals</span></h2>
+    <ul class="list"><li><b>approve demo delivery</b> · by demo-user @ 2026-12-12 13:59:31Z<br><span class="hash">scope: demo</span><br>generated by pod demo</li></ul>
+  </section>
+
+  
+
+  <section>
+    <h2>环境</h2>
+    <div class="meta">
+      <div class="cell"><div class="k">Runtime</div><div class="v">win32 / x64 · node v22.18.0</div></div>
+      <div class="cell"><div class="k">Manifest</div><div class="v">pod v0.1 · 2.2 KiB · signed 2026-12-12 13:59:31Z</div></div>
+    </div>
+  </section>
+
+  <details>
+    <summary>查看原始 manifest（JSON）</summary>
+    <pre>{
+  &quot;id&quot;: &quot;pod:97873bf86b952863f86cc2800a7d0c670be02c101ccdf9d22fce095a6816a508&quot;,
+  &quot;podVersion&quot;: &quot;0.1&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-12T13:59:31.710Z&quot;,
+  &quot;task&quot;: {
+    &quot;id&quot;: &quot;task-353b29df7169&quot;,
+    &quot;title&quot;: &quot;PoD demo delivery&quot;,
+    &quot;source&quot;: &quot;manual&quot;,
+    &quot;promptSha256&quot;: null
+  },
+  &quot;agent&quot;: {
+    &quot;name&quot;: &quot;demo-agent&quot;,
+    &quot;version&quot;: &quot;0.1.0&quot;,
+    &quot;harness&quot;: &quot;pod-demo&quot;,
+    &quot;model&quot;: &quot;demo-model&quot;
+  },
+  &quot;workspace&quot;: {
+    &quot;root&quot;: &quot;.&quot;,
+    &quot;gitRepo&quot;: false,
+    &quot;baseCommit&quot;: null,
+    &quot;branch&quot;: null,
+    &quot;dirty&quot;: false
+  },
+  &quot;diff&quot;: {
+    &quot;patchSha256&quot;: &quot;579e8b0ec3c67a02f732aa74a82116b1e72a29c6c63b117fe2b30301c3db5fc8&quot;,
+    &quot;files&quot;: [
+      {
+        &quot;path&quot;: &quot;artifact.txt&quot;,
+        &quot;status&quot;: &quot;added&quot;,
+        &quot;additions&quot;: 0,
+        &quot;deletions&quot;: 0,
+        &quot;sha256&quot;: &quot;7ae7ccd874ac9e2a13eb4e6dd7ff2e1b9f12821a7cf123b2c53ea3ba37dea748&quot;
+      },
+      {
+        &quot;path&quot;: &quot;notes.md&quot;,
+        &quot;status&quot;: &quot;added&quot;,
+        &quot;additions&quot;: 0,
+        &quot;deletions&quot;: 0,
+        &quot;sha256&quot;: &quot;640e4674e92f8acae6a809cbe602fdb72ff3622a67cb49f6382559e7f0792242&quot;
+      }
+    ]
+  },
+  &quot;commands&quot;: [
+    {
+      &quot;id&quot;: &quot;cmd-mxkheavi-m07v49&quot;,
+      &quot;argv&quot;: [
+        &quot;D:\\app\\nodejs\\node.exe&quot;,
+        &quot;-e&quot;,
+        &quot;console.log(\&quot;demo-check-ok\&quot;)&quot;
+      ],
+      &quot;cwd&quot;: &quot;.&quot;,
+      &quot;startedAt&quot;: &quot;2026-12-12T13:59:31.669Z&quot;,
+      &quot;durationMs&quot;: 198,
+      &quot;exitCode&quot;: 0,
+      &quot;stdoutSha256&quot;: &quot;ffc7c6ff5895055098688f54b5a5b5924fbc2acf7e62bc054af51f03a9ca51a6&quot;,
+      &quot;stdoutBytes&quot;: 14,
+      &quot;stderrSha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+      &quot;stderrBytes&quot;: 0,
+      &quot;replayable&quot;: true,
+      &quot;stdoutPreview&quot;: &quot;demo-check-ok\n&quot;,
+      &quot;stderrPreview&quot;: &quot;&quot;
+    }
+  ],
+  &quot;tools&quot;: [],
+  &quot;artifacts&quot;: [
+    {
+      &quot;path&quot;: &quot;artifact.txt&quot;,
+      &quot;bytes&quot;: 20,
+      &quot;sha256&quot;: &quot;7ae7ccd874ac9e2a13eb4e6dd7ff2e1b9f12821a7cf123b2c53ea3ba37dea748&quot;,
+      &quot;kind&quot;: &quot;file&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes.md&quot;,
+      &quot;bytes&quot;: 38,
+      &quot;sha256&quot;: &quot;640e4674e92f8acae6a809cbe602fdb72ff3622a67cb49f6382559e7f0792242&quot;,
+      &quot;kind&quot;: &quot;report&quot;
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;demo-output&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;detail&quot;: &quot;exit 0&quot;,
+      &quot;evidenceSha256&quot;: &quot;ffc7c6ff5895055098688f54b5a5b5924fbc2acf7e62bc054af51f03a9ca51a6&quot;
+    }
+  ],
+  &quot;approvals&quot;: [
+    {
+      &quot;id&quot;: &quot;ap-mxkheb1a-ul9fab&quot;,
+      &quot;action&quot;: &quot;approve demo delivery&quot;,
+      &quot;approvedBy&quot;: &quot;demo-user&quot;,
+      &quot;at&quot;: &quot;2026-12-12T13:59:31.679Z&quot;,
+      &quot;scope&quot;: &quot;demo&quot;,
+      &quot;note&quot;: &quot;generated by pod demo&quot;
+    }
+  ],
+  &quot;cost&quot;: {
+    &quot;tokensIn&quot;: null,
+    &quot;tokensOut&quot;: null,
+    &quot;usd&quot;: 0,
+    &quot;wallClockMs&quot;: 10
+  },
+  &quot;environment&quot;: {
+    &quot;os&quot;: &quot;win32&quot;,
+    &quot;arch&quot;: &quot;x64&quot;,
+    &quot;node&quot;: &quot;v22.18.0&quot;,
+    &quot;cwd&quot;: &quot;.&quot;
+  },
+  &quot;signer&quot;: {
+    &quot;alg&quot;: &quot;ed25519&quot;,
+    &quot;publicKey&quot;: &quot;MCowBQYDK2VwAyEAX52t4zGeSPeHQLwKJzIF47s9KApBrRyIMZH1TIP9D/Y=&quot;,
+    &quot;signature&quot;: &quot;Wjdtz+QGnk9Mf9PWiV8UorlWpbDNG8Z8ThM9URuUN92w1ko6MENiw4qj/1HdVHiVJbBI+9DqR6qBetdvpXKGCQ==&quot;,
+    &quot;signedAt&quot;: &quot;2026-12-12T13:59:31.710Z&quot;
+  }
+}</pre>
+  </details>
+
+  <footer>
+    <b>PoD-lite</b> 交付凭证 · 生成于 2026-12-12 13:59:31Z。验证事项：ed25519 签名、内容寻址 id、产物 sha256。凭证证明"这份记录未被篡改"，不证明代码质量、安全性或业务正确性；高风险的交付还应要求可重放命令与独立测试。
+  </footer>
+</div>
+</body>
+</html>

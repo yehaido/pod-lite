@@ -7,14 +7,14 @@ PoD receipts are designed to be verified by CI, not just by humans opening
 
 | Gate | Command | When |
 | --- | --- | --- |
-| Manifest + artifact integrity | `pod verify latest` | every PR / push |
-| Replayable command evidence | `pod verify latest --replay` | trusted runners |
-| Multi-signature approvals | `pod verify latest --require-approvals` | before merge |
-| Rekor anchoring | `pod verify latest --require-anchor` | release / deploy |
-| Independent witness | `pod verify latest --require-witness --witness-threshold 1` | release / audit |
-| Full transparency proof | `pod verify latest --online --require-anchor --require-pinned-log` | release / audit |
+| Manifest + artifact integrity | `pod-lite verify latest` | every PR / push |
+| Replayable command evidence | `pod-lite verify latest --replay` | trusted runners |
+| Multi-signature approvals | `pod-lite verify latest --require-approvals` | before merge |
+| Rekor anchoring | `pod-lite verify latest --require-anchor` | release / deploy |
+| Independent witness | `pod-lite verify latest --require-witness --witness-threshold 1` | release / audit |
+| Full transparency proof | `pod-lite verify latest --online --require-anchor --require-pinned-log` | release / audit |
 
-`pod verify` exits non-zero when any required check fails, so it can be the last
+`pod-lite verify` exits non-zero when any required check fails, so it can be the last
 step of a pipeline or a required status check.
 
 ## What to commit, what to keep secret
@@ -40,17 +40,17 @@ Never commit:
 .pod/tmp/
 ```
 
-The checked-in proof files are enough to verify `pod verify`; the private keys
+The checked-in proof files are enough to verify `pod-lite verify`; the private keys
 only create new records.
 
 ## Bootstrap the trust pin once
 
 ```bash
-pod trust pin --url https://rekor.sigstage.dev   # or rekor.sigstore.dev
+pod-lite trust pin --url https://rekor.sigstage.dev   # or rekor.sigstore.dev
 git add .pod/trust/rekor.json && git commit -m "Pin Rekor log"
 ```
 
-After that, `pod verify --require-pinned-log` fails if a receipt points at a
+After that, `pod-lite verify --require-pinned-log` fails if a receipt points at a
 different log key, which is what stops a forged/rogue Rekor endpoint from
 silently replacing the ledger.
 
@@ -145,7 +145,7 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
 
 ## Production hardening checklist
 
-- [ ] `pod trust pin` committed; CI verifies with `--require-pinned-log`.
+- [ ] `pod-lite trust pin` committed; CI verifies with `--require-pinned-log`.
 - [ ] Receipt identity key and Rekor anchor key live outside the repository.
 - [ ] Approver private keys never leave reviewers' machines; only
       `registry.json` and approval chains are committed.

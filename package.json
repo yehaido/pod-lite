@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "PoD-lite — Proof of Delivery receipts for Agent work. Capture, seal, render and verify an independent, tamper-evident delivery manifest.",
+  "description": "PoD-lite — Proof of Delivery receipts for agent work: capture, seal, verify and publish tamper-evident delivery manifests.",
   "bin": {
-    "pod": "./src/cli.mjs"
+    "pod-lite": "./src/cli.mjs"
   },
   "exports": {
     ".": "./src/index.mjs"
@@ -13,15 +13,35 @@
   "files": [
     "src",
     "schema",
-    "templates",
-    "README.md"
+    "docs",
+    "plugin",
+    "examples",
+    "scripts",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node test/pod.test.mjs",
+    "lint": "node scripts/check-syntax.mjs",
     "demo": "node src/cli.mjs demo"
   },
   "engines": {
     "node": ">=20"
   },
+  "keywords": [
+    "agent",
+    "ai-agents",
+    "provenance",
+    "attestation",
+    "delivery",
+    "receipt",
+    "sigstore",
+    "rekor",
+    "supply-chain",
+    "transparency-log"
+  ],
+  "author": "PoD-lite contributors",
   "license": "MIT"
 }

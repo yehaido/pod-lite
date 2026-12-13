@@ -1,0 +1,23 @@
+# Normalize text files to LF in the repository and the working tree.
+# PoD receipts hash bytes, so line-ending churn must not appear in diffs.
+* text=auto eol=lf
+
+# Binary assets and sensitive key material: never diff, merge or convert.
+*.png binary
+*.ico binary
+*.pem binary
+*.key binary
+*.p12 binary
+*.pfx binary
+*.zip binary
+*.pdf binary
+
+# Text formats that must stay byte-stable and LF-only.
+*.html text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.svg text eol=lf

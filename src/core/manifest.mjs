@@ -51,7 +51,7 @@ export async function readConfig(root = process.cwd()) {
     text = await readFile(paths.config, 'utf8');
   } catch (error) {
     if (error && error.code === 'ENOENT') {
-      throw new PodError(`not a PoD project: ${paths.config} is missing. Run "pod init" first.`, 'ENOENT');
+      throw new PodError(`not a PoD project: ${paths.config} is missing. Run "pod-lite init" first.`, 'ENOENT');
     }
     throw error;
   }
@@ -257,7 +257,7 @@ export async function sealProject(root = process.cwd(), options = {}) {
   const publicKey = exportPublicKey(createPublicKey(privateKey));
   const expectedFingerprint = config.keyFingerprint;
   if (expectedFingerprint && fingerprintOf(publicKey) !== expectedFingerprint) {
-    throw new PodError('key fingerprint does not match .pod/config.json; re-run "pod init --force" or restore the key', 'EKEY');
+    throw new PodError('key fingerprint does not match .pod/config.json; re-run "pod-lite init --force" or restore the key', 'EKEY');
   }
   const signature = signPayload(privateKey, { id, ...unsigned });
   const manifest = {

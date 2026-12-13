@@ -1,0 +1,23 @@
+# Code owners for PoD-lite.
+#
+# Replace @your-org/maintainers with the real team (and/or the real usernames)
+# before enabling required code-owner review. Until then this file documents the
+# review surface.
+#
+# The last matching pattern wins. Keep the security-sensitive paths explicit.
+
+*                @your-org/maintainers
+
+# Community files, CI workflows and release automation.
+/.github/        @your-org/maintainers
+
+# Manifest format and schema are security-sensitive.
+/schema/         @your-org/maintainers
+/src/core/       @your-org/maintainers
+
+# DSH plugin (host bundle).
+/plugin/         @your-org/maintainers
+
+# Documentation, examples and tests are reviewed by the same team today.
+/docs/           @your-org/maintainers
+/test/           @your-org/maintainers

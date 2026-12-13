@@ -177,10 +177,14 @@ test('render produces a self-contained review page', async () => {
   const verification = await verifyManifest(sealed.manifest, { root });
   const html = renderReviewHtml(sealed.manifest, verification);
   assert.ok(html.startsWith('<!DOCTYPE html>'));
+  assert.ok(html.includes('lang="en"'));
   assert.ok(html.includes(sealed.manifest.id));
   assert.ok(html.includes('render review'));
   assert.ok(html.includes('report.md'));
   assert.ok(!html.includes('<script'));
+  const zhHtml = renderReviewHtml(sealed.manifest, verification, { lang: 'zh' });
+  assert.ok(zhHtml.includes('lang="zh-CN"'));
+  assert.ok(zhHtml.includes('已验证'));
 });
 
 test('DSH plugin contract: session events become hash-consistent JSONL evidence', async () => {

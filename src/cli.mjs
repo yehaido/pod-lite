@@ -75,26 +75,26 @@ const REPEATABLE_FLAGS = new Set(['artifact', 'require-role']);
 const HELP = `pod-lite — Proof of Delivery receipts for Agent work
 
 Usage:
-  pod init [--title <title>] [--agent <name>] [--model <model>] [--force]
-  pod record [--replayable] -- <command...>
-  pod check --name <name> [--detail <text>] -- <command...>
-  pod note (--kind approval --action <text> --by <who> | --text <note>)
-  pod seal [--artifact <path>]... [--title <title>] [--note <text>] [--out <file>]
-  pod verify [latest|<manifest.json>] [--replay] [--strict] [--json] [--dir <root>]
-  pod render [latest|<manifest.json>] [--out <file>] [--dir <root>]
-  pod anchor [latest|<manifest.json>] [--url <rekor-url>] [--staging] [--dry-run] [--json]
-  pod anchor-verify [latest|<manifest.json>] [--online] [--json]
-  pod keygen --name <approver> [--role reviewer|maintainer|...] [--force]
-  pod approve [latest|<manifest.json>] --by <approver> --action <text> [--scope merge] [--note <text>]
-  pod approvals [latest|<manifest.json>] [--json]
-  pod trust pin [--url <rekor-url> | --from-anchor [latest|<manifest>]]
-  pod trust show [--json]
-  pod witness keygen --name <witness> [--role witness]
-  pod witness sign [latest|<manifest>] --by <witness>
-  pod witness verify [latest|<manifest>] [--threshold <n>] [--json]
-  pod status [--json]
-  pod demo [--out <dir>]
-  pod schema [--json]
+  pod-lite init [--title <title>] [--agent <name>] [--model <model>] [--force]
+  pod-lite record [--replayable] -- <command...>
+  pod-lite check --name <name> [--detail <text>] -- <command...>
+  pod-lite note (--kind approval --action <text> --by <who> | --text <note>)
+  pod-lite seal [--artifact <path>]... [--title <title>] [--note <text>] [--out <file>]
+  pod-lite verify [latest|<manifest.json>] [--replay] [--strict] [--json] [--dir <root>]
+  pod-lite render [latest|<manifest.json>] [--out <file>] [--dir <root>] [--lang en|zh]
+  pod-lite anchor [latest|<manifest.json>] [--url <rekor-url>] [--staging] [--dry-run] [--json]
+  pod-lite anchor-verify [latest|<manifest.json>] [--online] [--json]
+  pod-lite keygen --name <approver> [--role reviewer|maintainer|...] [--force]
+  pod-lite approve [latest|<manifest.json>] --by <approver> --action <text> [--scope merge] [--note <text>]
+  pod-lite approvals [latest|<manifest.json>] [--json]
+  pod-lite trust pin [--url <rekor-url> | --from-anchor [latest|<manifest>]]
+  pod-lite trust show [--json]
+  pod-lite witness keygen --name <witness> [--role witness]
+  pod-lite witness sign [latest|<manifest>] --by <witness>
+  pod-lite witness verify [latest|<manifest>] [--threshold <n>] [--json]
+  pod-lite status [--json]
+  pod-lite demo [--out <dir>]
+  pod-lite schema [--json]
   pod help
 
 Global options:
@@ -149,7 +149,7 @@ export async function main(argv = process.argv.slice(2)) {
     case 'status':
       return commandStatus(root, flags);
     default:
-      process.stderr.write(`pod: unknown command "${command}"\n\n${HELP}`);
+      process.stderr.write(`pod-lite: unknown command "${command}"\n\n${HELP}`);
       return 2;
   }
 }
@@ -177,11 +177,11 @@ async function commandInit(root, flags) {
     printJson({ root, configPath: paths.config, keyFingerprint: config.keyFingerprint });
     return 0;
   }
-  process.stdout.write(`pod: initialised ${root}\n`);
+  process.stdout.write(`pod-lite: initialised ${root}\n`);
   process.stdout.write(`  config      ${paths.config}\n`);
   process.stdout.write(`  private key ${paths.key}  (never share; keep out of git)\n`);
   process.stdout.write(`  signer      ${config.keyFingerprint}\n`);
-  process.stdout.write(`\nNext: pod record -- <command>   |   pod seal --artifact <path>\n`);
+  process.stdout.write(`\nNext: pod-lite record -- <command>   |   pod-lite seal --artifact <path>\n`);
   return 0;
 }
 
@@ -190,7 +190,7 @@ async function commandRecord(root, flags, tokens) {
   const argv = splitCommand(tokens);
   const recorded = await runRecordedCommand(root, argv, { replayable: Boolean(flags.replayable) });
   if (!flags.quiet) {
-    process.stdout.write(`pod: recorded command (exit ${recorded.exitCode}, ${formatMs(recorded.durationMs)}) · ${recorded.id}\n`);
+    process.stdout.write(`pod-lite: recorded command (exit ${recorded.exitCode}, ${formatMs(recorded.durationMs)}) · ${recorded.id}\n`);
   }
   return flags.propagate ? Number(recorded.exitCode ?? 1) : 0;
 }
@@ -199,7 +199,7 @@ async function commandCheck(root, flags, tokens) {
   await readConfig(root);
   const argv = splitCommand(tokens);
   const name = flags.name;
-  if (!name) throw new PodError('pod check: --name <name> is required', 'EUSAGE');
+  if (!name) throw new PodError('pod-lite check: --name <name> is required', 'EUSAGE');
   const recorded = await runRecordedCommand(root, argv, { replayable: Boolean(flags.replayable) });
   const status = recorded.exitCode === 0 ? 'pass' : 'fail';
   await appendCheck(root, {
@@ -208,7 +208,7 @@ async function commandCheck(root, flags, tokens) {
     detail: flags.detail ?? `exit ${recorded.exitCode ?? 'null'} · ${formatMs(recorded.durationMs)}`,
     evidenceSha256: recorded.stdoutSha256,
   });
-  process.stdout.write(`pod: check "${name}" ${status} (exit ${recorded.exitCode})\n`);
+  process.stdout.write(`pod-lite: check "${name}" ${status} (exit ${recorded.exitCode})\n`);
   return recorded.exitCode === 0 ? 0 : 1;
 }
 
@@ -217,20 +217,20 @@ async function commandNote(root, flags) {
   const kind = flags.kind ?? 'note';
   if (kind === 'approval') {
     const action = flags.action ?? flags.text;
-    if (!action) throw new PodError('pod note: --action <text> is required for approvals', 'EUSAGE');
+    if (!action) throw new PodError('pod-lite note: --action <text> is required for approvals', 'EUSAGE');
     const event = await appendApproval(root, {
       action,
       approvedBy: flags.by ?? 'user',
       scope: flags.scope ?? 'task',
       note: flags.note ?? flags.text ?? '',
     });
-    process.stdout.write(`pod: approval recorded (${event.id}) by ${event.approvedBy}\n`);
+    process.stdout.write(`pod-lite: approval recorded (${event.id}) by ${event.approvedBy}\n`);
     return 0;
   }
   const text = flags.text ?? flags.note;
-  if (!text) throw new PodError('pod note: --text <note> is required', 'EUSAGE');
+  if (!text) throw new PodError('pod-lite note: --text <note> is required', 'EUSAGE');
   await appendNote(root, text);
-  process.stdout.write('pod: note recorded\n');
+  process.stdout.write('pod-lite: note recorded\n');
   return 0;
 }
 
@@ -252,12 +252,12 @@ async function commandSeal(root, flags) {
     return 0;
   }
   const manifest = result.manifest;
-  process.stdout.write(`pod: sealed ${manifest.id}\n`);
+  process.stdout.write(`pod-lite: sealed ${manifest.id}\n`);
   process.stdout.write(`  manifest  ${result.manifestPath}\n`);
   process.stdout.write(`  title     ${manifest.task.title}\n`);
   process.stdout.write(`  commands  ${manifest.commands.length}   artifacts ${manifest.artifacts.length}   checks ${manifest.checks.length}   approvals ${manifest.approvals.length}\n`);
   process.stdout.write(`  signer    ${manifest.signer.signature.slice(0, 16)}…\n`);
-  process.stdout.write(`\nNext: pod verify latest  |  pod render latest\n`);
+  process.stdout.write(`\nNext: pod-lite verify latest  |  pod-lite render latest\n`);
   return 0;
 }
 
@@ -285,7 +285,7 @@ async function commandVerify(root, flags, positional) {
     });
     return verification.ok ? 0 : 1;
   }
-  process.stdout.write(`pod: verifying ${manifest.id}\n`);
+  process.stdout.write(`pod-lite: verifying ${manifest.id}\n`);
   for (const check of verification.checks) {
     if (check.ok && !flags.verbose) continue;
     const mark = check.ok ? 'ok  ' : 'FAIL';
@@ -294,8 +294,8 @@ async function commandVerify(root, flags, positional) {
   const failed = verification.checks.filter((check) => !check.ok);
   process.stdout.write(
     verification.ok
-      ? `pod: verified — signature, id and ${verification.artifacts.length} artifact hash(es) match\n`
-      : `pod: INVALID — ${failed.length} check(s) failed\n`,
+      ? `pod-lite: verified — signature, id and ${verification.artifacts.length} artifact hash(es) match\n`
+      : `pod-lite: INVALID — ${failed.length} check(s) failed\n`,
   );
   if (flags.replay) {
     process.stdout.write(`  replay: ${verification.replayed.filter((entry) => entry.ok).length}/${verification.replayed.length} commands matched\n`);
@@ -336,8 +336,9 @@ async function commandRender(root, flags, positional) {
     pin: verification.pin,
     witness: verification.witness,
     witnessRecord: verification.witnessRecord,
+    lang: flags.lang === 'zh' ? 'zh' : 'en',
   }), 'utf8');
-  process.stdout.write(`pod: rendered ${outputPath}\n`);
+  process.stdout.write(`pod-lite: rendered ${outputPath}\n`);
   process.stdout.write(`  status: ${verification.ok ? 'verified' : 'INVALID'}\n`);
   return 0;
 }
@@ -427,7 +428,7 @@ async function commandStatus(root, flags) {
     config = await readConfig(root);
   } catch (error) {
     if (error instanceof PodError) {
-      process.stdout.write(`pod: ${root} is not a PoD project. Run "pod init".\n`);
+      process.stdout.write(`pod-lite: ${root} is not a PoD project. Run "pod-lite init".\n`);
       return 1;
     }
     throw error;
@@ -445,7 +446,7 @@ async function commandStatus(root, flags) {
     printJson({ root, config, events: summary, latest: latest ? explainManifest(latest) : null });
     return 0;
   }
-  process.stdout.write(`pod status — ${root}\n`);
+  process.stdout.write(`pod-lite status — ${root}\n`);
   process.stdout.write(`  task      ${config.task.title} (${config.task.id})\n`);
   process.stdout.write(`  agent     ${config.agent.name} ${config.agent.version} · ${config.agent.harness}/${config.agent.model}\n`);
   process.stdout.write(`  signer    ${config.keyFingerprint}\n`);
@@ -486,7 +487,7 @@ async function commandAnchor(root, flags, positional) {
     printJson({ anchor: result.anchor, anchorPath: result.anchorPath, pin: pinned?.pin ?? null });
     return 0;
   }
-  process.stdout.write(`pod: anchored ${manifest.id}\n`);
+  process.stdout.write(`pod-lite: anchored ${manifest.id}\n`);
   process.stdout.write(`  rekor     ${result.anchor.rekorUrl}\n`);
   process.stdout.write(`  uuid      ${result.anchor.rekor.uuid}\n`);
   process.stdout.write(`  logIndex  ${result.anchor.rekor.logIndex}   treeSize ${result.anchor.rekor.inclusionProof?.treeSize ?? '?'}\n`);
@@ -506,34 +507,34 @@ async function commandAnchorVerify(root, flags, positional) {
     anchor = await loadAnchor(root, manifest.id);
   }
   if (!anchor) {
-    throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
+    throw new PodError('no Rekor anchor for this manifest; run "pod-lite anchor" first', 'ENOENT');
   }
   const result = await verifyAnchor({ manifest, manifestPath, anchor, online: Boolean(flags.online) });
   if (flags.json) {
     printJson({ id: manifest.id, ...result });
     return result.ok ? 0 : 1;
   }
-  process.stdout.write(`pod: verifying Rekor anchor for ${manifest.id}\n`);
+  process.stdout.write(`pod-lite: verifying Rekor anchor for ${manifest.id}\n`);
   for (const check of result.checks) {
     const mark = check.ok ? 'ok  ' : 'FAIL';
     process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
   }
   process.stdout.write(result.ok
-    ? `pod: anchor verified — ${result.anchor.entryUrl}\n`
-    : 'pod: anchor INVALID\n');
+    ? `pod-lite: anchor verified — ${result.anchor.entryUrl}\n`
+    : 'pod-lite: anchor INVALID\n');
   return result.ok ? 0 : 1;
 }
 
 async function commandKeygen(root, flags) {
   const name = flags.name;
-  if (!name) throw new PodError('pod keygen: --name <approver> is required', 'EUSAGE');
+  if (!name) throw new PodError('pod-lite keygen: --name <approver> is required', 'EUSAGE');
   const result = await keygenApprover({
     root,
     name,
     role: flags.role ?? 'reviewer',
     force: Boolean(flags.force),
   });
-  process.stdout.write(`pod: approver "${result.name}" registered as ${result.role}\n`);
+  process.stdout.write(`pod-lite: approver "${result.name}" registered as ${result.role}\n`);
   process.stdout.write(`  fingerprint ${result.fingerprint}\n`);
   process.stdout.write(`  private key ${result.keyPath}  (share the public key via .pod/approvers/registry.json, never this file)\n`);
   return 0;
@@ -554,7 +555,7 @@ async function commandApprove(root, flags, positional) {
     keyPath: flags.key,
   });
   const verification = await verifyApprovalChain({ root, manifestPath, manifest, chain: result.chain });
-  process.stdout.write(`pod: approval #${result.entry.payload.index + 1} by ${result.entry.payload.by} (${result.entry.payload.role})\n`);
+  process.stdout.write(`pod-lite: approval #${result.entry.payload.index + 1} by ${result.entry.payload.by} (${result.entry.payload.role})\n`);
   process.stdout.write(`  chain     ${result.chainPath}\n`);
   process.stdout.write(`  policy    ${verification.summary.distinctApprovers}/${verification.summary.policy.threshold} distinct approvers\n`);
   if (!verification.ok) {
@@ -572,7 +573,7 @@ async function commandApprovals(root, flags, positional) {
   const manifest = await loadManifest(manifestPath);
   const chain = await loadApprovalChain(root, manifest.id);
   if (!chain) {
-    process.stdout.write('pod: no approval chain for this manifest\n');
+    process.stdout.write('pod-lite: no approval chain for this manifest\n');
     return 0;
   }
   const verification = await verifyApprovalChain({ root, manifestPath, manifest, chain });
@@ -580,7 +581,7 @@ async function commandApprovals(root, flags, positional) {
     printJson({ chain, verification });
     return verification.ok ? 0 : 1;
   }
-  process.stdout.write(`pod: approval chain for ${manifest.id}\n`);
+  process.stdout.write(`pod-lite: approval chain for ${manifest.id}\n`);
   process.stdout.write(`  policy  threshold ${verification.summary.policy.threshold} · roles ${verification.summary.policy.roles.join(', ') || 'any'} · required ${verification.summary.policy.requireRoles.join(', ') || 'none'}\n`);
   for (const [index, entry] of chain.approvals.entries()) {
     const payload = entry.payload;
@@ -597,14 +598,14 @@ async function commandApprovals(root, flags, positional) {
 async function commandWitness(root, flags, positional) {
   const action = positional[0] ?? 'verify';
   if (action === 'keygen') {
-    if (!flags.name) throw new PodError('pod witness keygen: --name <witness> is required', 'EUSAGE');
+    if (!flags.name) throw new PodError('pod-lite witness keygen: --name <witness> is required', 'EUSAGE');
     const result = await keygenWitness({
       root,
       name: flags.name,
       role: flags.role ?? 'witness',
       force: Boolean(flags.force),
     });
-    process.stdout.write(`pod: witness "${result.name}" registered as ${result.role}\n`);
+    process.stdout.write(`pod-lite: witness "${result.name}" registered as ${result.role}\n`);
     process.stdout.write(`  fingerprint ${result.fingerprint}\n`);
     process.stdout.write(`  private key ${result.keyPath}  (keep it with the witness operator, never in CI)\n`);
     return 0;
@@ -616,10 +617,10 @@ async function commandWitness(root, flags, positional) {
   const anchor = await loadAnchor(root, manifest.id);
 
   if (action === 'sign') {
-    if (!anchor) throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
-    if (!flags.by) throw new PodError('pod witness sign: --by <witness> is required', 'EUSAGE');
+    if (!anchor) throw new PodError('no Rekor anchor for this manifest; run "pod-lite anchor" first', 'ENOENT');
+    if (!flags.by) throw new PodError('pod-lite witness sign: --by <witness> is required', 'EUSAGE');
     const result = await signWitness({ root, manifest, anchor, by: flags.by, keyPath: flags.key });
-    process.stdout.write(`pod: witness co-signature #${result.record.witnesses.length} by ${flags.by}\n`);
+    process.stdout.write(`pod-lite: witness co-signature #${result.record.witnesses.length} by ${flags.by}\n`);
     process.stdout.write(`  checkpoint ${result.record.origin} · size ${result.record.treeSize} · root ${result.record.rootHash.slice(0, 12)}…\n`);
     process.stdout.write(`  file       ${result.witnessPath}\n`);
     return 0;
@@ -630,7 +631,7 @@ async function commandWitness(root, flags, positional) {
     const record = await loadWitnessRecord(root, manifest.id);
     const threshold = Number(flags.threshold ?? flags['witness-threshold'] ?? 1);
     if (!record) {
-      process.stdout.write('pod: no witness signatures for this manifest\n');
+      process.stdout.write('pod-lite: no witness signatures for this manifest\n');
       return flags['require-witness'] ? 1 : 0;
     }
     const result = await verifyWitnesses({ root, manifest, anchor, record, threshold });
@@ -638,18 +639,18 @@ async function commandWitness(root, flags, positional) {
       printJson({ id: manifest.id, ...result });
       return result.ok ? 0 : 1;
     }
-    process.stdout.write(`pod: witnesses for ${manifest.id}\n`);
+    process.stdout.write(`pod-lite: witnesses for ${manifest.id}\n`);
     for (const check of result.checks) {
       const mark = check.ok ? 'ok  ' : 'FAIL';
       process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
     }
     process.stdout.write(result.ok
-      ? `pod: witnessed — ${result.summary.distinctWitnesses}/${result.summary.threshold} distinct\n`
-      : 'pod: witness verification INVALID\n');
+      ? `pod-lite: witnessed — ${result.summary.distinctWitnesses}/${result.summary.threshold} distinct\n`
+      : 'pod-lite: witness verification INVALID\n');
     return result.ok ? 0 : 1;
   }
 
-  throw new PodError(`pod witness: unknown action "${action}" (use keygen|sign|verify)`, 'EUSAGE');
+  throw new PodError(`pod-lite witness: unknown action "${action}" (use keygen|sign|verify)`, 'EUSAGE');
 }
 
 // ---------------------------------------------------------------------------
@@ -666,7 +667,7 @@ async function commandTrust(root, flags, positional) {
       const manifest = await loadManifest(manifestPath);
       const anchor = await loadAnchor(root, manifest.id);
       if (!anchor) {
-        throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
+        throw new PodError('no Rekor anchor for this manifest; run "pod-lite anchor" first', 'ENOENT');
       }
       result = await pinAnchorLog({ root, anchor, note: flags.note ?? '' });
     } else {
@@ -680,7 +681,7 @@ async function commandTrust(root, flags, positional) {
       printJson(result);
       return 0;
     }
-    process.stdout.write(`pod: pinned ${result.pin.url}\n`);
+    process.stdout.write(`pod-lite: pinned ${result.pin.url}\n`);
     process.stdout.write(`  logID     ${result.pin.logID}\n`);
     process.stdout.write(`  key hash  ${result.pin.keyHash}\n`);
     process.stdout.write(`  trust     ${result.trustPath}\n`);
@@ -693,16 +694,16 @@ async function commandTrust(root, flags, positional) {
       return 0;
     }
     if (!Array.isArray(trust.pins) || trust.pins.length === 0) {
-      process.stdout.write('pod: no pinned Rekor logs. Try "pod trust pin --url https://rekor.sigstage.dev" or "pod trust pin --from-anchor latest".\n');
+      process.stdout.write('pod-lite: no pinned Rekor logs. Try "pod-lite trust pin --url https://rekor.sigstage.dev" or "pod-lite trust pin --from-anchor latest".\n');
       return 0;
     }
-    process.stdout.write('pod: pinned Rekor logs\n');
+    process.stdout.write('pod-lite: pinned Rekor logs\n');
     for (const pin of trust.pins) {
       process.stdout.write(`  ${pin.url}\n    logID ${pin.logID}  (${pin.keyHash})  pinned ${pin.pinnedAt}\n`);
     }
     return 0;
   }
-  throw new PodError(`pod trust: unknown action "${action}" (use pin or show)`, 'EUSAGE');
+  throw new PodError(`pod-lite trust: unknown action "${action}" (use pin or show)`, 'EUSAGE');
 }
 
 // ---------------------------------------------------------------------------
@@ -723,7 +724,7 @@ async function commandDemo(tokens) {
     model: 'demo-model',
   });
   await writeFile(path.join(root, 'artifact.txt'), 'hello from pod-lite\n', 'utf8');
-  await writeFile(path.join(root, 'notes.md'), '# Demo task\n\nGenerated by `pod demo`.\n', 'utf8');
+  await writeFile(path.join(root, 'notes.md'), '# Demo task\n\nGenerated by `pod-lite demo`.\n', 'utf8');
 
   const command = await runRecordedCommand(
     root,
@@ -740,15 +741,17 @@ async function commandDemo(tokens) {
     action: 'approve demo delivery',
     approvedBy: 'demo-user',
     scope: 'demo',
-    note: 'generated by pod demo',
+    note: 'generated by pod-lite demo',
   });
 
   const sealed = await sealProject(root, { artifacts: ['artifact.txt', 'notes.md'], usd: 0 });
   const verification = await verifyManifest(sealed.manifest, { root, replay: true });
   const reviewPath = path.join(root, '.pod', `review-${sealed.manifest.id.slice(4, 16)}.html`);
-  await writeFile(reviewPath, renderReviewHtml(sealed.manifest, verification), 'utf8');
+  await writeFile(reviewPath, renderReviewHtml(sealed.manifest, verification, {
+    lang: flags.lang === 'zh' ? 'zh' : 'en',
+  }), 'utf8');
 
-  process.stdout.write(`pod demo: ${root}\n`);
+  process.stdout.write(`pod-lite demo: ${root}\n`);
   process.stdout.write(`  manifest  ${sealed.manifestPath}\n`);
   process.stdout.write(`  review    ${reviewPath}\n`);
   process.stdout.write(`  verified  ${verification.ok ? 'yes' : 'NO'}\n`);
@@ -761,7 +764,7 @@ async function commandDemo(tokens) {
 
 export function runRecordedCommand(root, argv, options = {}) {
   if (!Array.isArray(argv) || argv.length === 0) {
-    throw new PodError('missing command. Usage: pod record -- <command...>', 'EUSAGE');
+    throw new PodError('missing command. Usage: pod-lite record -- <command...>', 'EUSAGE');
   }
   return (async () => {
     const startedAt = Date.now();
@@ -873,7 +876,7 @@ function parseOptions(tokens) {
 function splitCommand(tokens) {
   const separator = tokens.indexOf('--');
   if (separator === -1) {
-    throw new PodError('missing command separator. Usage: pod record -- <command...>', 'EUSAGE');
+    throw new PodError('missing command separator. Usage: pod-lite record -- <command...>', 'EUSAGE');
   }
   const argv = tokens.slice(separator + 1);
   if (argv.length === 0) {
@@ -918,7 +921,7 @@ if (invokedDirectly) {
     })
     .catch((error) => {
       const message = error instanceof Error ? error.message : String(error);
-      process.stderr.write(`pod: ${message}\n`);
+      process.stderr.write(`pod-lite: ${message}\n`);
       process.exitCode = error instanceof PodError && error.code === 'EUSAGE' ? 2 : 1;
     });
 }

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       receipt:
-        description: Receipt to verify (latest or a manifest path)
+        description: Receipt to verify or anchor (latest or a manifest path)
         required: false
         default: latest
       online:
@@ -23,38 +23,86 @@ on:
         type: boolean
         default: false
       require_pinned_log:
-        description: Fail unless the Rekor log matches .pod/trust/rekor.json
+        description: Fail unless the Rekor log matches the committed trust pin
         type: boolean
         default: false
+      require_witness:
+        description: Fail unless the witness threshold is met
+        type: boolean
+        default: false
+      witness_threshold:
+        description: Distinct witnesses required when require_witness is set (default 1)
+        required: false
+        default: ""
+      rekor_url:
+        description: Rekor base URL used by the anchor job
+        required: false
+        default: https://rekor.sigstage.dev
+
+# Least privilege: every job only reads the repository contents.
+permissions:
+  contents: read
+
+# Supersede stale runs for the same workflow/ref instead of paying for both.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
-    name: Test PoD-lite
+    name: Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: 22
+          # Read-only workflow: never leave the token behind in .git/config.
+          persist-credentials: false
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          # Zero-dependency package: no npm cache to restore or poison.
+      - name: Check syntax and JSON files
+        run: |
+          set -euo pipefail
+          node --check src/cli.mjs
+          node --check src/index.mjs
+          node --check test/pod.test.mjs
+          node scripts/check-syntax.mjs
       - name: Unit and end-to-end tests
-        run: node test/pod.test.mjs
+        run: npm test
 
   verify-receipts:
-    name: Verify committed PoD receipts
+    name: Verify committed receipts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - name: Verify every committed manifest
+      - name: Verify demo manifest and committed receipts
         shell: bash
         run: |
           set -euo pipefail
-          shopt -s globstar nullglob
+          shopt -s nullglob
+
+          # Mandatory: the checked-in demo receipt. It lives outside .pod/, so
+          # --dir tells verify where its artifact hashes must resolve.
+          node src/cli.mjs verify "$PWD/examples/demo/manifest.json" --dir examples/demo --json
+
+          # Optional: receipts committed under .pod/manifests/.
           manifests=(.pod/manifests/*.json)
-          if [ ${#manifests[@]} -eq 0 ]; then
-            echo "No committed PoD manifests found; skipping."
+          if [ "${#manifests[@]}" -eq 0 ]; then
+            echo "No committed .pod/manifests/*.json found; skipping repository receipts."
             exit 0
           fi
           for manifest in "${manifests[@]}"; do
@@ -67,71 +115,188 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - name: Verify with requested gates
+      - name: Verify with the requested gates only
         shell: bash
+        env:
+          # Inputs reach the shell through env, never through expression
+          # interpolation of the script body.
+          RECEIPT: ${{ inputs.receipt }}
+          ONLINE: ${{ inputs.online }}
+          REQUIRE_ANCHOR: ${{ inputs.require_anchor }}
+          REQUIRE_APPROVALS: ${{ inputs.require_approvals }}
+          REQUIRE_PINNED_LOG: ${{ inputs.require_pinned_log }}
+          REQUIRE_WITNESS: ${{ inputs.require_witness }}
+          WITNESS_THRESHOLD: ${{ inputs.witness_threshold }}
         run: |
           set -euo pipefail
-          args=(--dir . --json)
-          if [ "${{ inputs.online }}" = "true" ]; then args+=(--online); fi
-          if [ "${{ inputs.require_anchor }}" = "true" ]; then args+=(--require-anchor); fi
-          if [ "${{ inputs.require_approvals }}" = "true" ]; then args+=(--require-approvals); fi
-          if [ "${{ inputs.require_pinned_log }}" = "true" ]; then args+=(--require-pinned-log); fi
-          node src/cli.mjs verify "${{ inputs.receipt }}" "${args[@]}"
+          receipt="${RECEIPT:-latest}"
+          case "$receipt" in
+            -*|"") echo "::error::receipt must be 'latest' or a manifest path"; exit 1 ;;
+          esac
+          if [ -n "${WITNESS_THRESHOLD:-}" ]; then
+            case "$WITNESS_THRESHOLD" in
+              ''|*[!0-9]*) echo "::error::witness_threshold must be a positive integer"; exit 1 ;;
+            esac
+            if [ "$WITNESS_THRESHOLD" -lt 1 ]; then
+              echo "::error::witness_threshold must be a positive integer"; exit 1
+            fi
+          fi
+
+          args=(--json)
+          if [ "$ONLINE" = "true" ]; then args+=(--online); fi
+          if [ "$REQUIRE_ANCHOR" = "true" ]; then args+=(--require-anchor); fi
+          if [ "$REQUIRE_APPROVALS" = "true" ]; then args+=(--require-approvals); fi
+          if [ "$REQUIRE_PINNED_LOG" = "true" ]; then args+=(--require-pinned-log); fi
+          if [ "$REQUIRE_WITNESS" = "true" ]; then
+            args+=(--require-witness)
+            if [ -n "${WITNESS_THRESHOLD:-}" ]; then args+=(--witness-threshold "$WITNESS_THRESHOLD"); fi
+          fi
+          echo "Verifying ${receipt} with: ${args[*]}"
+          node src/cli.mjs verify "$receipt" "${args[@]}"
 
   anchor:
-    name: Anchor latest receipt to Rekor
+    name: Anchor receipt to Rekor
+    # Anchoring is a release action and must be requested explicitly.
     if: github.event_name == 'workflow_dispatch'
+    needs: [test, verify-receipts]
     runs-on: ubuntu-latest
+    environment: release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: 22
-      - name: Restore Rekor anchor key
+          persist-credentials: false
+
+      - name: Check for the Rekor anchor key secret
+        id: anchor-key
         env:
           POD_ANCHOR_KEY: ${{ secrets.POD_ANCHOR_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "${POD_ANCHOR_KEY:-}" ]; then
-            echo "POD_ANCHOR_KEY secret is not configured; skipping."
-            exit 0
+          if [ -n "${POD_ANCHOR_KEY:-}" ]; then
+            echo "have_anchor_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_anchor_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Anchor skipped::POD_ANCHOR_KEY is not configured; no anchor key will be generated and nothing will be published."
           fi
-          mkdir -p .pod/keys
-          printf '%s\n' "$POD_ANCHOR_KEY" > .pod/keys/rekor-anchor.pem
-          chmod 600 .pod/keys/rekor-anchor.pem
-      - name: Anchor and pin
-        run: |
-          set -euo pipefail
-          node src/cli.mjs anchor latest --pin --json
-      - name: Witness checkpoint (optional)
+
+      - name: Check for the optional witness key secret
+        id: witness-key
         env:
           POD_WITNESS_KEY: ${{ secrets.POD_WITNESS_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "${POD_WITNESS_KEY:-}" ]; then
-            echo "POD_WITNESS_KEY not configured; skipping witness signature."
-            exit 0
+          if [ -n "${POD_WITNESS_KEY:-}" ]; then
+            echo "have_witness_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_witness_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Witness skipped::POD_WITNESS_KEY is not configured; the anchor will be published without a witness co-signature."
           fi
+
+      - name: Restore the Rekor anchor key
+        if: steps.anchor-key.outputs.have_anchor_key == 'true'
+        env:
+          POD_ANCHOR_KEY: ${{ secrets.POD_ANCHOR_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p .pod/keys
+          printf '%s\n' "$POD_ANCHOR_KEY" > .pod/keys/rekor-anchor.pem
+          chmod 600 .pod/keys/rekor-anchor.pem
+          # Fail before touching the network if the secret is not a private key.
+          node --input-type=module -e 'import { readFileSync } from "node:fs"; import { createPrivateKey } from "node:crypto"; createPrivateKey(readFileSync(".pod/keys/rekor-anchor.pem", "utf8")); console.log("anchor key parsed");'
+
+      - name: Anchor receipt and pin the Rekor log
+        if: steps.anchor-key.outputs.have_anchor_key == 'true'
+        env:
+          RECEIPT: ${{ inputs.receipt }}
+          REKOR_URL: ${{ inputs.rekor_url }}
+        run: |
+          set -euo pipefail
+          receipt="${RECEIPT:-latest}"
+          rekor_url="${REKOR_URL:-https://rekor.sigstage.dev}"
+          case "$receipt" in
+            -*|"") echo "::error::receipt must be 'latest' or a manifest path"; exit 1 ;;
+          esac
+          case "$rekor_url" in
+            https://*) ;;
+            *) echo "::error::rekor_url must be an https:// URL"; exit 1 ;;
+          esac
+          node src/cli.mjs anchor "$receipt" --url "$rekor_url" --pin --json
+
+      - name: Restore the witness key and register its public half
+        if: steps.anchor-key.outputs.have_anchor_key == 'true' && steps.witness-key.outputs.have_witness_key == 'true'
+        env:
+          POD_WITNESS_KEY: ${{ secrets.POD_WITNESS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
           mkdir -p .pod/witnesses
           printf '%s\n' "$POD_WITNESS_KEY" > .pod/witnesses/witness.pem
           chmod 600 .pod/witnesses/witness.pem
-          node src/cli.mjs witness keygen --name witness --force
-          node src/cli.mjs witness sign latest --by witness
-      - name: Verify full chain
+          # Derive the public key from the supplied secret instead of letting
+          # "witness keygen" mint a fresh identity; the registry is refreshed so
+          # later verification is self-consistent.
+          node --input-type=module -e '
+          import { createPublicKey } from "node:crypto";
+          import { readFile, writeFile } from "node:fs/promises";
+          import { exportPublicKey, fingerprintOf, importPrivateKey } from "./src/core/keys.mjs";
+          import { loadWitnessRegistry, witnessRegistryPath } from "./src/core/witness.mjs";
+          const pem = await readFile(".pod/witnesses/witness.pem", "utf8");
+          const publicKey = exportPublicKey(createPublicKey(importPrivateKey(pem)));
+          const root = process.cwd();
+          const registry = await loadWitnessRegistry(root);
+          const existing = registry.witnesses.witness;
+          registry.v = 1;
+          registry.witnesses.witness = {
+            publicKey,
+            fingerprint: fingerprintOf(publicKey),
+            role: existing?.role ?? "witness",
+            createdAt: new Date().toISOString(),
+          };
+          await writeFile(witnessRegistryPath(root), JSON.stringify(registry, null, 2) + "\n", "utf8");
+          console.log("witness \"witness\" registered with " + registry.witnesses.witness.fingerprint);
+          '
+
+      - name: Witness the log checkpoint
+        if: steps.anchor-key.outputs.have_anchor_key == 'true' && steps.witness-key.outputs.have_witness_key == 'true'
+        env:
+          RECEIPT: ${{ inputs.receipt }}
         run: |
           set -euo pipefail
-          args=(--online --require-anchor --require-pinned-log)
-          if compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
+          receipt="${RECEIPT:-latest}"
+          node src/cli.mjs witness sign "$receipt" --by witness
+
+      - name: Verify the anchored receipt
+        if: steps.anchor-key.outputs.have_anchor_key == 'true'
+        env:
+          RECEIPT: ${{ inputs.receipt }}
+          HAVE_WITNESS_KEY: ${{ steps.witness-key.outputs.have_witness_key }}
+        run: |
+          set -euo pipefail
+          receipt="${RECEIPT:-latest}"
+          args=(--json --online --require-anchor --require-pinned-log)
+          if [ "$HAVE_WITNESS_KEY" = "true" ] && compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
             args+=(--require-witness)
           fi
-          node src/cli.mjs verify latest "${args[@]}"
-      - uses: actions/upload-artifact@v4
+          node src/cli.mjs verify "$receipt" "${args[@]}"
+
+      - name: Upload anchors, trust pin and witness registry
+        if: steps.anchor-key.outputs.have_anchor_key == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pod-anchors
           path: |
             .pod/anchors/
+            .pod/trust/
             .pod/witnesses/registry.json
+          if-no-files-found: ignore
+          retention-days: 7

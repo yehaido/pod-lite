@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoD 交付凭证 · PoD demo delivery</title>
+<title>Proof of Delivery · pod-lite v0.1 · PoD demo delivery</title>
 <style>
   :root {
     --bg:#0b0f14; --panel:#111820; --panel2:#0e141b; --line:#1e2a36;
@@ -71,79 +71,85 @@
 <div class="wrap">
   <div class="brand">Proof of Delivery · pod-lite v0.1</div>
   <h1>PoD demo delivery</h1>
-  <div class="task-id">pod:97873bf86b952863f86cc2800a7d0c670be02c101ccdf9d22fce095a6816a508 · task task-353b29df7169</div>
+  <div class="task-id">pod:32b8f1bf501db2aefed0a558471f95a8744b9647cd35179d5fd49ff4d3a9f51f · task task-353b29df7169</div>
 
   <div class="banner ok">
-    <span class="chip ok">已验证</span>
-    <p>ed25519 签名与全部产物哈希均通过校验；凭证内容未被篡改。</p>
+    <span class="chip ok">VERIFIED</span>
+    <p>The ed25519 signature and every artifact hash match; the receipt content has not been tampered with.</p>
   </div>
 
   <div class="grid">
-    <div class="stat"><div class="n">1</div><div class="l">记录的命令</div></div>
-    <div class="stat"><div class="n">2 <small>· 58 B</small></div><div class="l">产物（已哈希）</div></div>
-    <div class="stat"><div class="n">0</div><div class="l">工具调用（已哈希）</div></div>
-    <div class="stat"><div class="n">1<small> / 1</small></div><div class="l">通过的检查</div></div>
-    <div class="stat"><div class="n">1</div><div class="l">人类审批记录</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">Recorded commands</div></div>
+    <div class="stat"><div class="n">2 <small>· 63 B</small></div><div class="l">Artifacts (hashed)</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">Tool calls (hashed)</div></div>
+    <div class="stat"><div class="n">1<small> / 1</small></div><div class="l">Checks passed</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">Human approvals</div></div>
   </div>
 
   <div class="meta">
     <div class="cell"><div class="k">Agent</div><div class="v"><b>demo-agent</b> 0.1.0 · pod-demo</div><div class="v">model <b>demo-model</b></div></div>
-    <div class="cell"><div class="k">Sealed</div><div class="v">2026-12-12 13:59:31Z</div><div class="v">signer <span class="mono">ed25519:2daefd850ae2bd5e</span></div></div>
+    <div class="cell"><div class="k">Sealed</div><div class="v">2026-12-13 00:54:32Z</div><div class="v">signer <span class="mono">ed25519:45b46fb9c750ddd3</span></div></div>
     <div class="cell"><div class="k">Workspace</div><div class="v">non-git workspace</div><div class="v">dirty <b>no</b></div></div>
-    <div class="cell"><div class="k">Cost</div><div class="v">tokens <b>—</b> in / <b>—</b> out</div><div class="v">wall clock <b>10 ms</b></div></div>
+    <div class="cell"><div class="k">Cost</div><div class="v">tokens <b>—</b> in / <b>—</b> out</div><div class="v">wall clock <b>5 ms</b></div></div>
   </div>
 
   <section>
-    <h2>检查项 <span>1 checks</span></h2>
-    <table><thead><tr><th>名称</th><th>状态</th><th>详情</th><th>证据哈希</th></tr></thead><tbody>
+    <h2>Checks <span>1 checks</span></h2>
+    <table><thead><tr><th>Name</th><th>Status</th><th>Detail</th><th>Evidence hash</th></tr></thead><tbody>
         <tr><td>demo-output</td><td><span class="badge pass">pass</span></td><td>exit 0</td><td><span class="hash">ffc7c6ff5895…51a6</span></td></tr>
       </tbody></table>
   </section>
 
   <section>
-    <h2>已执行的命令 <span>1 commands</span></h2>
-    <table><thead><tr><th>命令</th><th class="num">退出码</th><th class="num">耗时</th><th>stdout sha256</th><th>重放</th></tr></thead><tbody>
-        <tr><td class="mono">D:\app\nodejs\node.exe -e console.log(&quot;demo-check-ok&quot;)</td><td class="num">0</td><td class="num">198 ms</td><td><span class="hash">ffc7c6ff5895…51a6</span></td><td><span class="badge replay">replayable</span></td></tr>
+    <h2>Commands executed <span>1 commands</span></h2>
+    <table><thead><tr><th>Command</th><th class="num">Exit</th><th class="num">Duration</th><th>stdout sha256</th><th>Replay</th></tr></thead><tbody>
+        <tr><td class="mono">D:\app\nodejs\node.exe -e console.log(&quot;demo-check-ok&quot;)</td><td class="num">0</td><td class="num">162 ms</td><td><span class="hash">ffc7c6ff5895…51a6</span></td><td><span class="badge replay">replayable</span></td></tr>
       </tbody></table>
   </section>
 
   <section>
-    <h2>产物哈希 <span>2 artifacts</span></h2>
-    <table><thead><tr><th>路径</th><th class="num">字节</th><th>sha256</th><th>类型</th></tr></thead><tbody>
-        <tr><td class="mono">artifact.txt</td><td class="num">20 B</td><td><span class="hash">7ae7ccd874ac…a748</span></td><td>file</td></tr><tr><td class="mono">notes.md</td><td class="num">38 B</td><td><span class="hash">640e4674e92f…2242</span></td><td>report</td></tr>
+    <h2>Artifact hashes <span>2 artifacts</span></h2>
+    <table><thead><tr><th>Path</th><th class="num">Bytes</th><th>sha256</th><th>Kind</th></tr></thead><tbody>
+        <tr><td class="mono">artifact.txt</td><td class="num">20 B</td><td><span class="hash">7ae7ccd874ac…a748</span></td><td>file</td></tr><tr><td class="mono">notes.md</td><td class="num">43 B</td><td><span class="hash">e922b19a354e…dcae</span></td><td>report</td></tr>
       </tbody></table>
   </section>
 
   
 
   <section>
-    <h2>变更集 <span>2 files · patch 579e8b0ec3c6…5fc8</span></h2>
-    <table><thead><tr><th>文件</th><th>状态</th><th class="num">+</th><th class="num">−</th><th>sha256</th></tr></thead><tbody>
-      <tr><td class="mono">artifact.txt</td><td>added</td><td class="num">0</td><td class="num">0</td><td><span class="hash">7ae7ccd874ac…a748</span></td></tr><tr><td class="mono">notes.md</td><td>added</td><td class="num">0</td><td class="num">0</td><td><span class="hash">640e4674e92f…2242</span></td></tr>
+    <h2>Changeset <span>2 files · patch afdfc56f9d25…e239</span></h2>
+    <table><thead><tr><th>File</th><th>Status</th><th class="num">+</th><th class="num">−</th><th>sha256</th></tr></thead><tbody>
+      <tr><td class="mono">artifact.txt</td><td>added</td><td class="num">0</td><td class="num">0</td><td><span class="hash">7ae7ccd874ac…a748</span></td></tr><tr><td class="mono">notes.md</td><td>added</td><td class="num">0</td><td class="num">0</td><td><span class="hash">e922b19a354e…dcae</span></td></tr>
     </tbody></table>
   </section>
 
   <section>
-    <h2>人类审批 <span>1 approvals</span></h2>
-    <ul class="list"><li><b>approve demo delivery</b> · by demo-user @ 2026-12-12 13:59:31Z<br><span class="hash">scope: demo</span><br>generated by pod demo</li></ul>
+    <h2>Human approvals <span>1 approvals</span></h2>
+    <ul class="list"><li><b>approve demo delivery</b> · demo-user @ 2026-12-13 00:54:32Z<br><span class="hash">scope: demo</span><br>generated by pod-lite demo</li></ul>
   </section>
 
   
 
+  
+
+  
+
+  
+
   <section>
-    <h2>环境</h2>
+    <h2>Environment</h2>
     <div class="meta">
       <div class="cell"><div class="k">Runtime</div><div class="v">win32 / x64 · node v22.18.0</div></div>
-      <div class="cell"><div class="k">Manifest</div><div class="v">pod v0.1 · 2.2 KiB · signed 2026-12-12 13:59:31Z</div></div>
+      <div class="cell"><div class="k">Manifest</div><div class="v">pod v0.1 · 2.2 KiB · signed 2026-12-13 00:54:32Z</div></div>
     </div>
   </section>
 
   <details>
-    <summary>查看原始 manifest（JSON）</summary>
+    <summary>View raw manifest (JSON)</summary>
     <pre>{
-  &quot;id&quot;: &quot;pod:97873bf86b952863f86cc2800a7d0c670be02c101ccdf9d22fce095a6816a508&quot;,
+  &quot;id&quot;: &quot;pod:32b8f1bf501db2aefed0a558471f95a8744b9647cd35179d5fd49ff4d3a9f51f&quot;,
   &quot;podVersion&quot;: &quot;0.1&quot;,
-  &quot;createdAt&quot;: &quot;2026-12-12T13:59:31.710Z&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-13T00:54:32.984Z&quot;,
   &quot;task&quot;: {
     &quot;id&quot;: &quot;task-353b29df7169&quot;,
     &quot;title&quot;: &quot;PoD demo delivery&quot;,
@@ -164,7 +170,7 @@
     &quot;dirty&quot;: false
   },
   &quot;diff&quot;: {
-    &quot;patchSha256&quot;: &quot;579e8b0ec3c67a02f732aa74a82116b1e72a29c6c63b117fe2b30301c3db5fc8&quot;,
+    &quot;patchSha256&quot;: &quot;afdfc56f9d2593527a89a5ebcdc477d137a71ae5b9a31e27b0e9376f5c3de239&quot;,
     &quot;files&quot;: [
       {
         &quot;path&quot;: &quot;artifact.txt&quot;,
@@ -178,21 +184,21 @@
         &quot;status&quot;: &quot;added&quot;,
         &quot;additions&quot;: 0,
         &quot;deletions&quot;: 0,
-        &quot;sha256&quot;: &quot;640e4674e92f8acae6a809cbe602fdb72ff3622a67cb49f6382559e7f0792242&quot;
+        &quot;sha256&quot;: &quot;e922b19a354e2ffa709bb35cca59452cdeb1cfc203973b81065ae3ab0a3ddcae&quot;
       }
     ]
   },
   &quot;commands&quot;: [
     {
-      &quot;id&quot;: &quot;cmd-mxkheavi-m07v49&quot;,
+      &quot;id&quot;: &quot;cmd-mxl4snyg-uqvph5&quot;,
       &quot;argv&quot;: [
         &quot;D:\\app\\nodejs\\node.exe&quot;,
         &quot;-e&quot;,
         &quot;console.log(\&quot;demo-check-ok\&quot;)&quot;
       ],
       &quot;cwd&quot;: &quot;.&quot;,
-      &quot;startedAt&quot;: &quot;2026-12-12T13:59:31.669Z&quot;,
-      &quot;durationMs&quot;: 198,
+      &quot;startedAt&quot;: &quot;2026-12-13T00:54:32.939Z&quot;,
+      &quot;durationMs&quot;: 162,
       &quot;exitCode&quot;: 0,
       &quot;stdoutSha256&quot;: &quot;ffc7c6ff5895055098688f54b5a5b5924fbc2acf7e62bc054af51f03a9ca51a6&quot;,
       &quot;stdoutBytes&quot;: 14,
@@ -213,8 +219,8 @@
     },
     {
       &quot;path&quot;: &quot;notes.md&quot;,
-      &quot;bytes&quot;: 38,
-      &quot;sha256&quot;: &quot;640e4674e92f8acae6a809cbe602fdb72ff3622a67cb49f6382559e7f0792242&quot;,
+      &quot;bytes&quot;: 43,
+      &quot;sha256&quot;: &quot;e922b19a354e2ffa709bb35cca59452cdeb1cfc203973b81065ae3ab0a3ddcae&quot;,
       &quot;kind&quot;: &quot;report&quot;
     }
   ],
@@ -228,19 +234,19 @@
   ],
   &quot;approvals&quot;: [
     {
-      &quot;id&quot;: &quot;ap-mxkheb1a-ul9fab&quot;,
+      &quot;id&quot;: &quot;ap-mxl4so33-uqqcw1&quot;,
       &quot;action&quot;: &quot;approve demo delivery&quot;,
       &quot;approvedBy&quot;: &quot;demo-user&quot;,
-      &quot;at&quot;: &quot;2026-12-12T13:59:31.679Z&quot;,
+      &quot;at&quot;: &quot;2026-12-13T00:54:32.944Z&quot;,
       &quot;scope&quot;: &quot;demo&quot;,
-      &quot;note&quot;: &quot;generated by pod demo&quot;
+      &quot;note&quot;: &quot;generated by pod-lite demo&quot;
     }
   ],
   &quot;cost&quot;: {
     &quot;tokensIn&quot;: null,
     &quot;tokensOut&quot;: null,
     &quot;usd&quot;: 0,
-    &quot;wallClockMs&quot;: 10
+    &quot;wallClockMs&quot;: 5
   },
   &quot;environment&quot;: {
     &quot;os&quot;: &quot;win32&quot;,
@@ -250,15 +256,15 @@
   },
   &quot;signer&quot;: {
     &quot;alg&quot;: &quot;ed25519&quot;,
-    &quot;publicKey&quot;: &quot;MCowBQYDK2VwAyEAX52t4zGeSPeHQLwKJzIF47s9KApBrRyIMZH1TIP9D/Y=&quot;,
-    &quot;signature&quot;: &quot;Wjdtz+QGnk9Mf9PWiV8UorlWpbDNG8Z8ThM9URuUN92w1ko6MENiw4qj/1HdVHiVJbBI+9DqR6qBetdvpXKGCQ==&quot;,
-    &quot;signedAt&quot;: &quot;2026-12-12T13:59:31.710Z&quot;
+    &quot;publicKey&quot;: &quot;MCowBQYDK2VwAyEAcOxQQUUxAS59i5S4tey6HMLINGIsZGjnmLUDz3Q+aVg=&quot;,
+    &quot;signature&quot;: &quot;M+kxB9xQsUMdKuXmWkfAOsdMQbMEWmw3A2cHLT3o8gYZd9akwyM8Fy/44120+dK3zCmaTYzCJe4DXPE3RnhgAg==&quot;,
+    &quot;signedAt&quot;: &quot;2026-12-13T00:54:32.984Z&quot;
   }
 }</pre>
   </details>
 
   <footer>
-    <b>PoD-lite</b> 交付凭证 · 生成于 2026-12-12 13:59:31Z。验证事项：ed25519 签名、内容寻址 id、产物 sha256。凭证证明"这份记录未被篡改"，不证明代码质量、安全性或业务正确性；高风险的交付还应要求可重放命令与独立测试。
+    <b>PoD-lite</b> delivery receipt · generated 2026-12-13 00:54:33Z. Verification covers: ed25519 signature, content-addressed id, artifact sha256, optional Rekor SET/checkpoint/inclusion proof, pinned log key, witness cosignatures and the approval chain. A receipt proves the record was not tampered with; it does not prove code quality, security or business correctness. High-risk deliveries should also require replayable commands and independent tests.
   </footer>
 </div>
 </body>

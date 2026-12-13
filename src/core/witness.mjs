@@ -95,12 +95,12 @@ export function parseCheckpoint(checkpoint) {
 }
 
 export async function signWitness({ root, manifest, anchor, by, keyPath }) {
-  if (!by) throw new PodError('pod witness sign: --by <name> is required', 'EUSAGE');
-  if (!anchor) throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
+  if (!by) throw new PodError('pod-lite witness sign: --by <name> is required', 'EUSAGE');
+  if (!anchor) throw new PodError('no Rekor anchor for this manifest; run "pod-lite anchor" first', 'ENOENT');
   const registry = await loadWitnessRegistry(root);
   const witness = registry.witnesses[by];
   if (!witness) {
-    throw new PodError(`unknown witness "${by}"; run "pod witness keygen --name ${by}" first`, 'EUSAGE');
+    throw new PodError(`unknown witness "${by}"; run "pod-lite witness keygen --name ${by}" first`, 'EUSAGE');
   }
   const privatePem = await readFile(keyPath ? path.resolve(root, keyPath) : witnessKeyPath(root, by), 'utf8');
   const privateKey = importPrivateKey(privatePem);

@@ -1,0 +1,57 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(ci)
+    labels:
+      - dependencies
+      - ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  # The project has zero runtime dependencies today: the CLI uses Node.js
+  # built-in modules only. This entry is kept intentionally so that any
+  # dependency added later is maintained automatically; until then Dependabot
+  # has nothing to wait for or update here.
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:15"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - dependencies
+
+  # The DSH plugin is also dependency-free (host-only bundle, Node.js built-ins
+  # only). Kept so its separate package.json is covered if dependencies are ever
+  # added; Dependabot will simply wait until then.
+  - package-ecosystem: npm
+    directory: "/plugin"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:30"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(plugin-deps)
+    labels:
+      - dependencies
+      - plugin

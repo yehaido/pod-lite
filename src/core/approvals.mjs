@@ -95,14 +95,14 @@ export async function saveApprovalChain(root, manifestId, chain) {
 }
 
 export async function createApproval({ root, manifestPath, manifest, by, action, scope = 'merge', note = '', keyPath }) {
-  if (!by) throw new PodError('pod approve: --by <name> is required', 'EUSAGE');
-  if (!action || String(action).trim() === '') throw new PodError('pod approve: --action <text> is required', 'EUSAGE');
+  if (!by) throw new PodError('pod-lite approve: --by <name> is required', 'EUSAGE');
+  if (!action || String(action).trim() === '') throw new PodError('pod-lite approve: --action <text> is required', 'EUSAGE');
   const config = await readConfig(root);
   const manifestBytes = await readFile(path.resolve(manifestPath));
   const registry = await loadApproverRegistry(root);
   const approver = registry.approvers[by];
   if (!approver) {
-    throw new PodError(`unknown approver "${by}"; run "pod keygen --name ${by} --role <role>" first`, 'EUSAGE');
+    throw new PodError(`unknown approver "${by}"; run "pod-lite keygen --name ${by} --role <role>" first`, 'EUSAGE');
   }
   const privatePem = await readFile(keyPath ? path.resolve(root, keyPath) : approverKeyPath(root, by), 'utf8');
   const privateKey = importPrivateKey(privatePem);

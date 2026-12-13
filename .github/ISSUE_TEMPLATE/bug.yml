@@ -1,0 +1,113 @@
+name: Bug report
+description: Report a reproducible defect in PoD-lite. Do not use this form for security vulnerabilities.
+title: "[Bug]: "
+labels: [bug]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. A minimal, deterministic
+        reproduction is worth more than a long narrative.
+
+        **Security vulnerabilities must not be reported here.** Do not open a
+        public issue for a suspected vulnerability; follow the private
+        reporting instructions in `SECURITY.md` at the repository root
+        (GitHub **Security** -> **Report a vulnerability**).
+
+        Please redact private keys, tokens, customer paths and any raw
+        `.pod/events.jsonl` previews from this report.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checklist
+      description: Please confirm these before submitting.
+      options:
+        - label: I searched existing issues and pull requests for this problem.
+          required: true
+        - label: I can reproduce this on the latest `main` or on the `0.1.x` release line.
+          required: true
+        - label: This is not a security vulnerability (those are reported privately per `SECURITY.md`).
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: PoD-lite version or commit
+      description: The PoD-lite release version and/or the commit SHA you tested, plus your Node.js version.
+      placeholder: "0.1.0 @ 2bb3bfe (Node v22.18.0)"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component
+      description: Pick the closest area. Choose "Other / not sure" if nothing fits.
+      options:
+        - CLI (init / record / check / note / seal / verify / render / status)
+        - Manifest format or JSON Schema
+        - Signing, canonical JSON or key handling
+        - Rekor anchoring or trust pinning
+        - Multi-signature approvals
+        - Witness co-signatures
+        - DSH session-evidence plugin
+        - HTML review page
+        - CI workflow or release tooling
+        - Documentation or translations
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Node.js version, and the DSH version if the plugin is involved.
+      placeholder: "Windows 11 23H2 · Node v22.18.0 · DSH 0.3.0-rc.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands in order. Use a scratch directory, never your real `.pod/` state.
+      placeholder: |
+        ```bash
+        mkdir /tmp/pod-repro && cd /tmp/pod-repro
+        node /path/to/pod/src/cli.mjs init --title "repro"
+        node /path/to/pod/src/cli.mjs seal
+        node /path/to/pod/src/cli.mjs verify latest
+        ```
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include the exit code and the full error output with secrets redacted.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Manifest or receipt excerpt (optional)
+      description: A redacted snippet can help. Never paste `.pod/keys`, private keys, or a live production manifest.
+      render: json
+    validations:
+      required: false
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Data hygiene
+      options:
+        - label: I removed private keys, tokens, secrets and sensitive paths from this report.
+          required: true
+        - label: I did not include a live production manifest or raw `.pod/events.jsonl` content.
+          required: true

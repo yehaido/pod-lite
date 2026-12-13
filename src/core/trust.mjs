@@ -56,7 +56,7 @@ function upsertPin(trust, pin) {
 
 export async function pinRekorLog({ root, url, fetchImpl = fetch, note = '' }) {
   const normalizedUrl = normalizeUrl(url);
-  if (!normalizedUrl) throw new PodError('pod trust: --url is required', 'EUSAGE');
+  if (!normalizedUrl) throw new PodError('pod-lite trust: --url is required', 'EUSAGE');
   const logPublicKeyPem = await fetchLogPublicKey(normalizedUrl, fetchImpl);
   const { logID, keyHash } = keyInfo(logPublicKeyPem);
   const pin = {
@@ -75,7 +75,7 @@ export async function pinRekorLog({ root, url, fetchImpl = fetch, note = '' }) {
 
 export async function pinAnchorLog({ root, anchor, note = '' }) {
   if (!anchor?.logPublicKeyPem) {
-    throw new PodError('anchor has no log public key; re-run "pod anchor" to record it', 'EREKOR');
+    throw new PodError('anchor has no log public key; re-run "pod-lite anchor" to record it', 'EREKOR');
   }
   const normalizedUrl = normalizeUrl(anchor.rekorUrl);
   const { logID, keyHash } = keyInfo(anchor.logPublicKeyPem);

@@ -1,9 +1,13 @@
-# PoD-lite local state
-.pod/keys/
-.pod/events.jsonl
-.pod/review-*.html
-.pod/tmp/
-.pod/approvers/*.pem
-.pod/anchors/*.proposal.json
+# PoD-lite local state (covers the repo root and nested workspaces)
+**/.pod/keys/
+**/.pod/events.jsonl
+**/.pod/review-*.html
+**/.pod/tmp/
+**/.pod/approvers/*.pem
+**/.pod/witnesses/*.pem
+**/.pod/anchors/*.proposal.json
 node_modules/
 *.log
+*.pem
+*.key
+.DS_Store

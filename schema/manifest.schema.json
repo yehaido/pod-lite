@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://pod-lite.dev/schema/manifest-0.1.json",
+  "$id": "urn:pod-lite:schema:manifest:0.1",
   "title": "PoD Delivery Manifest",
   "description": "A PoD-lite v0.1 proof-of-delivery manifest: the task, the agent, the workspace state, the diff, the executed commands, the artifacts, the checks, the approvals, the cost, the environment and an ed25519 signature over the canonical payload.",
   "type": "object",

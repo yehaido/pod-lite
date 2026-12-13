@@ -1,0 +1,90 @@
+name: Feature request
+description: Suggest a capability, integration or improvement for PoD-lite.
+title: "[Feature]: "
+labels: [enhancement]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape PoD-lite. Start with the problem, not the
+        implementation — it makes it much easier to find the smallest useful
+        change.
+
+        Security vulnerabilities are not feature requests: follow the private
+        reporting instructions in `SECURITY.md` at the repository root.
+
+        Format changes are held to a higher bar. If your request would change
+        the manifest, see `docs/MANIFEST.md` and describe the compatibility
+        impact below.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checklist
+      options:
+        - label: I searched existing issues and pull requests for this request.
+          required: true
+        - label: This request is not a security vulnerability.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation, who is affected, and why the current behavior is insufficient.
+      placeholder: "As an auditor, I cannot tell whether ... because ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the shape you have in mind (CLI flag, manifest field, plugin behavior, CI step, ...). Sketch examples if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing workarounds, other designs, or reasons to keep the status quo.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where would this change live?
+      options:
+        - CLI behavior or new command
+        - Manifest format or JSON Schema
+        - Signing, canonical JSON or key handling
+        - Rekor anchoring or trust pinning
+        - Multi-signature approvals
+        - Witness co-signatures
+        - DSH plugin
+        - HTML review page
+        - CI workflow or release tooling
+        - Documentation or translations
+        - Other / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Compatibility impact
+      description: What does this change mean for existing receipts and verifiers?
+      options:
+        - No manifest format impact
+        - Additive format change (optional field or new sidecar data)
+        - Breaking format change (needs a new podVersion)
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I understand that manifest or schema changes require a compatibility note and maintainer discussion (see `docs/MANIFEST.md`).
+          required: true
+        - label: I am willing to open a pull request for this feature.
+          required: false

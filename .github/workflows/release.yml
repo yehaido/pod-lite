@@ -94,24 +94,48 @@ jobs:
             --title "PoD-lite $TAG" \
             --generate-notes
 
-      - name: Attach committed proof files
+      - name: Stage and attach committed proof files
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          files=()
-          for file in \
-            .pod/latest.json \
-            .pod/manifests/*.json \
-            .pod/anchors/*.json \
-            .pod/approvals/*.json \
-            .pod/trust/*.json \
-            .pod/witnesses/registry.json; do
-            [ -f "$file" ] && files+=("$file")
-          done
-          if [ "${#files[@]}" -eq 0 ]; then
+          shopt -s nullglob
+          if [ ! -f .pod/latest.json ]; then
             echo "No committed proof files found; nothing to attach."
             exit 0
           fi
-          gh release upload "$TAG" "${files[@]}" --clobber
+
+          # Every asset needs a unique name: manifests, anchors and approvals
+          # share the short-id filename, and duplicate names previously made
+          # gh's --clobber path fail with HTTP 404 mid-upload.
+          rm -rf release-assets
+          mkdir -p release-assets
+          cp .pod/latest.json release-assets/pod-latest.json
+          for file in .pod/manifests/*.json; do
+            cp "$file" "release-assets/pod-manifest-$(basename "$file")"
+          done
+          for file in .pod/anchors/*.json; do
+            cp "$file" "release-assets/pod-anchor-$(basename "$file")"
+          done
+          for file in .pod/approvals/*.json; do
+            cp "$file" "release-assets/pod-approval-$(basename "$file")"
+          done
+          for file in .pod/trust/*.json; do
+            cp "$file" "release-assets/pod-trust-$(basename "$file")"
+          done
+          if [ -f .pod/witnesses/registry.json ]; then
+            cp .pod/witnesses/registry.json release-assets/pod-witnesses-registry.json
+          fi
+          if [ -f .pod/approvers/registry.json ]; then
+            cp .pod/approvers/registry.json release-assets/pod-approvers-registry.json
+          fi
+
+          assets=(release-assets/*)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "No proof assets staged; nothing to attach."
+            exit 0
+          fi
+          printf 'Uploading %s proof asset(s):\n' "${#assets[@]}"
+          printf '  %s\n' "${assets[@]}"
+          gh release upload "$TAG" "${assets[@]}" --clobber

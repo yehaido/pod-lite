@@ -205,7 +205,7 @@ docs/                architecture, threat model, manifest spec, CI, i18n
 - Public API stability is documented in [`docs/API.md`](docs/API.md); producer
   helpers live under `pod-lite/experimental`.
 - Example receipt verifies offline: `node src/cli.mjs verify manifest.json --dir examples/demo`.
-- Starting with v0.1.5, the repository commits its own repo-root release receipt
+- Starting with v0.1.6, the repository commits its own repo-root release receipt
   under `.pod/`; the release workflow verifies it and attaches the proof files.
 - Rekor staging anchoring has been exercised end-to-end: SET, checkpoint,
   inclusion proof, pinned log key and two witness co-signatures.

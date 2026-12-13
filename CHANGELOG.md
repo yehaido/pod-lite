@@ -11,6 +11,20 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-13
+
+### Fixed
+
+- Release proof attachments now use unique asset names
+  (`pod-manifest-*`, `pod-anchor-*`, `pod-approval-*`, `pod-trust-*`,
+  `pod-witnesses-registry.json`, `pod-approvers-registry.json`). Manifests,
+  anchors and approvals share the same short-id filename, which made
+  `gh release upload --clobber` fail mid-upload with HTTP 404 after the first
+  duplicate. The release workflow now stages renamed copies and also attaches
+  the approver registry.
+- Regenerated the committed repo-root release receipt against the fixed
+  release workflow.
+
 ## [0.1.5] - 2026-12-13
 
 ### Changed

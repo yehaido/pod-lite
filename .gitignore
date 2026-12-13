@@ -8,6 +8,7 @@
 **/.pod/witnesses/*.pem
 **/.pod/anchors/*.proposal.json
 node_modules/
+release-assets/
 *.log
 *.pem
 *.key

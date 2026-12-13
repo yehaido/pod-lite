@@ -1,7 +1,7 @@
 {
-  "id": "pod:f890f016ff8ccdda21fa70f3e1882a2ee27d11d6de27bca22bfa5d99bbcf59e5",
+  "id": "pod:be5a58147d7714658b01236f26994605e83f8c2dfb781250a0ca1b99971024bd",
   "podVersion": "0.1",
-  "createdAt": "2026-12-13T10:22:17.210Z",
+  "createdAt": "2026-12-13T10:23:51.879Z",
   "task": {
     "id": "task-7dec386bf57e",
     "title": "PoD-lite v0.1.7 release receipt",
@@ -22,7 +22,7 @@
     "dirty": false
   },
   "diff": {
-    "patchSha256": "9614adb6cf7fc18233c86a603a33cb0ad15b68658da2b48a83584305478131dd",
+    "patchSha256": "066b501059e3dec1e99d9c3905f0cbb518adf08be87bf787a2c5d4231dc8f51a",
     "files": [
       {
         "path": ".editorconfig",
@@ -337,14 +337,14 @@
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "98ee26935f8f248c58de608d96be8510ce2fce91de05de2166ac484cdc6616cc"
+        "sha256": "1e9634b7761c35b6158fa961888d33b75f2c1eff2709bf979186b1bac905f099"
       },
       {
         "path": "README.zh-CN.md",
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "c18599647b5ab13e8a7de49dc50939fef0bd5fb8e9d6eb9affad46dfa5d36f26"
+        "sha256": "5972342947fbdc0df13988a47a9f070088cb23427a94e8faf457edd8c5bb6e95"
       },
       {
         "path": "schema/manifest.schema.json",
@@ -518,32 +518,32 @@
   },
   "commands": [
     {
-      "id": "cmd-mxlp2kpb-cp5p31",
+      "id": "cmd-mxlp4ly1-4pd4q2",
       "argv": [
         "node",
         "test/pod.test.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T10:22:11.016Z",
-      "durationMs": 3576,
+      "startedAt": "2026-12-13T10:23:45.828Z",
+      "durationMs": 3465,
       "exitCode": 0,
-      "stdoutSha256": "4952c1376b85424457be3c61b71420d0402f924d282f96f20d90d48cdd059832",
-      "stdoutBytes": 3017,
+      "stdoutSha256": "e9aa8140385e39b5a533cca0fada525b9800ace082a82fff015c9d5d5a1f35d1",
+      "stdoutBytes": 3021,
       "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderrBytes": 0,
       "replayable": true,
-      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 13.5855\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 1.0354\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 7.0248\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 69.1958\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 639.234\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 31.4449\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 58.3723\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 6.4644\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 87.2679\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 77.8806\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - CLI: in",
+      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 12.7482\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 1.0634\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 10.2619\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 58.8533\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 612.8077\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 27.8768\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 57.6419\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 2.1727\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 83.2152\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 74.9137\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - CLI: ",
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlp2nnk-0ors1o",
+      "id": "cmd-mxlp4ot2-v9u98x",
       "argv": [
         "node",
         "scripts/check-syntax.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T10:22:15.749Z",
-      "durationMs": 4484,
+      "startedAt": "2026-12-13T10:23:50.435Z",
+      "durationMs": 4363,
       "exitCode": 0,
       "stdoutSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067",
       "stdoutBytes": 40,
@@ -554,14 +554,14 @@
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlp2raw-jdbfgs",
+      "id": "cmd-mxlp4sd9-iwcro8",
       "argv": [
         "node",
         "scripts/check-release.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T10:22:16.259Z",
-      "durationMs": 266,
+      "startedAt": "2026-12-13T10:23:50.934Z",
+      "durationMs": 248,
       "exitCode": 0,
       "stdoutSha256": "9db23cf21e347520448e2f61bdba365767457585a26d852f8d3f94811d57db5e",
       "stdoutBytes": 40,
@@ -572,7 +572,7 @@
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlp2rpz-6v5gu9",
+      "id": "cmd-mxlp4srz-0cv7kg",
       "argv": [
         "node",
         "src/cli.mjs",
@@ -582,8 +582,8 @@
         "examples/demo"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T10:22:16.790Z",
-      "durationMs": 253,
+      "startedAt": "2026-12-13T10:23:51.482Z",
+      "durationMs": 265,
       "exitCode": 0,
       "stdoutSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7",
       "stdoutBytes": 156,
@@ -862,14 +862,14 @@
     },
     {
       "path": "README.md",
-      "bytes": 11382,
-      "sha256": "98ee26935f8f248c58de608d96be8510ce2fce91de05de2166ac484cdc6616cc",
+      "bytes": 11157,
+      "sha256": "1e9634b7761c35b6158fa961888d33b75f2c1eff2709bf979186b1bac905f099",
       "kind": "report"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 10451,
-      "sha256": "c18599647b5ab13e8a7de49dc50939fef0bd5fb8e9d6eb9affad46dfa5d36f26",
+      "bytes": 10253,
+      "sha256": "5972342947fbdc0df13988a47a9f070088cb23427a94e8faf457edd8c5bb6e95",
       "kind": "report"
     },
     {
@@ -1021,25 +1021,25 @@
     {
       "name": "unit-and-e2e-tests",
       "status": "pass",
-      "detail": "exit 0 · 3.6s",
-      "evidenceSha256": "4952c1376b85424457be3c61b71420d0402f924d282f96f20d90d48cdd059832"
+      "detail": "exit 0 · 3.5s",
+      "evidenceSha256": "e9aa8140385e39b5a533cca0fada525b9800ace082a82fff015c9d5d5a1f35d1"
     },
     {
       "name": "syntax-and-json-lint",
       "status": "pass",
-      "detail": "exit 0 · 4.5s",
+      "detail": "exit 0 · 4.4s",
       "evidenceSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067"
     },
     {
       "name": "release-readiness",
       "status": "pass",
-      "detail": "exit 0 · 266ms",
+      "detail": "exit 0 · 248ms",
       "evidenceSha256": "9db23cf21e347520448e2f61bdba365767457585a26d852f8d3f94811d57db5e"
     },
     {
       "name": "example-receipt-verification",
       "status": "pass",
-      "detail": "exit 0 · 253ms",
+      "detail": "exit 0 · 265ms",
       "evidenceSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7"
     }
   ],
@@ -1048,7 +1048,7 @@
     "tokensIn": null,
     "tokensOut": null,
     "usd": null,
-    "wallClockMs": 5777
+    "wallClockMs": 5656
   },
   "environment": {
     "os": "win32",
@@ -1056,11 +1056,11 @@
     "node": "v22.18.0",
     "cwd": "."
   },
-  "note": "PoD-lite v0.1.7 release receipt. Adds FAQ/comparison/RFC docs, README badges, CHANGELOG-based release notes. CoC contact unchanged.",
+  "note": "PoD-lite v0.1.7 release receipt (LF-normalized working tree). Adds FAQ/comparison/RFC docs, README badges, CHANGELOG-based release notes. CoC contact unchanged.",
   "signer": {
     "alg": "ed25519",
     "publicKey": "MCowBQYDK2VwAyEAxJGXWcBDLf1skjpCTt9x6cnKht2lhoE+9ZZFai/D9gs=",
-    "signature": "b71Q2Pttp+25WHLaQV7ksDG2p0LK8LxlvFtla0IeIVtBA/aGsNPIn6ZNlycFQsYA+j8RXNzHxAATN3bpYIk8Ag==",
-    "signedAt": "2026-12-13T10:22:17.210Z"
+    "signature": "LJVGr1ButHwJhLBCUu4h0qs72Jy2g+erkAQdCA5ooX20PBC3YhGRo+ihNHIbaRGi3zlsQtdppk5YPDatG18gCw==",
+    "signedAt": "2026-12-13T10:23:51.879Z"
   }
 }

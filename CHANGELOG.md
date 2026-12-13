@@ -11,6 +11,26 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-13
+
+### Added
+
+- `examples/github-actions/`: a consumer-repository PR gate that verifies
+  committed receipts and an optional anchor/witness release pattern.
+- `examples/dsh-plugin/`: install/config/privacy notes and a capture → seal →
+  verify walkthrough for the DSH evidence plugin.
+- [`docs/RELEASE.md`](docs/RELEASE.md): the M1 go-live checklist — owner/contact
+  replacement, GitHub settings, first CI, release receipt, tag publishing and
+  npm deferral.
+- `npm run release:prepare`: fills `<owner>`, CODEOWNERS, Code of Conduct
+  contact and npm repository metadata from a GitHub owner/repo.
+- `npm run release:check`: fails on unresolved release placeholders or missing
+  package repository metadata; the release workflow runs it before publishing.
+
+### Changed
+
+- Package version bumped to `0.1.3`; the manifest format stays `podVersion 0.1`.
+
 ## [0.1.2] - 2026-12-13
 
 ### Added

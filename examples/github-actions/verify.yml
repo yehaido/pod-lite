@@ -1,0 +1,58 @@
+name: pod-verify
+
+# Example consumer workflow. Copy into .github/workflows/ of a repository that
+# commits PoD proof files under .pod/ and wants to gate merges on them.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pod-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify PoD receipts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The CLI is distributed from source while the package is pre-npm.
+      - name: Install PoD-lite CLI
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/<owner>/pod-lite.git .pod-lite-tool
+          node .pod-lite-tool/src/cli.mjs help > /dev/null
+
+      - name: Verify the latest receipt (offline, approvals required)
+        run: |
+          set -euo pipefail
+          if [ ! -f .pod/latest.json ]; then
+            echo "No .pod/latest.json committed; nothing to verify."
+            exit 0
+          fi
+          node .pod-lite-tool/src/cli.mjs verify .pod/latest.json --dir . --require-approvals --json
+
+      - name: Verify every committed manifest
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for manifest in .pod/manifests/*.json; do
+            node .pod-lite-tool/src/cli.mjs verify "$manifest" --dir . --require-approvals --json
+          done
+
+      # Optional release gates (uncomment once .pod/trust and witness files exist):
+      # - name: Verify full transparency chain
+      #   run: |
+      #     node .pod-lite-tool/src/cli.mjs verify .pod/latest.json --dir . \
+      #       --online --require-anchor --require-pinned-log --require-witness

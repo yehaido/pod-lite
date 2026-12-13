@@ -16,7 +16,8 @@ co-signatures.
 
 **Deep dives:** [Architecture](docs/ARCHITECTURE.md) ·
 [Threat model](docs/THREAT-MODEL.md) · [Manifest spec](docs/MANIFEST.md) ·
-[API reference](docs/API.md) · [CI guide](docs/CI.md)
+[API reference](docs/API.md) · [CI guide](docs/CI.md) ·
+[Release checklist](docs/RELEASE.md)
 
 ## What it proves — and what it does not
 
@@ -163,7 +164,12 @@ receipts, run the test matrix, and provide opt-in anchor/witness jobs guarded by
 Tags are the release boundary: [`release.yml`](.github/workflows/release.yml)
 checks that the tag matches `package.json`, runs lint/tests, verifies a committed
 release receipt when present, creates the GitHub Release and attaches the
-committed proof files.
+committed proof files. Before tagging, run `npm run release:prepare -- --owner
+<github-org-or-user> --contact <url>` and `npm run release:check`; the release
+check fails while owner placeholders remain.
+
+Examples for adopting PoD-lite live in [`examples/`](examples/):
+GitHub Actions PR gating and DSH plugin capture.
 
 ## Security and privacy
 
@@ -182,6 +188,8 @@ src/                 CLI, renderer, core (canonical/hash/keys/manifest/rekor/tru
 schema/              manifest v0.1 JSON Schema
 plugin/              DSH Host bundle (session evidence capture)
 examples/demo/       signed example receipt + review page
+examples/github-actions/  consumer PR verification example
+examples/dsh-plugin/      DSH plugin capture walkthrough
 scripts/             syntax checks and DSH live-capture validator
 test/                unit + end-to-end tests (14, offline)
 docs/                architecture, threat model, manifest spec, CI, i18n

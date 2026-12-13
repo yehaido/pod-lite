@@ -150,7 +150,9 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
 `v*` tag and is the final gate before publishing:
 
 1. validates that the tag equals `v` + `package.json` version (a mismatch fails);
-2. runs `npm run lint` and the full test suite;
+2. runs `npm run release:check` (fails on unresolved owner/contact placeholders
+   or missing package repository metadata), `npm run lint` and the full test
+   suite;
 3. verifies the committed example receipt;
 4. if `.pod/latest.json` is committed, verifies it as a release receipt with
    `--online --require-anchor --require-approvals --require-pinned-log` (and

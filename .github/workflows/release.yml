@@ -53,6 +53,9 @@ jobs:
           npm run lint
           npm test
 
+      - name: Release readiness (owner metadata and placeholders)
+        run: npm run release:check
+
       - name: Verify the committed example receipt
         run: |
           set -euo pipefail

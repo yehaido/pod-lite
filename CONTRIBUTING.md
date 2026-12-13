@@ -252,7 +252,9 @@ keys or production manifests.
   (for release receipts) the anchoring/witness gates described in
   [docs/CI.md](docs/CI.md). Tag pushes run
   [`.github/workflows/release.yml`](.github/workflows/release.yml), which must
-  validate the tag/version pair and the committed receipts before publishing.
+  validate the tag/version pair, owner placeholders (`npm run release:check`)
+  and the committed receipts before publishing. The owner-specific bootstrap and
+  repository settings are in [docs/RELEASE.md](docs/RELEASE.md).
   `package.json` is currently marked `private`, so
   publishing to npm is a maintainer-only decision that also requires a public
   release checklist.

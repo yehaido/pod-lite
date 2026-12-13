@@ -13,7 +13,7 @@ Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、
 
 **深入阅读：** [架构](docs/ARCHITECTURE.md) ·
 [威胁模型](docs/THREAT-MODEL.md) · [Manifest 规范](docs/MANIFEST.md) ·
-[API 参考](docs/API.md) · [CI 指南](docs/CI.md)
+[API 参考](docs/API.md) · [CI 指南](docs/CI.md) · [发布清单](docs/RELEASE.md)
 
 ## 它证明什么 / 不证明什么
 
@@ -146,7 +146,10 @@ workflow 会校验已提交凭证、跑 Node 矩阵，并提供由 `POD_ANCHOR_K
 
 Tag 是发布边界：[`release.yml`](.github/workflows/release.yml) 会校验 tag 与
 `package.json` 版本一致、跑 lint/测试、在存在 release 凭证时做完整校验、创建
-GitHub Release，并把已提交的证明文件作为附件上传。
+GitHub Release，并把已提交的证明文件作为附件上传。打 tag 前先运行
+`npm run release:prepare -- --owner <github-org-or-user> --contact <url>` 和
+`npm run release:check`；owner 占位符未替换时 release check 会失败。
+示例见 [`examples/`](examples/)：GitHub Actions PR 门禁与 DSH 插件采集。
 
 ## 安全与隐私
 

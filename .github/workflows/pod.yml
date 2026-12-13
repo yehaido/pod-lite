@@ -4,6 +4,28 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      receipt:
+        description: Receipt to verify (latest or a manifest path)
+        required: false
+        default: latest
+      online:
+        description: Re-query Rekor for the anchored entry
+        type: boolean
+        default: false
+      require_anchor:
+        description: Fail when the receipt has no Rekor anchor
+        type: boolean
+        default: false
+      require_approvals:
+        description: Fail unless the multi-signature policy is satisfied
+        type: boolean
+        default: false
+      require_pinned_log:
+        description: Fail unless the Rekor log matches .pod/trust/rekor.json
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -39,3 +61,54 @@ jobs:
             echo "==> $manifest"
             node src/cli.mjs verify "$manifest" --json
           done
+
+  verify-full:
+    name: Full receipt verification
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify with requested gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--dir . --json)
+          if [ "${{ inputs.online }}" = "true" ]; then args+=(--online); fi
+          if [ "${{ inputs.require_anchor }}" = "true" ]; then args+=(--require-anchor); fi
+          if [ "${{ inputs.require_approvals }}" = "true" ]; then args+=(--require-approvals); fi
+          if [ "${{ inputs.require_pinned_log }}" = "true" ]; then args+=(--require-pinned-log); fi
+          node src/cli.mjs verify "${{ inputs.receipt }}" "${args[@]}"
+
+  anchor:
+    name: Anchor latest receipt to Rekor
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore Rekor anchor key
+        env:
+          POD_ANCHOR_KEY: ${{ secrets.POD_ANCHOR_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${POD_ANCHOR_KEY:-}" ]; then
+            echo "POD_ANCHOR_KEY secret is not configured; skipping."
+            exit 0
+          fi
+          mkdir -p .pod/keys
+          printf '%s\n' "$POD_ANCHOR_KEY" > .pod/keys/rekor-anchor.pem
+          chmod 600 .pod/keys/rekor-anchor.pem
+      - name: Anchor and pin
+        run: |
+          set -euo pipefail
+          node src/cli.mjs anchor latest --pin --json
+          node src/cli.mjs verify latest --online --require-anchor --require-pinned-log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pod-anchors
+          path: .pod/anchors/

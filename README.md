@@ -63,6 +63,8 @@ node src/cli.mjs render latest
 | `pod render [latest\|<file>]` | 生成自包含 HTML 审查页 |
 | `pod anchor [latest\|<file>] [--staging\|--url <rekor>] [--dry-run]` | 把凭证哈希写进 Sigstore Rekor 透明日志 |
 | `pod anchor-verify [latest\|<file>] [--online]` | 校验 Rekor 条目、签名与 Merkle 包含证明 |
+| `pod trust pin [--url <rekor>]` / `pod trust pin --from-anchor latest` | 固定信任的 Rekor 日志公钥（写 `.pod/trust/rekor.json`） |
+| `pod trust show` | 查看已固定的透明日志身份 |
 | `pod keygen --name <approver> --role <role>` | 生成审批人 ed25519 密钥并登记公钥/角色 |
 | `pod approve [latest\|<file>] --by <name> --action <text>` | 追加一条签名审批（哈希链） |
 | `pod approvals [latest\|<file>]` | 查看审批链与阈值/角色是否满足 |
@@ -119,7 +121,10 @@ Schema：[`schema/manifest.schema.json`](schema/manifest.schema.json)。14 个�
 ```bash
 pod anchor latest --staging            # 写入 Sigstore 测试日志 rekor.sigstage.dev
 pod anchor latest                      # 写入生产日志 rekor.sigstore.dev（需谨慎）
+pod anchor latest --pin                # 锚定并固定该日志公钥（TOFU）
+pod trust pin --url https://rekor.sigstage.dev   # 或单独固定日志公钥
 pod verify latest --online --require-anchor
+pod verify latest --online --require-anchor --require-pinned-log
 pod anchor-verify latest --online      # 单看锚定：签名 + Merkle 包含证明 + 在线回查
 ```
 
@@ -135,6 +140,8 @@ pod anchor-verify latest --online      # 单看锚定：签名 + Merkle 包含�
 8. `--online` 额外回查 Rekor API，确认该 UUID 的条目 body 未变、当前日志公钥与锚定时一致。
 
 **信任边界（诚实声明）**：PoD 在锚定时通过 HTTPS 从 Rekor 拉取日志公钥并写入锚定记录，验证时用该公钥校验 SET 与 checkpoint；这能证明条目确由该日志签名、且包含证明与签名 checkpoint 一致，但**尚未接入 Sigstore TUF 信任根，也没有 witness cosignature**——如果首次拉取日志公钥时 TLS/服务端已被攻破，仍可能被误导。生产级锚定建议固定已知 logID / TUF 根并做多日志交叉见证。另外锚定会把 manifest 元数据（路径、哈希、审批文本）公开到公共日志，敏感项目请使用自建 Rekor 或先脱敏。
+
+`.pod/trust/rekor.json` 是对上述风险的工程化缓解：把第一次信任的日志公钥按 URL 固定下来（类似 lockfile），之后 `--require-pinned-log` 会拒绝任何 logID/公钥不一致的锚定。它是 TUF 的轻量替代，应随代码评审一起提交。
 
 ## 多签审批链
 
@@ -159,13 +166,24 @@ pod approvals latest
 - **Windows / macOS / Linux** 均已按路径与编码处理；测试覆盖 Windows。
 - `verify` 默认只做密码学与内容校验，不执行任何命令；`--replay` 才会重放标记为 `replayable` 的命令。
 
+## CI 集成
+
+仓库内置了 PR 验证与发布锚定的工作流模板（[.github/workflows/pod.yml](.github/workflows/pod.yml)），完整说明见 [docs/CI.md](docs/CI.md)。核心原则：
+
+- **提交**：manifests、approvals、approvers/registry.json、anchors、trust/rekor.json；
+- **绝不提交**：`.pod/keys/`、`.pod/approvers/*.pem`、原始 events（可能含敏感预览）；
+- PR 门禁：`pod verify <manifest> --require-approvals`；
+- 发布门禁：`pod anchor latest --pin` + `pod verify latest --online --require-anchor --require-pinned-log`；
+- 锚定私钥以 `POD_ANCHOR_KEY` secret 注入，只用于发布作业。
+
 ## 验证状态（2026-12-12）
 
-- `node test/pod.test.mjs`：**12/12 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、RFC 6962 证明、Rekor 锚定、多签审批、CLI 端到端）。
+- `node test/pod.test.mjs`：**13/13 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、RFC 6962 证明、Rekor 锚定 SET/checkpoint、多签审批、trust pinning、CLI 端到端）。
 - **DSH 插件已安装并实时采集**本工作区会话：`usage` / `tool_call` / `tool_result` / `turn_end` 记录持续写入 `.pod/events.jsonl`。
 - `node scripts/verify-live-capture.mjs .pod/events.jsonl`：独立校验事件流结构、callId 配对、以及完整参数预览的 sha256 重算。
 - 示例凭证 [`examples/demo/manifest.json`](examples/demo/manifest.json) 可离线 `pod verify`，篡改任一产物会得到 3 项失败并以退出码 1 结束。
 - **Rekor 锚定已实测**：`.pod/anchors/` 中保存 staging 日志条目；SET、checkpoint 签名、RFC 6962 包含证明、在线回查全部通过；`pod verify --online --require-anchor` 可通过。
+- **Rekor 日志公钥已固定**：`.pod/trust/rekor.json` 记录 staging 日志公钥；`pod verify --require-pinned-log` 可通过。
 - **多签已实测**：两名审批人（reviewer + maintainer）的签名链满足 threshold=2 策略。
 
 ## 目录结构
@@ -202,6 +220,7 @@ pod/
 - [x] GitHub Action 模板
 - [x] Sigstore/Rekor 锚定（hashedrekord + SET + checkpoint + 包含证明校验）
 - [x] 多签审批链（阈值 + 必需角色 + 防重排/防改策略）
+- [x] Rekor 日志公钥 pinning（TOFU）+ CI PR/发布门禁模板
 - [ ] Sigstore TUF 信任根 / 日志公钥轮换 / witness cosignature
 - [ ] 多签审批的团队身份治理 UI / SSO
 - [ ] `pod verify --replay` 的更强隔离（容器/临时 git worktree）

@@ -73,3 +73,11 @@ export {
   loadApproverRegistry,
   verifyApprovalChain,
 } from './core/approvals.mjs';
+export {
+  loadTrust,
+  pinAnchorLog,
+  pinRekorLog,
+  saveTrust,
+  trustPath,
+  verifyPinnedLog,
+} from './core/trust.mjs';

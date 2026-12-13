@@ -37,6 +37,12 @@ import {
   loadApprovalChain,
   verifyApprovalChain,
 } from './core/approvals.mjs';
+import {
+  loadTrust,
+  pinAnchorLog,
+  pinRekorLog,
+  verifyPinnedLog,
+} from './core/trust.mjs';
 
 const BOOLEAN_FLAGS = new Set([
   'json',
@@ -52,7 +58,10 @@ const BOOLEAN_FLAGS = new Set([
   'staging',
   'require-anchor',
   'require-approvals',
+  'require-pinned-log',
   'verbose',
+  'pin',
+  'from-anchor',
 ]);
 const REPEATABLE_FLAGS = new Set(['artifact', 'require-role']);
 
@@ -71,6 +80,8 @@ Usage:
   pod keygen --name <approver> [--role reviewer|maintainer|...] [--force]
   pod approve [latest|<manifest.json>] --by <approver> --action <text> [--scope merge] [--note <text>]
   pod approvals [latest|<manifest.json>] [--json]
+  pod trust pin [--url <rekor-url> | --from-anchor [latest|<manifest>]]
+  pod trust show [--json]
   pod status [--json]
   pod demo [--out <dir>]
   pod schema [--json]
@@ -117,6 +128,8 @@ export async function main(argv = process.argv.slice(2)) {
       return commandApprove(root, flags, positional);
     case 'approvals':
       return commandApprovals(root, flags, positional);
+    case 'trust':
+      return commandTrust(root, flags, positional);
     case 'verify':
       return commandVerify(root, flags, positional);
     case 'render':
@@ -255,6 +268,7 @@ async function commandVerify(root, flags, positional) {
       fingerprint: verification.fingerprint,
       approval: verification.approval,
       anchor: verification.anchor,
+      pin: verification.pin,
     });
     return verification.ok ? 0 : 1;
   }
@@ -281,6 +295,9 @@ async function commandVerify(root, flags, positional) {
     const anchor = verification.anchor.anchor;
     process.stdout.write(`  rekor: ${anchor.uuid.slice(0, 16)}… @ ${anchor.url} · logIndex ${anchor.logIndex}\n`);
   }
+  if (verification.pin) {
+    process.stdout.write(`  pinned log: ${verification.pin.ok ? 'matches' : 'MISMATCH'} (${verification.pin.pin?.logID?.slice(0, 16) ?? '?'}…)\n`);
+  }
   return verification.ok ? 0 : 1;
 }
 
@@ -299,6 +316,7 @@ async function commandRender(root, flags, positional) {
     approval: verification.approval,
     approvalChain: verification.approvalChain,
     anchor: verification.anchor,
+    pin: verification.pin,
   }), 'utf8');
   process.stdout.write(`pod: rendered ${outputPath}\n`);
   process.stdout.write(`  status: ${verification.ok ? 'verified' : 'INVALID'}\n`);
@@ -329,6 +347,26 @@ async function applySidecarChecks(verification, { verifyRoot, manifestPath, mani
     verification.checks.push(...anchorResult.checks);
     verification.ok = verification.ok && anchorResult.ok;
     verification.anchor = anchorResult;
+    const trust = await loadTrust(verifyRoot);
+    const normalizedUrl = String(anchor.rekorUrl ?? '').replace(/\/+$/, '');
+    const pins = (trust.pins ?? []).filter(
+      (pin) => String(pin.url ?? '').replace(/\/+$/, '') === normalizedUrl,
+    );
+    if (pins.length > 0) {
+      const pinned = await verifyPinnedLog({ anchor, trust });
+      verification.checks.push(...pinned.checks);
+      verification.ok = verification.ok && pinned.ok;
+      verification.pin = pinned;
+    } else if (flags['require-pinned-log']) {
+      verification.checks.push({
+        name: 'trust:pin',
+        ok: false,
+        detail: 'no trusted Rekor log pinned and --require-pinned-log was set',
+      });
+      verification.ok = false;
+    } else {
+      verification.checks.push({ name: 'trust:pin', ok: true, detail: 'no pinned Rekor log (optional)' });
+    }
   } else {
     const ok = !flags['require-anchor'];
     verification.checks.push({
@@ -337,6 +375,10 @@ async function applySidecarChecks(verification, { verifyRoot, manifestPath, mani
       detail: ok ? 'no Rekor anchor (optional)' : 'no Rekor anchor and --require-anchor was set',
     });
     if (!ok) verification.ok = false;
+  }
+  if (!anchor && flags['require-pinned-log']) {
+    verification.checks.push({ name: 'trust:pin', ok: false, detail: 'no Rekor anchor to pin' });
+    verification.ok = false;
   }
   return verification;
 }
@@ -399,8 +441,11 @@ async function commandAnchor(root, flags, positional) {
     }
     return 0;
   }
+  const pinned = flags.pin
+    ? await pinAnchorLog({ root, anchor: result.anchor, note: flags.note ?? '' })
+    : null;
   if (flags.json) {
-    printJson({ anchor: result.anchor, anchorPath: result.anchorPath });
+    printJson({ anchor: result.anchor, anchorPath: result.anchorPath, pin: pinned?.pin ?? null });
     return 0;
   }
   process.stdout.write(`pod: anchored ${manifest.id}\n`);
@@ -408,6 +453,7 @@ async function commandAnchor(root, flags, positional) {
   process.stdout.write(`  uuid      ${result.anchor.rekor.uuid}\n`);
   process.stdout.write(`  logIndex  ${result.anchor.rekor.logIndex}   treeSize ${result.anchor.rekor.inclusionProof?.treeSize ?? '?'}\n`);
   process.stdout.write(`  anchor    ${result.anchorPath}\n`);
+  if (pinned) process.stdout.write(`  pin       ${pinned.pin.url} logID ${pinned.pin.logID.slice(0, 16)}…  (${pinned.trustPath})\n`);
   return 0;
 }
 
@@ -504,6 +550,59 @@ async function commandApprovals(root, flags, positional) {
   }
   process.stdout.write(`  result  ${verification.ok ? 'satisfied' : 'PENDING'} · ${verification.summary.distinctApprovers}/${verification.summary.policy.threshold} distinct\n`);
   return verification.ok ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// Pinned Rekor trust roots
+// ---------------------------------------------------------------------------
+
+async function commandTrust(root, flags, positional) {
+  const action = positional[0] ?? 'show';
+  if (action === 'pin') {
+    let result;
+    if (flags['from-anchor']) {
+      const reference = positional[1] ?? 'latest';
+      const manifestPath = resolveManifestPath(root, reference);
+      const manifest = await loadManifest(manifestPath);
+      const anchor = await loadAnchor(root, manifest.id);
+      if (!anchor) {
+        throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
+      }
+      result = await pinAnchorLog({ root, anchor, note: flags.note ?? '' });
+    } else {
+      result = await pinRekorLog({
+        root,
+        url: flags.url ?? defaultRekorUrl(),
+        note: flags.note ?? '',
+      });
+    }
+    if (flags.json) {
+      printJson(result);
+      return 0;
+    }
+    process.stdout.write(`pod: pinned ${result.pin.url}\n`);
+    process.stdout.write(`  logID     ${result.pin.logID}\n`);
+    process.stdout.write(`  key hash  ${result.pin.keyHash}\n`);
+    process.stdout.write(`  trust     ${result.trustPath}\n`);
+    return 0;
+  }
+  if (action === 'show') {
+    const trust = await loadTrust(root);
+    if (flags.json) {
+      printJson(trust);
+      return 0;
+    }
+    if (!Array.isArray(trust.pins) || trust.pins.length === 0) {
+      process.stdout.write('pod: no pinned Rekor logs. Try "pod trust pin --url https://rekor.sigstage.dev" or "pod trust pin --from-anchor latest".\n');
+      return 0;
+    }
+    process.stdout.write('pod: pinned Rekor logs\n');
+    for (const pin of trust.pins) {
+      process.stdout.write(`  ${pin.url}\n    logID ${pin.logID}  (${pin.keyHash})  pinned ${pin.pinnedAt}\n`);
+    }
+    return 0;
+  }
+  throw new PodError(`pod trust: unknown action "${action}" (use pin or show)`, 'EUSAGE');
 }
 
 // ---------------------------------------------------------------------------

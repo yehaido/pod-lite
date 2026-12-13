@@ -429,7 +429,7 @@ function extractRekorMessage(text) {
   }
 }
 
-async function fetchLogPublicKey(url, fetchImpl = fetch) {
+export async function fetchLogPublicKey(url, fetchImpl = fetch) {
   const endpoint = `${String(url).replace(/\/$/, '')}/api/v1/log/publicKey`;
   let response;
   try {

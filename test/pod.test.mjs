@@ -33,6 +33,7 @@ import {
   loadApprovalChain,
   verifyApprovalChain,
 } from '../src/core/approvals.mjs';
+import { loadTrust, pinAnchorLog, verifyPinnedLog } from '../src/core/trust.mjs';
 
 const CLI = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 
@@ -495,6 +496,33 @@ test('CLI: init accepts approval policy and anchor --dry-run emits a hashedrekor
   const parsed = JSON.parse(anchor.stdout);
   assert.equal(parsed.proposal.kind, 'hashedrekord');
   assert.match(parsed.proposal.spec.data.hash.value, /^[a-f0-9]{64}$/);
+});
+
+test('pinned Rekor log trust: pin from anchor, verify, tamper detection', async () => {
+  const root = await tempProject('trust pin');
+  await writeFile(path.join(root, 'artifact.txt'), 'trust me\n', 'utf8');
+  const sealed = await sealProject(root, { artifacts: ['artifact.txt'] });
+  const anchored = await anchorManifest({
+    root,
+    manifestPath: sealed.manifestPath,
+    manifest: sealed.manifest,
+    url: 'https://rekor.example',
+    fetchImpl: mockRekorFetch(3),
+  });
+
+  const pinned = await pinAnchorLog({ root, anchor: anchored.anchor, note: 'unit test pin' });
+  assert.equal(pinned.pin.logID, anchored.anchor.logKeySha256);
+  assert.equal(pinned.pin.keyHash, anchored.anchor.logKeyHash);
+
+  const trust = await loadTrust(root);
+  assert.equal(trust.pins.length, 1);
+  const verified = await verifyPinnedLog({ anchor: anchored.anchor, trust });
+  assert.equal(verified.ok, true, JSON.stringify(verified.checks));
+
+  const tampered = structuredClone(trust);
+  tampered.pins[0].logID = '0'.repeat(64);
+  assert.equal((await verifyPinnedLog({ anchor: anchored.anchor, trust: tampered })).ok, false);
+  assert.equal((await verifyPinnedLog({ anchor: anchored.anchor, trust: { v: 1, pins: [] } })).ok, false);
 });
 
 test('CLI demo runs end-to-end and verifies', () => {

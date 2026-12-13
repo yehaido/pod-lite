@@ -608,22 +608,32 @@ Fuzzing (later, P2):
 | Keep TOFU + docs | Fails the security goal; first fetch remains the weak link |
 | Rely on online Rekor only | No offline verification, no policy for approvers/witnesses |
 
-## 12. Open questions
+## 12. Proposed decisions (2026-12-13)
 
-1. **Solo maintainer root custody** — is 1-of-1 with hardware key acceptable for
-   v0.2.0, with 2-of-3 as a documented target? Who holds the second/third keys?
-2. **Metadata hosting** — commit `trust/` to git (current assumption) or serve
-   from a separate signed repository? Git review remains useful.
-3. **Timestamp automation** — scheduled CI signing needs a timestamp secret;
-   acceptable for a public repo? Alternative: a maintainer signs weekly.
-4. **Production Rekor rollout** — start with staging for v0.2.0 and production
-   for v0.2.1, or require production immediately for tagged releases?
-5. **Registry retention** — how long must old approver/witness registries be
-   kept to verify historical receipts?
-6. **Manifest binding** — should a future `podVersion 0.2` embed a trust-root
-   digest, or is external policy sufficient?
-7. **Witness network** — R2 remains partially open until a networked witness or
-   gossip design exists.
+The maintainer has reviewed the open questions and proposes the following for
+v0.2.0. These are decisions in principle, subject to security review and the
+implementation acceptance tests.
+
+| # | Decision | Consequence |
+| --- | --- | --- |
+| D1 | **Threshold-capable format, 1-of-1 operation initially.** The metadata format supports 1..N thresholds; v0.2.0 operates a single offline root key, clearly documented as a solo-maintainer bootstrap. 2-of-3 becomes the target before v1.0, once independent key holders exist. | Honest governance; no pretend multi-sig; rotation path already supported |
+| D2 | **Staging first, production in v0.2.1.** v0.2.0 implements both pin environments but release receipts remain on staging; v0.2.1 performs the production key ceremony and flips the release gate. | Avoids permanent production-log pollution before the ceremony is rehearsed |
+| D3 | **Automate timestamp only.** A dedicated short-lived timestamp key lives in a protected CI environment and refreshes metadata on a schedule; root, targets and snapshot keys stay offline/manual. | Freshness without exposing the high-value keys |
+| D4 | **Metadata in git under `trust/`.** Signed metadata is reviewed via PRs and protected by branch rules; transport security is not relied upon. A separate signed repository is deferred. | Reviewable, auditable, no new infrastructure |
+
+Remaining open questions (to resolve during implementation):
+
+1. **Registry retention** — how long must old approver/witness registries be
+   kept to verify historical receipts? Proposed default: keep retired register
+   snapshots for the receipt-retention window (initially 2 years).
+2. **Manifest binding** — should a future `podVersion 0.2` embed a trust-root
+   digest, or is external policy sufficient? Proposed: external policy for
+   0.2.0; revisit after the independent verifier vectors exist.
+3. **Witness network** — R2 remains partially open until a networked witness or
+   gossip design exists; a separate RFC is expected.
+4. **Key custody details** — the exact offline machine/backup procedure and
+   whether a hardware token is used for root signing; to be documented in
+   `docs/trust-root.md` during Phase 2.
 
 ## 13. Implementation plan
 

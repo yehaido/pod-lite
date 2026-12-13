@@ -65,6 +65,9 @@ node src/cli.mjs render latest
 | `pod anchor-verify [latest\|<file>] [--online]` | 校验 Rekor 条目、签名与 Merkle 包含证明 |
 | `pod trust pin [--url <rekor>]` / `pod trust pin --from-anchor latest` | 固定信任的 Rekor 日志公钥（写 `.pod/trust/rekor.json`） |
 | `pod trust show` | 查看已固定的透明日志身份 |
+| `pod witness keygen --name <w> --role witness` | 生成独立见证人密钥并登记公钥 |
+| `pod witness sign [latest\|<file>] --by <w>` | 对 Rekor checkpoint 做独立 cosignature |
+| `pod witness verify [latest\|<file>] [--threshold n]` | 校验见证签名与阈值 |
 | `pod keygen --name <approver> --role <role>` | 生成审批人 ed25519 密钥并登记公钥/角色 |
 | `pod approve [latest\|<file>] --by <name> --action <text>` | 追加一条签名审批（哈希链） |
 | `pod approvals [latest\|<file>]` | 查看审批链与阈值/角色是否满足 |
@@ -143,6 +146,23 @@ pod anchor-verify latest --online      # 单看锚定：签名 + Merkle 包含�
 
 `.pod/trust/rekor.json` 是对上述风险的工程化缓解：把第一次信任的日志公钥按 URL 固定下来（类似 lockfile），之后 `--require-pinned-log` 会拒绝任何 logID/公钥不一致的锚定。它是 TUF 的轻量替代，应随代码评审一起提交。
 
+## 独立见证（witness cosignature）
+
+Rekor 自己签名 checkpoint，但如果只有一家日志，它仍可能对不同观察者展示不同树头（split view）。PoD 支持独立见证人对**同一 checkpoint** 做二次签名：
+
+```bash
+pod witness keygen --name w1 --role witness
+pod witness sign latest --by w1
+pod witness verify latest --threshold 1
+pod verify latest --online --require-anchor --require-witness --witness-threshold 1
+```
+
+- 见证记录在 `.pod/anchors/<manifest-short>.witness.json`，签名 payload 绑定 anchor UUID、Rekor URL、logID、checkpoint origin/size/rootHash 与 checkpoint 原文 sha256；
+- 见证人公钥登记在 `.pod/witnesses/registry.json`，私钥在 `.pod/witnesses/<name>.pem`，应交给不运营该 CI 的独立团队/个人保管；
+- `--require-witness --witness-threshold N` 可以要求 N 个不同见证人的 cosignature；CI 模板支持用独立的 `POD_WITNESS_KEY` secret 完成见证步骤。
+
+这是"多日志/多操作者交叉见证"的本地可运行版本；真正的网络化 witness 服务（如 Sigsum/Witness Network）是后续接入点。
+
 ## 多签审批链
 
 ```bash
@@ -173,17 +193,18 @@ pod approvals latest
 - **提交**：manifests、approvals、approvers/registry.json、anchors、trust/rekor.json；
 - **绝不提交**：`.pod/keys/`、`.pod/approvers/*.pem`、原始 events（可能含敏感预览）；
 - PR 门禁：`pod verify <manifest> --require-approvals`；
-- 发布门禁：`pod anchor latest --pin` + `pod verify latest --online --require-anchor --require-pinned-log`；
+- 发布门禁：`pod anchor latest --pin` + `pod witness sign latest --by <w>` + `pod verify latest --online --require-anchor --require-pinned-log --require-witness`；
 - 锚定私钥以 `POD_ANCHOR_KEY` secret 注入，只用于发布作业。
 
 ## 验证状态（2026-12-12）
 
-- `node test/pod.test.mjs`：**13/13 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、RFC 6962 证明、Rekor 锚定 SET/checkpoint、多签审批、trust pinning、CLI 端到端）。
+- `node test/pod.test.mjs`：**14/14 通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、插件契约、RFC 6962 证明、Rekor 锚定 SET/checkpoint、多签审批、trust pinning、witness cosignature、CLI 端到端）。
 - **DSH 插件已安装并实时采集**本工作区会话：`usage` / `tool_call` / `tool_result` / `turn_end` 记录持续写入 `.pod/events.jsonl`。
 - `node scripts/verify-live-capture.mjs .pod/events.jsonl`：独立校验事件流结构、callId 配对、以及完整参数预览的 sha256 重算。
 - 示例凭证 [`examples/demo/manifest.json`](examples/demo/manifest.json) 可离线 `pod verify`，篡改任一产物会得到 3 项失败并以退出码 1 结束。
 - **Rekor 锚定已实测**：`.pod/anchors/` 中保存 staging 日志条目；SET、checkpoint 签名、RFC 6962 包含证明、在线回查全部通过；`pod verify --online --require-anchor` 可通过。
 - **Rekor 日志公钥已固定**：`.pod/trust/rekor.json` 记录 staging 日志公钥；`pod verify --require-pinned-log` 可通过。
+- **Witness 已实测**：两个独立见证人对 checkpoint 的 cosignature 满足 threshold=2。
 - **多签已实测**：两名审批人（reviewer + maintainer）的签名链满足 threshold=2 策略。
 
 ## 目录结构
@@ -221,7 +242,8 @@ pod/
 - [x] Sigstore/Rekor 锚定（hashedrekord + SET + checkpoint + 包含证明校验）
 - [x] 多签审批链（阈值 + 必需角色 + 防重排/防改策略）
 - [x] Rekor 日志公钥 pinning（TOFU）+ CI PR/发布门禁模板
-- [ ] Sigstore TUF 信任根 / 日志公钥轮换 / witness cosignature
+- [x] 独立 witness cosignature（checkpoint 二次签名 + 阈值）
+- [ ] Sigstore TUF 信任根 / 日志公钥轮换 / 网络化 witness 服务
 - [ ] 多签审批的团队身份治理 UI / SSO
 - [ ] `pod verify --replay` 的更强隔离（容器/临时 git worktree）
 - [ ] PoD 徽章与 Orca / OpenWorker / DSH 插件市场集成

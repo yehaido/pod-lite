@@ -11,6 +11,7 @@ PoD receipts are designed to be verified by CI, not just by humans opening
 | Replayable command evidence | `pod verify latest --replay` | trusted runners |
 | Multi-signature approvals | `pod verify latest --require-approvals` | before merge |
 | Rekor anchoring | `pod verify latest --require-anchor` | release / deploy |
+| Independent witness | `pod verify latest --require-witness --witness-threshold 1` | release / audit |
 | Full transparency proof | `pod verify latest --online --require-anchor --require-pinned-log` | release / audit |
 
 `pod verify` exits non-zero when any required check fails, so it can be the last
@@ -25,6 +26,7 @@ Commit these (they are public proofs, not secrets):
 .pod/approvals/*.json      # multi-sig chains
 .pod/approvers/registry.json  # public keys + roles
 .pod/anchors/*.json        # Rekor entries (public log data)
+.pod/witnesses/registry.json  # witness public keys
 .pod/trust/rekor.json      # pinned log IDs / public keys
 ```
 
@@ -33,6 +35,7 @@ Never commit:
 ```
 .pod/keys/                 # receipt identity key + Rekor anchor key
 .pod/approvers/*.pem       # approver private keys (each reviewer keeps their own)
+.pod/witnesses/*.pem       # witness keys (kept by the independent witness operator)
 .pod/events.jsonl          # raw evidence may contain previews of sensitive text
 .pod/tmp/
 ```
@@ -107,12 +110,34 @@ jobs:
           chmod 600 .pod/keys/rekor-anchor.pem
       - name: Anchor receipt
         run: node pod/src/cli.mjs anchor "${{ inputs.receipt || 'latest' }}" --pin
+      - name: Witness checkpoint (optional)
+        env:
+          POD_WITNESS_KEY: ${{ secrets.POD_WITNESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${POD_WITNESS_KEY:-}" ]; then
+            echo "POD_WITNESS_KEY not configured; skipping witness signature."
+            exit 0
+          fi
+          mkdir -p .pod/witnesses
+          printf '%s\n' "$POD_WITNESS_KEY" > .pod/witnesses/witness.pem
+          chmod 600 .pod/witnesses/witness.pem
+          node pod/src/cli.mjs witness keygen --name witness --force
+          node pod/src/cli.mjs witness sign latest --by witness
       - name: Verify full chain
-        run: node pod/src/cli.mjs verify "${{ inputs.receipt || 'latest' }}" --online --require-anchor --require-pinned-log
+        run: |
+          set -euo pipefail
+          args=(--online --require-anchor --require-pinned-log)
+          if compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
+            args+=(--require-witness)
+          fi
+          node pod/src/cli.mjs verify "${{ inputs.receipt || 'latest' }}" "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: pod-anchors
-          path: .pod/anchors/
+          path: |
+            .pod/anchors/
+            .pod/witnesses/registry.json
 ```
 
 Commit the uploaded anchor file (or let a bot commit it) so the proof is stored
@@ -125,10 +150,12 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
 - [ ] Approver private keys never leave reviewers' machines; only
       `registry.json` and approval chains are committed.
 - [ ] PR gate requires approvals; release gate requires anchor + online check.
+- [ ] Witness key held by an independent operator; release gate requires
+      `--require-witness` when witnessed.
 - [ ] Rekor URL pinned in workflow variables (or hardcoded to production).
-- [ ] Follow-up: Sigstore TUF root and witness cosignature for full split-view
-      resistance (current version pins the log key with TOFU and verifies
-      SET + checkpoint).
+- [ ] Follow-up: Sigstore TUF root and a networked witness service for full
+      split-view resistance (current version pins the log key with TOFU,
+      verifies SET + checkpoint, and supports local witness co-signatures).
 
 ## Why two keys?
 

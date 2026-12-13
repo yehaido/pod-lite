@@ -43,6 +43,12 @@ import {
   pinRekorLog,
   verifyPinnedLog,
 } from './core/trust.mjs';
+import {
+  keygenWitness,
+  loadWitnessRecord,
+  signWitness,
+  verifyWitnesses,
+} from './core/witness.mjs';
 
 const BOOLEAN_FLAGS = new Set([
   'json',
@@ -59,6 +65,7 @@ const BOOLEAN_FLAGS = new Set([
   'require-anchor',
   'require-approvals',
   'require-pinned-log',
+  'require-witness',
   'verbose',
   'pin',
   'from-anchor',
@@ -82,6 +89,9 @@ Usage:
   pod approvals [latest|<manifest.json>] [--json]
   pod trust pin [--url <rekor-url> | --from-anchor [latest|<manifest>]]
   pod trust show [--json]
+  pod witness keygen --name <witness> [--role witness]
+  pod witness sign [latest|<manifest>] --by <witness>
+  pod witness verify [latest|<manifest>] [--threshold <n>] [--json]
   pod status [--json]
   pod demo [--out <dir>]
   pod schema [--json]
@@ -130,6 +140,8 @@ export async function main(argv = process.argv.slice(2)) {
       return commandApprovals(root, flags, positional);
     case 'trust':
       return commandTrust(root, flags, positional);
+    case 'witness':
+      return commandWitness(root, flags, positional);
     case 'verify':
       return commandVerify(root, flags, positional);
     case 'render':
@@ -269,6 +281,7 @@ async function commandVerify(root, flags, positional) {
       approval: verification.approval,
       anchor: verification.anchor,
       pin: verification.pin,
+      witness: verification.witness,
     });
     return verification.ok ? 0 : 1;
   }
@@ -298,6 +311,10 @@ async function commandVerify(root, flags, positional) {
   if (verification.pin) {
     process.stdout.write(`  pinned log: ${verification.pin.ok ? 'matches' : 'MISMATCH'} (${verification.pin.pin?.logID?.slice(0, 16) ?? '?'}…)\n`);
   }
+  if (verification.witness) {
+    const summary = verification.witness.summary;
+    process.stdout.write(`  witnesses: ${summary.distinctWitnesses}/${summary.threshold} distinct ${summary.witnesses.join(', ')}\n`);
+  }
   return verification.ok ? 0 : 1;
 }
 
@@ -317,6 +334,8 @@ async function commandRender(root, flags, positional) {
     approvalChain: verification.approvalChain,
     anchor: verification.anchor,
     pin: verification.pin,
+    witness: verification.witness,
+    witnessRecord: verification.witnessRecord,
   }), 'utf8');
   process.stdout.write(`pod: rendered ${outputPath}\n`);
   process.stdout.write(`  status: ${verification.ok ? 'verified' : 'INVALID'}\n`);
@@ -378,6 +397,25 @@ async function applySidecarChecks(verification, { verifyRoot, manifestPath, mani
   }
   if (!anchor && flags['require-pinned-log']) {
     verification.checks.push({ name: 'trust:pin', ok: false, detail: 'no Rekor anchor to pin' });
+    verification.ok = false;
+  }
+  if (anchor) {
+    const record = await loadWitnessRecord(verifyRoot, manifest.id);
+    const threshold = Number(flags['witness-threshold'] ?? 1);
+    if (record) {
+      const witness = await verifyWitnesses({ root: verifyRoot, manifest, anchor, record, threshold });
+      verification.checks.push(...witness.checks);
+      verification.ok = verification.ok && witness.ok;
+      verification.witness = witness;
+      verification.witnessRecord = record;
+    } else if (flags['require-witness']) {
+      verification.checks.push({ name: 'witness:presence', ok: false, detail: 'no witness signatures and --require-witness was set' });
+      verification.ok = false;
+    } else {
+      verification.checks.push({ name: 'witness:presence', ok: true, detail: 'no witness signatures (optional)' });
+    }
+  } else if (flags['require-witness']) {
+    verification.checks.push({ name: 'witness:presence', ok: false, detail: 'no Rekor anchor to witness' });
     verification.ok = false;
   }
   return verification;
@@ -550,6 +588,68 @@ async function commandApprovals(root, flags, positional) {
   }
   process.stdout.write(`  result  ${verification.ok ? 'satisfied' : 'PENDING'} · ${verification.summary.distinctApprovers}/${verification.summary.policy.threshold} distinct\n`);
   return verification.ok ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// Independent witnesses (checkpoint co-signatures)
+// ---------------------------------------------------------------------------
+
+async function commandWitness(root, flags, positional) {
+  const action = positional[0] ?? 'verify';
+  if (action === 'keygen') {
+    if (!flags.name) throw new PodError('pod witness keygen: --name <witness> is required', 'EUSAGE');
+    const result = await keygenWitness({
+      root,
+      name: flags.name,
+      role: flags.role ?? 'witness',
+      force: Boolean(flags.force),
+    });
+    process.stdout.write(`pod: witness "${result.name}" registered as ${result.role}\n`);
+    process.stdout.write(`  fingerprint ${result.fingerprint}\n`);
+    process.stdout.write(`  private key ${result.keyPath}  (keep it with the witness operator, never in CI)\n`);
+    return 0;
+  }
+
+  const reference = positional[1] ?? 'latest';
+  const manifestPath = resolveManifestPath(root, reference);
+  const manifest = await loadManifest(manifestPath);
+  const anchor = await loadAnchor(root, manifest.id);
+
+  if (action === 'sign') {
+    if (!anchor) throw new PodError('no Rekor anchor for this manifest; run "pod anchor" first', 'ENOENT');
+    if (!flags.by) throw new PodError('pod witness sign: --by <witness> is required', 'EUSAGE');
+    const result = await signWitness({ root, manifest, anchor, by: flags.by, keyPath: flags.key });
+    process.stdout.write(`pod: witness co-signature #${result.record.witnesses.length} by ${flags.by}\n`);
+    process.stdout.write(`  checkpoint ${result.record.origin} · size ${result.record.treeSize} · root ${result.record.rootHash.slice(0, 12)}…\n`);
+    process.stdout.write(`  file       ${result.witnessPath}\n`);
+    return 0;
+  }
+
+  if (action === 'verify') {
+    if (!anchor) throw new PodError('no Rekor anchor for this manifest', 'ENOENT');
+    const record = await loadWitnessRecord(root, manifest.id);
+    const threshold = Number(flags.threshold ?? flags['witness-threshold'] ?? 1);
+    if (!record) {
+      process.stdout.write('pod: no witness signatures for this manifest\n');
+      return flags['require-witness'] ? 1 : 0;
+    }
+    const result = await verifyWitnesses({ root, manifest, anchor, record, threshold });
+    if (flags.json) {
+      printJson({ id: manifest.id, ...result });
+      return result.ok ? 0 : 1;
+    }
+    process.stdout.write(`pod: witnesses for ${manifest.id}\n`);
+    for (const check of result.checks) {
+      const mark = check.ok ? 'ok  ' : 'FAIL';
+      process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
+    }
+    process.stdout.write(result.ok
+      ? `pod: witnessed — ${result.summary.distinctWitnesses}/${result.summary.threshold} distinct\n`
+      : 'pod: witness verification INVALID\n');
+    return result.ok ? 0 : 1;
+  }
+
+  throw new PodError(`pod witness: unknown action "${action}" (use keygen|sign|verify)`, 'EUSAGE');
 }
 
 // ---------------------------------------------------------------------------

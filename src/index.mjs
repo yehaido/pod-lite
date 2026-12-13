@@ -81,3 +81,12 @@ export {
   trustPath,
   verifyPinnedLog,
 } from './core/trust.mjs';
+export {
+  keygenWitness,
+  loadWitnessRecord,
+  loadWitnessRegistry,
+  parseCheckpoint,
+  signWitness,
+  verifyWitnesses,
+  witnessPath,
+} from './core/witness.mjs';

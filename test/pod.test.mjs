@@ -34,6 +34,12 @@ import {
   verifyApprovalChain,
 } from '../src/core/approvals.mjs';
 import { loadTrust, pinAnchorLog, verifyPinnedLog } from '../src/core/trust.mjs';
+import {
+  keygenWitness,
+  loadWitnessRecord,
+  signWitness,
+  verifyWitnesses,
+} from '../src/core/witness.mjs';
 
 const CLI = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 
@@ -523,6 +529,43 @@ test('pinned Rekor log trust: pin from anchor, verify, tamper detection', async 
   tampered.pins[0].logID = '0'.repeat(64);
   assert.equal((await verifyPinnedLog({ anchor: anchored.anchor, trust: tampered })).ok, false);
   assert.equal((await verifyPinnedLog({ anchor: anchored.anchor, trust: { v: 1, pins: [] } })).ok, false);
+});
+
+test('witness co-signatures: sign checkpoint, threshold and tamper detection', async () => {
+  const root = await tempProject('witness test');
+  await writeFile(path.join(root, 'artifact.txt'), 'witness me\n', 'utf8');
+  const sealed = await sealProject(root, { artifacts: ['artifact.txt'] });
+  const anchored = await anchorManifest({
+    root,
+    manifestPath: sealed.manifestPath,
+    manifest: sealed.manifest,
+    url: 'https://rekor.example',
+    fetchImpl: mockRekorFetch(3),
+  });
+
+  await keygenWitness({ root, name: 'w1', role: 'witness' });
+  await keygenWitness({ root, name: 'w2', role: 'witness' });
+  const signed = await signWitness({ root, manifest: sealed.manifest, anchor: anchored.anchor, by: 'w1' });
+  assert.equal(signed.record.witnesses.length, 1);
+  let record = await loadWitnessRecord(root, sealed.manifest.id);
+  let result = await verifyWitnesses({ root, manifest: sealed.manifest, anchor: anchored.anchor, record, threshold: 1 });
+  assert.equal(result.ok, true, JSON.stringify(result.checks));
+  result = await verifyWitnesses({ root, manifest: sealed.manifest, anchor: anchored.anchor, record, threshold: 2 });
+  assert.equal(result.ok, false);
+
+  await signWitness({ root, manifest: sealed.manifest, anchor: anchored.anchor, by: 'w2' });
+  record = await loadWitnessRecord(root, sealed.manifest.id);
+  result = await verifyWitnesses({ root, manifest: sealed.manifest, anchor: anchored.anchor, record, threshold: 2 });
+  assert.equal(result.ok, true);
+  assert.equal(result.summary.distinctWitnesses, 2);
+
+  const badSignature = structuredClone(record);
+  badSignature.witnesses[0].signature = Buffer.from('forged').toString('base64');
+  assert.equal((await verifyWitnesses({ root, manifest: sealed.manifest, anchor: anchored.anchor, record: badSignature, threshold: 1 })).ok, false);
+
+  const badCheckpoint = structuredClone(record);
+  badCheckpoint.rootHash = '0'.repeat(64);
+  assert.equal((await verifyWitnesses({ root, manifest: sealed.manifest, anchor: anchored.anchor, record: badCheckpoint, threshold: 1 })).ok, false);
 });
 
 test('CLI demo runs end-to-end and verifies', () => {

@@ -107,8 +107,31 @@ jobs:
         run: |
           set -euo pipefail
           node src/cli.mjs anchor latest --pin --json
-          node src/cli.mjs verify latest --online --require-anchor --require-pinned-log
+      - name: Witness checkpoint (optional)
+        env:
+          POD_WITNESS_KEY: ${{ secrets.POD_WITNESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${POD_WITNESS_KEY:-}" ]; then
+            echo "POD_WITNESS_KEY not configured; skipping witness signature."
+            exit 0
+          fi
+          mkdir -p .pod/witnesses
+          printf '%s\n' "$POD_WITNESS_KEY" > .pod/witnesses/witness.pem
+          chmod 600 .pod/witnesses/witness.pem
+          node src/cli.mjs witness keygen --name witness --force
+          node src/cli.mjs witness sign latest --by witness
+      - name: Verify full chain
+        run: |
+          set -euo pipefail
+          args=(--online --require-anchor --require-pinned-log)
+          if compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
+            args+=(--require-witness)
+          fi
+          node src/cli.mjs verify latest "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: pod-anchors
-          path: .pod/anchors/
+          path: |
+            .pod/anchors/
+            .pod/witnesses/registry.json

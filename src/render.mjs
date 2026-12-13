@@ -208,6 +208,23 @@ export function renderReviewHtml(manifest, verification = null, options = {}) {
       : ''
   }
 
+  ${
+    options.witness
+      ? `<section>
+    <h2>独立见证（checkpoint cosignature） <span>${options.witness.summary.distinctWitnesses}/${options.witness.summary.threshold} distinct · ${options.witness.ok ? 'verified' : 'INVALID'}</span></h2>
+    <div class="meta">
+      <div class="cell"><div class="k">Checkpoint</div><div class="v">${esc(options.witness.summary.origin ?? '?')}</div><div class="v">size <b>${esc(String(options.witness.summary.treeSize ?? '?'))}</b> · root <span class="mono">${esc(shortHash(options.witness.summary.rootHash))}</span></div></div>
+      <div class="cell"><div class="k">Witnesses</div><div class="v"><b>${esc(options.witness.summary.witnesses.join(', ') || 'none')}</b></div><div class="v">required threshold <b>${esc(String(options.witness.summary.threshold))}</b></div></div>
+    </div>
+    ${Array.isArray(options.witnessRecord?.witnesses) && options.witnessRecord.witnesses.length > 0
+      ? `<table style="margin-top:12px"><thead><tr><th>#</th><th>见证人</th><th>角色</th><th>时间</th><th>签名指纹</th></tr></thead><tbody>
+        ${options.witnessRecord.witnesses.map((entry, index) => `<tr><td>${index + 1}</td><td>${esc(entry.payload.by)}</td><td>${esc(entry.payload.role)}</td><td>${esc(fmtTime(entry.payload.at))}</td><td><span class="hash">${esc(shortHash(Buffer.from(entry.signature, 'base64').toString('hex')))}</span></td></tr>`).join('')}
+      </tbody></table>`
+      : '<div class="empty">尚未产生见证签名。</div>'}
+  </section>`
+      : ''
+  }
+
   ${manifest.note ? `<section><h2>备注</h2><div class="empty" style="color:var(--dim)">${esc(manifest.note)}</div></section>` : ''}
 
   <section>

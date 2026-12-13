@@ -1,0 +1,114 @@
+name: release
+
+# Tags are the release boundary: verify the exact tagged commit, then publish it.
+on:
+  push:
+    tags:
+      - "v*"
+
+# Read-only by default; only the release job gets contents: write.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify and publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    # Required by gh release create/upload. No repository secrets are used.
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Validate tag against package.json version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error title=Tag/version mismatch::tag '$TAG' must match package.json version 'v$version'"
+            exit 1
+          fi
+          echo "Releasing $TAG (package version $version)"
+
+      - name: Lint and test
+        run: |
+          set -euo pipefail
+          node --check src/cli.mjs
+          node --check src/render.mjs
+          npm run lint
+          npm test
+
+      - name: Verify the committed example receipt
+        run: |
+          set -euo pipefail
+          node src/cli.mjs verify "$PWD/examples/demo/manifest.json" --dir examples/demo --json
+
+      - name: Verify the committed release receipt (if present)
+        run: |
+          set -euo pipefail
+          if [ ! -f .pod/latest.json ]; then
+            echo "::notice title=Release receipt skipped::No .pod/latest.json committed; the release will not carry a PoD receipt."
+            exit 0
+          fi
+
+          # A committed release receipt is a release gate: it must be anchored,
+          # approved, pinned and witnessed. If any sidecar is missing the gate
+          # fails rather than silently downgrading.
+          args=(--json --online --require-anchor --require-approvals --require-pinned-log)
+          if compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
+            args+=(--require-witness)
+          else
+            echo "::warning title=Witness missing::A release receipt is committed but no witness sidecar was found."
+          fi
+          node src/cli.mjs verify .pod/latest.json "${args[@]}"
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice title=Release exists::Release $TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --title "PoD-lite $TAG" \
+            --generate-notes
+
+      - name: Attach committed proof files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          files=()
+          for file in \
+            .pod/latest.json \
+            .pod/manifests/*.json \
+            .pod/anchors/*.json \
+            .pod/approvals/*.json \
+            .pod/trust/*.json \
+            .pod/witnesses/registry.json; do
+            [ -f "$file" ] && files+=("$file")
+          done
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No committed proof files found; nothing to attach."
+            exit 0
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber

@@ -11,6 +11,10 @@ Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、
 
 **语言：** [English](README.md) · 简体中文
 
+**深入阅读：** [架构](docs/ARCHITECTURE.md) ·
+[威胁模型](docs/THREAT-MODEL.md) · [Manifest 规范](docs/MANIFEST.md) ·
+[CI 指南](docs/CI.md)
+
 ## 它证明什么 / 不证明什么
 
 **可机械验证：**
@@ -138,6 +142,10 @@ pod-lite verify latest --require-witness --witness-threshold 1
 workflow 会校验已提交凭证、跑 Node 矩阵，并提供由 `POD_ANCHOR_KEY` /
 `POD_WITNESS_KEY` secrets 保护的锚定/见证作业。
 
+Tag 是发布边界：[`release.yml`](.github/workflows/release.yml) 会校验 tag 与
+`package.json` 版本一致、跑 lint/测试、在存在 release 凭证时做完整校验、创建
+GitHub Release，并把已提交的证明文件作为附件上传。
+
 ## 安全与隐私
 
 - 永远不要提交 `.pod/keys/`、`.pod/approvers/*.pem`、`.pod/witnesses/*.pem`；
@@ -154,7 +162,7 @@ plugin/              DSH Host bundle（会话证据采集）
 examples/demo/       已签名示例凭证 + 审查页
 scripts/             语法检查与 DSH 实时采集校验
 test/                单元 + 端到端测试（14 项，离线）
-docs/                CI、manifest 规范、i18n、发布文档
+docs/                架构、威胁模型、manifest 规范、CI、i18n
 .github/             workflows、issue/PR 模板、CODEOWNERS、dependabot
 ```
 

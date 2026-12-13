@@ -248,7 +248,10 @@ keys or production manifests.
   unless they are maintainers acting within the project's review rules.
 - Releases are cut by maintainers: version bump, `CHANGELOG.md` update, tag, and
   (for release receipts) the anchoring/witness gates described in
-  [docs/CI.md](docs/CI.md). `package.json` is currently marked `private`, so
+  [docs/CI.md](docs/CI.md). Tag pushes run
+  [`.github/workflows/release.yml`](.github/workflows/release.yml), which must
+  validate the tag/version pair and the committed receipts before publishing.
+  `package.json` is currently marked `private`, so
   publishing to npm is a maintainer-only decision that also requires a public
   release checklist.
 

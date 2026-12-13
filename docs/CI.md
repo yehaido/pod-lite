@@ -13,6 +13,7 @@ PoD receipts are designed to be verified by CI, not just by humans opening
 | Rekor anchoring | `pod-lite verify latest --require-anchor` | release / deploy |
 | Independent witness | `pod-lite verify latest --require-witness --witness-threshold 1` | release / audit |
 | Full transparency proof | `pod-lite verify latest --online --require-anchor --require-pinned-log` | release / audit |
+| Tagged release | `.github/workflows/release.yml` | `v*` tag push |
 
 `pod-lite verify` exits non-zero when any required check fails, so it can be the last
 step of a pipeline or a required status check.
@@ -142,6 +143,25 @@ jobs:
 
 Commit the uploaded anchor file (or let a bot commit it) so the proof is stored
 next to the receipt. Anchoring is append-only and idempotent enough to retry.
+
+## Workflow: tagged release
+
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) runs on every
+`v*` tag and is the final gate before publishing:
+
+1. validates that the tag equals `v` + `package.json` version (a mismatch fails);
+2. runs `npm run lint` and the full test suite;
+3. verifies the committed example receipt;
+4. if `.pod/latest.json` is committed, verifies it as a release receipt with
+   `--online --require-anchor --require-approvals --require-pinned-log` (and
+   `--require-witness` when a witness sidecar is present);
+5. creates the GitHub Release with generated notes, then attaches the committed
+   proof files (manifest, anchors, approvals, trust pin, witness registry) to
+   the release.
+
+The workflow uses only the built-in `GITHUB_TOKEN`; it does not need repository
+secrets. If no release receipt is committed, the release is published without
+one and the job prints a notice instead of silently downgrading a gate.
 
 ## Production hardening checklist
 

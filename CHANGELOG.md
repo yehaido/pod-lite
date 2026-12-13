@@ -11,50 +11,27 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Added
 
-- Open-source project shell: MIT [`LICENSE`](LICENSE), [`CONTRIBUTING.md`](CONTRIBUTING.md),
-  [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md) and
-  this changelog.
-- English [`README.md`](README.md) as the source language plus a
-  [`README.zh-CN.md`](README.zh-CN.md) Simplified Chinese translation,
-  cross-linked from both files.
-- [`docs/MANIFEST.md`](docs/MANIFEST.md): formal PoD manifest v0.1
-  specification — field reference, canonical JSON, content addressing,
-  signature construction, verification steps, versioning and compatibility
-  policy.
-- [`docs/i18n.md`](docs/i18n.md): source-language policy, translation
-  workflow, and fallback rules for docs, DSH plugin locales and the review page.
-- Localized HTML review pages: `pod-lite render --lang en|zh` renders the
-  English or Simplified Chinese UI (English is the default; `zh` sets
-  `lang="zh-CN"`), while the manifest content stays language-neutral.
-- Zero-dependency syntax and JSON checks wired as `npm run lint`
-  (`scripts/check-syntax.mjs`).
-- Editor and repository hygiene: [`.editorconfig`](.editorconfig),
-  [`.gitattributes`](.gitattributes), [`.nvmrc`](.nvmrc).
-- GitHub community files: bug and feature issue forms, a pull request template,
-  a maintainer [`CODEOWNERS`](.github/CODEOWNERS) placeholder, and weekly
-  [Dependabot](.github/dependabot.yml) updates for GitHub Actions and npm.
+- [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md): assets, actors, trust
+  boundaries, a threat catalogue with implemented mitigations and residual
+  risks, attack-surface inventory, security assumptions and a residual-risk
+  register.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): component map, persistent
+  state, key hierarchy, seal/verify/anchor/approve/witness/render lifecycle,
+  design decisions, concurrency behavior, extension points and known
+  constraints.
+- [`.github/workflows/release.yml`](.github/workflows/release.yml): tag-driven
+  release gate that validates the tag against `package.json`, runs lint and
+  tests, verifies committed receipts, creates the GitHub Release, and attaches
+  committed proof files when present.
 
 ### Changed
 
-- Documented that the Ed25519 signature covers the canonical manifest payload
-  without `signer`, and that the review page defaults to English with
-  Simplified Chinese available through `--lang zh`.
-- CLI command renamed from `pod` to `pod-lite` (binary, help text, messages and
-  docs) to avoid colliding with CocoaPods' `pod`; receipt `id` values still use
-  the `pod:` prefix.
-
-### Security
-
-- [`SECURITY.md`](SECURITY.md) documents private GitHub Security Advisories
-  reporting, response targets, the security scope and key-compromise runbooks
-  for receipt, Rekor anchor, approver and witness keys.
-- CI hardening: workflow actions pinned to commit SHAs, read-only default token
-  permissions, no persisted checkout credentials, workflow inputs passed
-  through environment variables, release anchoring in a protected `release`
-  environment, and broader `.gitignore` coverage for `.pod/` state and key
-  files.
+- Package version bumped to `0.1.1`; the manifest format stays `podVersion 0.1`.
+- README and security docs link to the threat model and architecture document.
 
 ## [0.1.0] - 2026-12-13
 
@@ -62,10 +39,11 @@ Initial public release.
 
 ### Added
 
-- **Manifest v0.1 and JSON Schema** ([`schema/manifest.schema.json`](schema/manifest.schema.json)):
-  14 required fields (task, agent, workspace, diff, commands, artifacts, checks,
-  approvals, cost, environment, signer, plus version/id/timestamp) and optional
-  `tools`, `note` and `links`.
+- **Manifest v0.1 and JSON Schema**
+  ([`schema/manifest.schema.json`](schema/manifest.schema.json)): 14 required
+  fields (task, agent, workspace, diff, commands, artifacts, checks, approvals,
+  cost, environment, signer, plus version/id/timestamp) and optional `tools`,
+  `note` and `links`.
 - **Ed25519 signatures and content addressing**: `pod:sha256` ids over canonical
   JSON, signatures over the canonical payload, tamper detection that reports
   each failed item, and self-contained public keys so receipts verify without
@@ -75,8 +53,8 @@ Initial public release.
   `approvals`, `status`, `schema`, `demo` and `help`; zero runtime dependencies,
   Node.js >= 20, with Windows, macOS and Linux support.
 - **Command evidence and replay**: stdout/stderr SHA-256 plus bounded previews,
-  exit codes and durations; `pod-lite verify --replay` re-runs `replayable` commands
-  and compares results.
+  exit codes and durations; `pod-lite verify --replay` re-runs `replayable`
+  commands and compares results.
 - **DSH session-evidence plugin**: a Host-only bundle that captures
   `tool_call` / `tool_result` / `usage` / `turn_end` evidence into
   `<workspace>/.pod/events.jsonl`; hash-first, bounded previews, no model
@@ -84,7 +62,8 @@ Initial public release.
   metadata (`plugin/locale/en.json`, `plugin/locale/zh.json`).
 - **HTML review page**: a self-contained, offline-friendly review of checks,
   commands, artifacts, diff, approvals, anchor and witness status — no external
-  assets and no scripts.
+  assets and no scripts. `pod-lite render --lang en|zh` selects English (default)
+  or Simplified Chinese.
 - **Sigstore / Rekor anchoring**: `hashedrekord` entries signed by an independent
   ECDSA P-256 anchor key, with verification of the entry digest, SET, signed
   checkpoint and RFC 6962 Merkle inclusion proof, plus optional online re-query.
@@ -97,16 +76,44 @@ Initial public release.
 - **Multi-signature approval chains**: threshold and required-role policies,
   prev-signature hash linking and a policy hash that prevents reordering,
   insertion, transplanting and silent threshold downgrades.
-- **CI templates**: [`docs/CI.md`](docs/CI.md) and
-  [`.github/workflows/pod.yml`](.github/workflows/pod.yml) for tests, committed
-  receipt verification, release anchoring and witness gating.
+- **CI templates**: [`docs/CI.md`](docs/CI.md),
+  [`.github/workflows/pod.yml`](.github/workflows/pod.yml) (test matrix, committed
+  receipt verification, opt-in anchoring/witness with guarded secrets) and
+  [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml).
 - **Test suite** (`node test/pod.test.mjs`): canonicalization, signing,
-  seal/verify, tamper detection, replay, rendering, DSH plugin contract, RFC 6962
-  inclusion proofs, Rekor SET/checkpoint verification, approvals, trust pinning,
-  witness co-signatures and CLI end-to-end tests.
+  seal/verify, tamper detection, replay, rendering/i18n, DSH plugin contract,
+  RFC 6962 inclusion proofs, Rekor SET/checkpoint verification, approvals, trust
+  pinning, witness co-signatures and CLI end-to-end tests.
+- **Open-source shell**: MIT [`LICENSE`](LICENSE),
+  [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md),
+  [`SECURITY.md`](SECURITY.md), this changelog, English
+  [`README.md`](README.md) as the source language plus
+  [`README.zh-CN.md`](README.zh-CN.md), [`docs/MANIFEST.md`](docs/MANIFEST.md),
+  [`docs/i18n.md`](docs/i18n.md), editor/repository hygiene
+  ([`.editorconfig`](.editorconfig), [`.gitattributes`](.gitattributes),
+  [`.nvmrc`](.nvmrc)), issue/PR templates, `CODEOWNERS` and Dependabot.
+- **Tooling**: zero-dependency syntax and JSON checks wired as `npm run lint`
+  (`scripts/check-syntax.mjs`), and 14 offline tests.
+
+### Changed
+
+- CLI command renamed from `pod` to `pod-lite` (binary, help text, messages and
+  docs) to avoid colliding with CocoaPods' `pod`; receipt `id` values still use
+  the `pod:` prefix.
+- Documented that the Ed25519 signature covers the canonical manifest payload
+  without `signer`, and that the review page defaults to English with
+  Simplified Chinese available through `--lang zh`.
 
 ### Security
 
+- [`SECURITY.md`](SECURITY.md) documents private GitHub Security Advisories
+  reporting, response targets, the security scope and key-compromise runbooks
+  for receipt, Rekor anchor, approver and witness keys.
+- CI hardening: workflow actions pinned to commit SHAs, read-only default token
+  permissions, no persisted checkout credentials, workflow inputs passed
+  through environment variables, release anchoring in a protected `release`
+  environment, and broader `.gitignore` coverage for `.pod/` state and key
+  files.
 - Private keys are written with mode `0600`, excluded by `.gitignore`, and
   artifact collection explicitly refuses to hash `.pod/keys` material.
 - `pod-lite seal` verifies the configured key fingerprint before signing.

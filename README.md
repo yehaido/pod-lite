@@ -14,6 +14,10 @@ co-signatures.
 
 **Languages:** English · [简体中文](README.zh-CN.md)
 
+**Deep dives:** [Architecture](docs/ARCHITECTURE.md) ·
+[Threat model](docs/THREAT-MODEL.md) · [Manifest spec](docs/MANIFEST.md) ·
+[CI guide](docs/CI.md)
+
 ## What it proves — and what it does not
 
 **Proven by verification:**
@@ -154,13 +158,19 @@ a recommended hardening checklist. The included workflows verify committed
 receipts, run the test matrix, and provide opt-in anchor/witness jobs guarded by
 `POD_ANCHOR_KEY` / `POD_WITNESS_KEY` secrets.
 
+Tags are the release boundary: [`release.yml`](.github/workflows/release.yml)
+checks that the tag matches `package.json`, runs lint/tests, verifies a committed
+release receipt when present, creates the GitHub Release and attaches the
+committed proof files.
+
 ## Security and privacy
 
 - Never commit `.pod/keys/`, `.pod/approvers/*.pem` or `.pod/witnesses/*.pem`.
 - Raw evidence previews may contain sensitive text; keep `.pod/events.jsonl` private.
 - Security reports: see [`SECURITY.md`](SECURITY.md) — do not open a public issue.
 - This is not a formal audit. Pin the log key, use independent witnesses, and
-  read [`SECURITY.md`](SECURITY.md) plus the limitations in
+  read [`SECURITY.md`](SECURITY.md), the
+  [threat model](docs/THREAT-MODEL.md) and the limitations in
   [`docs/CI.md`](docs/CI.md).
 
 ## Repository layout
@@ -172,7 +182,7 @@ plugin/              DSH Host bundle (session evidence capture)
 examples/demo/       signed example receipt + review page
 scripts/             syntax checks and DSH live-capture validator
 test/                unit + end-to-end tests (14, offline)
-docs/                CI, manifest spec, i18n and release docs
+docs/                architecture, threat model, manifest spec, CI, i18n
 .github/             workflows, issue/PR templates, CODEOWNERS, dependabot
 ```
 

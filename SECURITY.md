@@ -8,6 +8,9 @@ claim the project makes.
 This policy covers the PoD-lite CLI, the manifest format and schema, the DSH
 plugin, and the CI workflows in this repository.
 
+The system-level analysis — assets, actors, trust boundaries, threat catalogue
+and residual risks — is in [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md).
+
 ## Supported versions
 
 PoD-lite is pre-1.0 and moves fast. Security fixes are provided for the latest

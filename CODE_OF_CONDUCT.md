@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement at
-`<conduct-reporting-contact>`.
+`https://github.com/yehaido`.
 
 > Maintainers: replace the placeholder above with a private, monitored reporting
 > address before the repository goes public (for example a team alias or an

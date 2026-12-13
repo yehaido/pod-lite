@@ -45,7 +45,7 @@ PoD-lite is distributed from source while it is pre-npm. Node **>= 20** is
 required; there are **zero runtime dependencies**.
 
 ```bash
-git clone https://github.com/<owner>/pod-lite.git
+git clone https://github.com/yehaido/pod-lite.git
 cd pod-lite
 node test/pod.test.mjs          # 15 tests, offline
 npm run test:coverage           # Node 22 coverage report

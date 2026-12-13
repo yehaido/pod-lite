@@ -56,6 +56,6 @@ files in the project root for a working implementation.
 
 ```bash
 # from this example directory
-git clone --depth 1 https://github.com/<owner>/pod-lite.git .pod-lite-tool
+git clone --depth 1 https://github.com/yehaido/pod-lite.git .pod-lite-tool
 node .pod-lite-tool/src/cli.mjs verify manifest.json --dir ../demo
 ```

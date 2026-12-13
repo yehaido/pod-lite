@@ -37,7 +37,7 @@ Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、
 PoD-lite 目前是 pre-npm 的源码分发，要求 Node **>= 20**，**零运行时依赖**。
 
 ```bash
-git clone https://github.com/<owner>/pod-lite.git
+git clone https://github.com/yehaido/pod-lite.git
 cd pod-lite
 node test/pod.test.mjs          # 15 项测试，全程离线
 npm run test:coverage           # Node 22 覆盖率报告

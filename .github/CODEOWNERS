@@ -1,23 +1,22 @@
-# Code owners for PoD-lite.
+# Code owners for PoD-lite. Owner: @yehaido.
 #
-# Replace @your-org/maintainers with the real team (and/or the real usernames)
-# before enabling required code-owner review. Until then this file documents the
-# review surface.
+# Add maintainers/teams here as the project grows, before enabling required
+# code-owner review. Until then this file documents the security-review surface.
 #
 # The last matching pattern wins. Keep the security-sensitive paths explicit.
 
-*                @your-org/maintainers
+*                @yehaido
 
 # Community files, CI workflows and release automation.
-/.github/        @your-org/maintainers
+/.github/        @yehaido
 
 # Manifest format and schema are security-sensitive.
-/schema/         @your-org/maintainers
-/src/core/       @your-org/maintainers
+/schema/         @yehaido
+/src/core/       @yehaido
 
 # DSH plugin (host bundle).
-/plugin/         @your-org/maintainers
+/plugin/         @yehaido
 
 # Documentation, examples and tests are reviewed by the same team today.
-/docs/           @your-org/maintainers
-/test/           @your-org/maintainers
+/docs/           @yehaido
+/test/           @yehaido

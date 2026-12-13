@@ -49,5 +49,13 @@
     "transparency-log"
   ],
   "author": "PoD-lite contributors",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yehaido/pod-lite.git"
+  },
+  "homepage": "https://github.com/yehaido/pod-lite#readme",
+  "bugs": {
+    "url": "https://github.com/yehaido/pod-lite/issues"
+  }
 }

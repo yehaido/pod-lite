@@ -30,7 +30,7 @@ jobs:
       - name: Install PoD-lite CLI
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/<owner>/pod-lite.git .pod-lite-tool
+          git clone --depth 1 https://github.com/yehaido/pod-lite.git .pod-lite-tool
           node .pod-lite-tool/src/cli.mjs help > /dev/null
 
       - name: Verify the latest receipt (offline, approvals required)

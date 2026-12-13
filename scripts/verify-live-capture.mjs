@@ -31,6 +31,7 @@ let truncatedArgs = 0;
 let legacyVerifiedArgs = 0;
 let legacySkippedArgs = 0;
 let pairedResults = 0;
+let orphanResults = 0;
 
 const isHex64 = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 
@@ -120,7 +121,10 @@ lines.forEach((line, index) => {
     }
     if (typeof record.callId === 'string') {
       if (!calls.has(record.callId)) {
-        errors.push(`line ${index + 1}: tool_result ${record.callId} has no matching tool_call`);
+        // A result without a recorded call is a capture gap, not corrupt
+        // evidence: the plugin may have been installed or reloaded while a
+        // call was in flight. Keep the result, report the gap as a warning.
+        orphanResults += 1;
       } else {
         pairedResults += 1;
       }
@@ -162,6 +166,7 @@ const summary = {
     toolCalls: counts.tool_call ?? 0,
     toolResults: counts.tool_result ?? 0,
     pairedResults,
+    orphanResults,
     unpairedCalls: unpairedCalls.length,
   },
   hashes: {

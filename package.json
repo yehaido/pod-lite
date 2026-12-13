@@ -1,6 +1,6 @@
 {
   "name": "pod-lite",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "type": "module",
   "description": "PoD-lite — Proof of Delivery receipts for agent work: capture, seal, verify and publish tamper-evident delivery manifests.",
@@ -31,6 +31,7 @@
     "lint": "node scripts/check-syntax.mjs",
     "release:prepare": "node scripts/prepare-release.mjs",
     "release:check": "node scripts/check-release.mjs",
+    "release:notes": "node scripts/release-notes.mjs",
     "demo": "node src/cli.mjs demo"
   },
   "engines": {

@@ -2,6 +2,11 @@
 
 **为每一次 Agent 任务生成可验证、不可篡改的交付凭证。**
 
+[![CI](https://github.com/yehaido/pod-lite/actions/workflows/pod.yml/badge.svg)](https://github.com/yehaido/pod-lite/actions/workflows/pod.yml)
+[![CodeQL](https://github.com/yehaido/pod-lite/actions/workflows/codeql.yml/badge.svg)](https://github.com/yehaido/pod-lite/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/yehaido/pod-lite?display_name=tag&sort=semver)](https://github.com/yehaido/pod-lite/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、在什么环境、测试证据在哪、谁批准了不可逆操作？PoD-lite 把这些证据封存进一份已签名 manifest，生成自包含 HTML 审查页，并可以：
 - 把凭证哈希锚定到 Sigstore Rekor 透明日志；
 - 要求多签审批（阈值 + 必需角色）；
@@ -13,7 +18,8 @@ Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、
 
 **深入阅读：** [架构](docs/ARCHITECTURE.md) ·
 [威胁模型](docs/THREAT-MODEL.md) · [Manifest 规范](docs/MANIFEST.md) ·
-[API 参考](docs/API.md) · [CI 指南](docs/CI.md) · [发布清单](docs/RELEASE.md)
+[API 参考](docs/API.md) · [CI 指南](docs/CI.md) · [发布清单](docs/RELEASE.md) ·
+[FAQ](docs/FAQ.md) · [对比](docs/COMPARISON.md) · [RFC](docs/rfcs/README.md)
 
 ## 它证明什么 / 不证明什么
 

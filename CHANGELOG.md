@@ -11,6 +11,28 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-13
+
+### Added
+
+- [`docs/FAQ.md`](docs/FAQ.md): adoption, privacy, key-management, offline
+  verification, SLSA/in-toto relationship and limitations.
+- [`docs/COMPARISON.md`](docs/COMPARISON.md): where PoD-lite fits relative to
+  logs, signed git commits, in-toto/SLSA provenance and Sigstore cosign.
+- [`docs/rfcs/0001-trust-root.md`](docs/rfcs/0001-trust-root.md): draft RFC for
+  TUF-style trust metadata, key rotation and production Rekor pinning, with
+  proposed decisions for v0.2.0.
+- README badges for CI, CodeQL, latest release and license.
+- `npm run release:notes` / `scripts/release-notes.mjs`: release workflow can
+  publish notes from the `CHANGELOG.md` section for the tagged version instead
+  of only generated commit notes.
+
+### Changed
+
+- Release workflow extracts the matching CHANGELOG section before creating the
+  GitHub Release and falls back to generated notes when the section is missing.
+- Package version bumped to `0.1.7`; the manifest format stays `podVersion 0.1`.
+
 ## [0.1.6] - 2026-12-13
 
 ### Fixed

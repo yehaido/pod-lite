@@ -157,7 +157,8 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
 4. if `.pod/latest.json` is committed, verifies it as a release receipt with
    `--online --require-anchor --require-approvals --require-pinned-log` (and
    `--require-witness` when a witness sidecar is present);
-5. creates the GitHub Release with generated notes, then attaches the committed
+5. extracts the matching `CHANGELOG.md` section for the tag (falling back to
+   generated notes), creates the GitHub Release, and attaches the committed
    proof files (manifest, anchors, approvals, trust pin, witness registry) to
    the release.
 

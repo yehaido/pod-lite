@@ -9,6 +9,7 @@
 **/.pod/anchors/*.proposal.json
 node_modules/
 release-assets/
+release-notes.md
 *.log
 *.pem
 *.key

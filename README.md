@@ -2,6 +2,11 @@
 
 **A tamper-evident delivery receipt for every agent task.**
 
+[![CI](https://github.com/yehaido/pod-lite/actions/workflows/pod.yml/badge.svg)](https://github.com/yehaido/pod-lite/actions/workflows/pod.yml)
+[![CodeQL](https://github.com/yehaido/pod-lite/actions/workflows/codeql.yml/badge.svg)](https://github.com/yehaido/pod-lite/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/yehaido/pod-lite?display_name=tag&sort=semver)](https://github.com/yehaido/pod-lite/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 When an agent says "done", what exactly was delivered? Which commands ran, in
 which environment, with which test evidence, and what did a human approve?
 PoD-lite seals that evidence into a signed manifest, produces a self-contained
@@ -17,7 +22,8 @@ co-signatures.
 **Deep dives:** [Architecture](docs/ARCHITECTURE.md) ·
 [Threat model](docs/THREAT-MODEL.md) · [Manifest spec](docs/MANIFEST.md) ·
 [API reference](docs/API.md) · [CI guide](docs/CI.md) ·
-[Release checklist](docs/RELEASE.md)
+[Release checklist](docs/RELEASE.md) ·
+[FAQ](docs/FAQ.md) · [Comparison](docs/COMPARISON.md) · [RFCs](docs/rfcs/README.md)
 
 ## What it proves — and what it does not
 

@@ -56,6 +56,17 @@ jobs:
       - name: Release readiness (owner metadata and placeholders)
         run: npm run release:check
 
+      - name: Extract release notes
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if node scripts/release-notes.mjs --version "$version" > release-notes.md; then
+            echo "Extracted CHANGELOG notes for $version"
+          else
+            echo "::warning title=Release notes fallback::No CHANGELOG section for $version; using generated notes."
+            rm -f release-notes.md
+          fi
+
       - name: Verify the committed example receipt
         run: |
           set -euo pipefail
@@ -90,9 +101,13 @@ jobs:
             echo "::notice title=Release exists::Release $TAG already exists; leaving it unchanged."
             exit 0
           fi
+          notes_args=(--generate-notes)
+          if [ -s release-notes.md ]; then
+            notes_args=(--notes-file release-notes.md)
+          fi
           gh release create "$TAG" \
             --title "PoD-lite $TAG" \
-            --generate-notes
+            "${notes_args[@]}"
 
       - name: Stage and attach committed proof files
         env:

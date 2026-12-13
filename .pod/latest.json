@@ -1,16 +1,16 @@
 {
-  "id": "pod:2fad82a1d2523f020c955425c65ea4d5d36cf13593046794d814a251e69586c4",
+  "id": "pod:229362c7ae315e79d45755ced1cb03b2ea319a85869a9743ef4d35665a1cdde4",
   "podVersion": "0.1",
-  "createdAt": "2026-12-13T09:05:57.779Z",
+  "createdAt": "2026-12-13T09:16:35.060Z",
   "task": {
-    "id": "task-9e1520a30171",
-    "title": "PoD-lite v0.1.4 release receipt",
+    "id": "task-b66b197101c9",
+    "title": "PoD-lite v0.1.5 release receipt",
     "source": "manual",
     "promptSha256": null
   },
   "agent": {
     "name": "PoD-lite maintainers",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "harness": "manual",
     "model": "none"
   },
@@ -22,7 +22,7 @@
     "dirty": false
   },
   "diff": {
-    "patchSha256": "60aad5bd4d923bb715f8822c76bc86fb18b399db2aaa82d005bbbbc44c3f7380",
+    "patchSha256": "52d1c52ac4b6c3562f8c8ce1e7fe2bb2e2b08a1d0637cb2bba6836a36b244a05",
     "files": [
       {
         "path": ".editorconfig",
@@ -78,21 +78,21 @@
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "88b3fc4a2424e24880cfffdc9a2f8e307c4c1f4c4dcafd71de1321d2f53f4870"
+        "sha256": "c0ab76c2a18dbd832202c61802cee0ac67a9264b98ae78b22a9831284a5b1410"
       },
       {
         "path": ".github/workflows/pod.yml",
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "6dc354c6983bd9db01cb25f8cecd518d375f23ae8a528d7661faca39c33ddbfb"
+        "sha256": "d2917de1f5ab2acda99a97d2b577cb01ec91ef319ceeb1f0bfa1864900c56c85"
       },
       {
         "path": ".github/workflows/release.yml",
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "8eafd25454eeca326d716fc12e764c0725454a478199b018f68b0e5df45aff2b"
+        "sha256": "27be1acc00a8a4c84d8ad08c221d651383a21dd4d2228a8f1acdab54091ccd20"
       },
       {
         "path": ".gitignore",
@@ -113,7 +113,7 @@
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "b260868626f8c24a5579eeaeb3fffc6944f608966fe63d4fc86d799b476147d2"
+        "sha256": "110bd0c1ffcfd59e51333ee9b42602aa416dde0c247f5a2ecaa770642313ed08"
       },
       {
         "path": "CODE_OF_CONDUCT.md",
@@ -246,7 +246,7 @@
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "936ac1451c16e7ef6ca2c7c6ee3857f3bb7c149758665732d3ce47e1cb78e2d1"
+        "sha256": "0d81292d4d4dfa5f0eae2171428e1945b6951bcee194a5d25b97feb8364f4d5a"
       },
       {
         "path": "plugin/cordis.patch.yml",
@@ -309,14 +309,14 @@
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "943bb77dde52b5bf14362dd373d42474fb260a66bea21df8e7f6a35be88a04ba"
+        "sha256": "9bd61f76f62499b34b4175c8621bd1533e8ba753d24aeaaa0d5ebe5e79ce6b6f"
       },
       {
         "path": "README.zh-CN.md",
         "status": "added",
         "additions": 0,
         "deletions": 0,
-        "sha256": "f781adc33ca8770306f8539f736d65791bfb02319f58a5933feeb87347ba369b"
+        "sha256": "976be9ce9f8b3ad24a00d4b32815c3eb00209b98d4e1eb8ffb46e525ad2ec9d8"
       },
       {
         "path": "schema/manifest.schema.json",
@@ -483,32 +483,32 @@
   },
   "commands": [
     {
-      "id": "cmd-mxlmce93-5een35",
+      "id": "cmd-mxlmq2uh-ofsrqn",
       "argv": [
         "node",
         "test/pod.test.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T09:05:50.856Z",
-      "durationMs": 4063,
+      "startedAt": "2026-12-13T09:16:28.936Z",
+      "durationMs": 3741,
       "exitCode": 0,
-      "stdoutSha256": "f79c9f8d7d3c0e9547a0e9708ddb3387fca50b1fc76625b8f50486a27ea958aa",
-      "stdoutBytes": 3020,
+      "stdoutSha256": "a3c61da706bac752d713b55c991e5700c0d292f34e155c431a4c6655dd3c8e73",
+      "stdoutBytes": 3022,
       "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderrBytes": 0,
       "replayable": true,
-      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 16.5216\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 1.078\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 10.592\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 87.9262\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 698.0646\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 33.2586\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 65.2341\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 10.4062\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 86.2038\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 85.0984\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - CLI: i",
+      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 14.0423\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 1.0846\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 6.1634\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 70.6934\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 608.5407\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 29.9437\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 49.9984\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 2.4486\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 77.4426\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 142.7106\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - CLI: ",
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlmcho3-l3x89b",
+      "id": "cmd-mxlmq5xo-773kd4",
       "argv": [
         "node",
         "scripts/check-syntax.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T09:05:56.161Z",
-      "durationMs": 4939,
+      "startedAt": "2026-12-13T09:16:33.578Z",
+      "durationMs": 4380,
       "exitCode": 0,
       "stdoutSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067",
       "stdoutBytes": 40,
@@ -519,25 +519,25 @@
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlmclp3-w4cr04",
+      "id": "cmd-mxlmq9ik-b6sk3b",
       "argv": [
         "node",
         "scripts/check-release.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T09:05:56.745Z",
-      "durationMs": 302,
+      "startedAt": "2026-12-13T09:16:34.084Z",
+      "durationMs": 245,
       "exitCode": 0,
-      "stdoutSha256": "53e04d1bec4c4446214b7eda99cb2267949c937a80dc39e26f37ff5bf159b5ef",
+      "stdoutSha256": "b44ac1302555b2a28294ffa8070b50d8cc5d1b3533d1f9ca6356dbd91a86826c",
       "stdoutBytes": 40,
       "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderrBytes": 0,
       "replayable": true,
-      "stdoutPreview": "release check passed for pod-lite@0.1.4\n",
+      "stdoutPreview": "release check passed for pod-lite@0.1.5\n",
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlmcm64-em0vjw",
+      "id": "cmd-mxlmq9x8-cetbqd",
       "argv": [
         "node",
         "src/cli.mjs",
@@ -547,8 +547,8 @@
         "examples/demo"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T09:05:57.344Z",
-      "durationMs": 285,
+      "startedAt": "2026-12-13T09:16:34.630Z",
+      "durationMs": 264,
       "exitCode": 0,
       "stdoutSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7",
       "stdoutBytes": 156,
@@ -605,20 +605,20 @@
     },
     {
       "path": ".github/workflows/codeql.yml",
-      "bytes": 1274,
-      "sha256": "88b3fc4a2424e24880cfffdc9a2f8e307c4c1f4c4dcafd71de1321d2f53f4870",
+      "bytes": 1288,
+      "sha256": "c0ab76c2a18dbd832202c61802cee0ac67a9264b98ae78b22a9831284a5b1410",
       "kind": "file"
     },
     {
       "path": ".github/workflows/pod.yml",
-      "bytes": 12225,
-      "sha256": "6dc354c6983bd9db01cb25f8cecd518d375f23ae8a528d7661faca39c33ddbfb",
+      "bytes": 12257,
+      "sha256": "d2917de1f5ab2acda99a97d2b577cb01ec91ef319ceeb1f0bfa1864900c56c85",
       "kind": "file"
     },
     {
       "path": ".github/workflows/release.yml",
-      "bytes": 3933,
-      "sha256": "8eafd25454eeca326d716fc12e764c0725454a478199b018f68b0e5df45aff2b",
+      "bytes": 3941,
+      "sha256": "27be1acc00a8a4c84d8ad08c221d651383a21dd4d2228a8f1acdab54091ccd20",
       "kind": "file"
     },
     {
@@ -635,8 +635,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 8955,
-      "sha256": "b260868626f8c24a5579eeaeb3fffc6944f608966fe63d4fc86d799b476147d2",
+      "bytes": 9512,
+      "sha256": "110bd0c1ffcfd59e51333ee9b42602aa416dde0c247f5a2ecaa770642313ed08",
       "kind": "report"
     },
     {
@@ -750,7 +750,7 @@
     {
       "path": "package.json",
       "bytes": 1555,
-      "sha256": "936ac1451c16e7ef6ca2c7c6ee3857f3bb7c149758665732d3ce47e1cb78e2d1",
+      "sha256": "0d81292d4d4dfa5f0eae2171428e1945b6951bcee194a5d25b97feb8364f4d5a",
       "kind": "file"
     },
     {
@@ -804,13 +804,13 @@
     {
       "path": "README.md",
       "bytes": 10545,
-      "sha256": "943bb77dde52b5bf14362dd373d42474fb260a66bea21df8e7f6a35be88a04ba",
+      "sha256": "9bd61f76f62499b34b4175c8621bd1533e8ba753d24aeaaa0d5ebe5e79ce6b6f",
       "kind": "report"
     },
     {
       "path": "README.zh-CN.md",
       "bytes": 9646,
-      "sha256": "f781adc33ca8770306f8539f736d65791bfb02319f58a5933feeb87347ba369b",
+      "sha256": "976be9ce9f8b3ad24a00d4b32815c3eb00209b98d4e1eb8ffb46e525ad2ec9d8",
       "kind": "report"
     },
     {
@@ -956,25 +956,25 @@
     {
       "name": "unit-and-e2e-tests",
       "status": "pass",
-      "detail": "exit 0 · 4.1s",
-      "evidenceSha256": "f79c9f8d7d3c0e9547a0e9708ddb3387fca50b1fc76625b8f50486a27ea958aa"
+      "detail": "exit 0 · 3.7s",
+      "evidenceSha256": "a3c61da706bac752d713b55c991e5700c0d292f34e155c431a4c6655dd3c8e73"
     },
     {
       "name": "syntax-and-json-lint",
       "status": "pass",
-      "detail": "exit 0 · 4.9s",
+      "detail": "exit 0 · 4.4s",
       "evidenceSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067"
     },
     {
       "name": "release-readiness",
       "status": "pass",
-      "detail": "exit 0 · 302ms",
-      "evidenceSha256": "53e04d1bec4c4446214b7eda99cb2267949c937a80dc39e26f37ff5bf159b5ef"
+      "detail": "exit 0 · 245ms",
+      "evidenceSha256": "b44ac1302555b2a28294ffa8070b50d8cc5d1b3533d1f9ca6356dbd91a86826c"
     },
     {
       "name": "example-receipt-verification",
       "status": "pass",
-      "detail": "exit 0 · 285ms",
+      "detail": "exit 0 · 264ms",
       "evidenceSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7"
     }
   ],
@@ -983,7 +983,7 @@
     "tokensIn": null,
     "tokensOut": null,
     "usd": null,
-    "wallClockMs": 6490
+    "wallClockMs": 5700
   },
   "environment": {
     "os": "win32",
@@ -991,11 +991,11 @@
     "node": "v22.18.0",
     "cwd": "."
   },
-  "note": "PoD-lite v0.1.4 repo-root release receipt. Includes: public proof commit under .pod; Dependabot CodeQL lockstep grouping; release workflow verifies and attaches this receipt.",
+  "note": "PoD-lite v0.1.5 repo-root release receipt on merged main. Grouped Dependabot upgrades: actions checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2, CodeQL v4.39.6 init/analyze lockstep. Release workflow verifies and attaches this receipt.",
   "signer": {
     "alg": "ed25519",
     "publicKey": "MCowBQYDK2VwAyEAxJGXWcBDLf1skjpCTt9x6cnKht2lhoE+9ZZFai/D9gs=",
-    "signature": "AAsyysGYBXhTVc+4Z/M2xF7nu9/H/JwsWbatKzPzUTcOn+1ccOV3p1msAyKwGCojrFkQ/ywOLxyZCfEjzd0KDg==",
-    "signedAt": "2026-12-13T09:05:57.779Z"
+    "signature": "xkYDBgNExZU9G7nyItTC2dmP/iLMBpQSsP4CEXivBmH+EsKx2YGrZJgErLZryGORoYzlxoo9f0Gfqgnt9BRWCg==",
+    "signedAt": "2026-12-13T09:16:35.060Z"
   }
 }

@@ -11,6 +11,21 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-13
+
+### Changed
+
+- Updated CI actions through grouped Dependabot PRs: `actions/checkout` v7.0.1,
+  `actions/setup-node` v7.2.0, `actions/upload-artifact` v7.0.2 and
+  `github/codeql-action` v4.39.6 (init and analyze kept in lockstep).
+- Regenerated the committed repo-root release receipt against the merged tree
+  so the tag-driven release workflow verifies and attaches it.
+
+### Fixed
+
+- CodeQL no longer mixes action versions after a Dependabot update: the
+  `codeql-action` dependency group upgrades `init` and `analyze` together.
+
 ## [0.1.4] - 2026-12-13
 
 ### Added

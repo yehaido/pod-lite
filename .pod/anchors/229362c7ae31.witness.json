@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "type": "pod-witness",
+  "anchorUuid": "5822c8c386ce073dd5108050a8e217cb85bd02067e00d76005aaa08f9c063abbb9bd1fc2d7fe5576",
+  "rekorUrl": "https://rekor.sigstage.dev",
+  "logID": "d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496",
+  "origin": "rekor.sigstage.dev - 6350859166651647805",
+  "treeSize": 25187,
+  "rootHash": "7fc20db4cae6e8c95d2397b6ad80424feec0cab44b2a1bd176907597d90df098",
+  "checkpointSha256": "e6b794246c8ca8cd93b48fa2b2c0cb6212d6f9870c0f8eb3c160b22c34033671",
+  "witnesses": [
+    {
+      "payload": {
+        "v": 1,
+        "type": "pod-witness",
+        "anchorUuid": "5822c8c386ce073dd5108050a8e217cb85bd02067e00d76005aaa08f9c063abbb9bd1fc2d7fe5576",
+        "rekorUrl": "https://rekor.sigstage.dev",
+        "logID": "d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496",
+        "origin": "rekor.sigstage.dev - 6350859166651647805",
+        "treeSize": 25187,
+        "rootHash": "7fc20db4cae6e8c95d2397b6ad80424feec0cab44b2a1bd176907597d90df098",
+        "checkpointSha256": "e6b794246c8ca8cd93b48fa2b2c0cb6212d6f9870c0f8eb3c160b22c34033671",
+        "by": "w1",
+        "role": "witness",
+        "at": "2026-12-13T09:16:50.352Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAiAtc7rDZbbHthI8AKucaeap+lkkd1Jf+GWRzrBv/1i0=",
+      "signature": "9P697oEIUpOKtFrP5XU7hATqqYootMGM7VPjPPY4v5NSpS9/WfEanKqXKewNWu/EX0AmOb1DHKqp7YT6VtmmAg=="
+    },
+    {
+      "payload": {
+        "v": 1,
+        "type": "pod-witness",
+        "anchorUuid": "5822c8c386ce073dd5108050a8e217cb85bd02067e00d76005aaa08f9c063abbb9bd1fc2d7fe5576",
+        "rekorUrl": "https://rekor.sigstage.dev",
+        "logID": "d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496",
+        "origin": "rekor.sigstage.dev - 6350859166651647805",
+        "treeSize": 25187,
+        "rootHash": "7fc20db4cae6e8c95d2397b6ad80424feec0cab44b2a1bd176907597d90df098",
+        "checkpointSha256": "e6b794246c8ca8cd93b48fa2b2c0cb6212d6f9870c0f8eb3c160b22c34033671",
+        "by": "w2",
+        "role": "witness",
+        "at": "2026-12-13T09:16:50.631Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAlXOiuVtXAr+zBjSODnurOj9qYbSALaz88/5Ge0h6LcE=",
+      "signature": "VAlHmCm+xdZd/7lbmDpxmNN6ktSaE/2VGSNjUsuKjzcWbst87Lg/1vvXTVvKmDWiahfLenmkiqNttALMeam4DQ=="
+    }
+  ],
+  "updatedAt": "2026-12-13T09:16:50.635Z"
+}

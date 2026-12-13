@@ -15,9 +15,32 @@ updates:
       - dependencies
       - ci
     groups:
+      # CodeQL init/analyze must always move together: a workflow that mixes
+      # codeql-action versions fails with
+      # "Loaded a configuration file for version X, but running version Y".
+      # This group is listed first so it wins over the catch-all groups below.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
+          - "github/codeql-action/init"
+          - "github/codeql-action/analyze"
+        update-types:
+          - major
+          - minor
+          - patch
+      # Group the remaining action major bumps into one PR instead of five.
+      github-actions-major:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "github/codeql-action/*"
+        update-types:
+          - major
       github-actions:
         patterns:
           - "*"
+        exclude-patterns:
+          - "github/codeql-action/*"
         update-types:
           - minor
           - patch

@@ -11,6 +11,13 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- Group `github/codeql-action/*` updates together in Dependabot. Splitting
+  `init` and `analyze` into separate PRs produced a mixed v3/v4 workflow and
+  failed CodeQL with "Loaded a configuration file for version ..., but running
+  version ...". Action majors outside CodeQL are grouped into one PR as well.
+
 ## [0.1.3] - 2026-12-13
 
 ### Added

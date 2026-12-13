@@ -23,7 +23,8 @@ co-signatures.
 [Threat model](docs/THREAT-MODEL.md) · [Manifest spec](docs/MANIFEST.md) ·
 [API reference](docs/API.md) · [CI guide](docs/CI.md) ·
 [Release checklist](docs/RELEASE.md) ·
-[FAQ](docs/FAQ.md) · [Comparison](docs/COMPARISON.md) · [RFCs](docs/rfcs/README.md)
+[Trust root](docs/TRUST-ROOT.md) · [FAQ](docs/FAQ.md) ·
+[Comparison](docs/COMPARISON.md) · [RFCs](docs/rfcs/README.md)
 
 ## What it proves — and what it does not
 
@@ -37,6 +38,8 @@ co-signatures.
   pinned log key;
 - optionally: independent witnesses co-signed the Rekor checkpoint, and a
   multi-signature policy (`threshold` + required roles) was satisfied;
+- optionally: the Rekor log pin, approver registry and witness registry are
+  authorized by a signed trust root (v0.2+); release gates require it;
 - commands marked `replayable` can be re-run and compared.
 
 **Not proven:**
@@ -53,7 +56,7 @@ required; there are **zero runtime dependencies**.
 ```bash
 git clone https://github.com/yehaido/pod-lite.git
 cd pod-lite
-node test/pod.test.mjs          # 15 tests, offline
+npm test                        # 22 tests, offline
 npm run test:coverage           # Node 22 coverage report
 POD_LIVE_REKOR=1 npm run test:live   # optional live Rekor staging test
 node src/cli.mjs demo           # end-to-end demo receipt + review page
@@ -93,6 +96,7 @@ Without `npm link`, replace `pod-lite` with `node src/cli.mjs`.
 | `pod-lite anchor [latest\|<file>] [--staging] [--url <rekor>] [--pin]` | submit the manifest hash to Rekor |
 | `pod-lite anchor-verify [latest\|<file>] [--online]` | verify Rekor entry, SET, checkpoint and inclusion proof |
 | `pod-lite trust pin --url <rekor>` / `pod-lite trust show` | pin the trusted Rekor log key |
+| `pod-lite trust fingerprint/bootstrap/update/info` | manage signed trust metadata (v0.2+) |
 | `pod-lite witness keygen/sign/verify` | independent checkpoint co-signatures |
 | `pod-lite keygen/approve/approvals` | multi-signature approval chain |
 | `pod-lite status` / `pod-lite schema` / `pod-lite demo` | status, schema path, demo |
@@ -134,11 +138,12 @@ pod-lite anchor-verify latest --online
 pod-lite verify latest --online --require-anchor --require-pinned-log
 ```
 
-Anchors are stored in `.pod/anchors/`. The pinned trust store is
-`.pod/trust/rekor.json`; commit it, because `--require-pinned-log` rejects any
-anchor whose log key differs. **Trust boundary:** the log public key is fetched
-over TLS at pin time (TOFU). A full Sigstore TUF root and witness network are
-future work; local witness co-signatures are supported today.
+Anchors are stored in `.pod/anchors/`. v0.1 pinned the log key in
+`.pod/trust/rekor.json`; v0.2 adds signed metadata under `trust/`
+(root/targets/snapshot/timestamp). A clean checkout can bootstrap from the
+published root fingerprint and then `--require-trust-root` verifies the log pin,
+registry hashes and anti-rollback versions. The production Rekor pin is
+scheduled for v0.2.1; local witness co-signatures are supported today.
 
 ## Multi-signature approvals and witnesses
 
@@ -191,23 +196,24 @@ GitHub Actions PR gating and DSH plugin capture.
 
 ```
 src/                 CLI, renderer, core (canonical/hash/keys/manifest/rekor/trust/witness/approvals)
-schema/              manifest v0.1 JSON Schema
+schema/              manifest v0.1 and trust metadata JSON Schemas
+trust/               signed root/targets/snapshot/timestamp metadata (v0.2+)
 plugin/              DSH Host bundle (session evidence capture)
 examples/demo/       signed example receipt + review page
 examples/github-actions/  consumer PR verification example
 examples/dsh-plugin/      DSH plugin capture walkthrough
 scripts/             syntax checks and DSH live-capture validator
 test/                unit + end-to-end tests (14, offline)
-docs/                architecture, threat model, manifest spec, CI, i18n
+docs/                architecture, threat model, manifest spec, trust root, CI, i18n
 .github/             workflows, issue/PR templates, CODEOWNERS, dependabot
 ```
 
 ## Verification status
 
-- `node test/pod.test.mjs`: **15/15 passing** (canonical JSON, signing, seal/verify,
+- `npm test`: **22 tests passing** (canonical JSON, signing, seal/verify,
   tamper detection, replay, rendering, DSH plugin contract, RFC 6962 proof,
   Rekor SET/checkpoint, approval chain, trust pinning, witness thresholds,
-  public-API shape, CLI).
+  trust metadata signatures/rotation/rollback, public-API shape, CLI).
 - Public API stability is documented in [`docs/API.md`](docs/API.md); producer
   helpers live under `pod-lite/experimental`.
 - Example receipt verifies offline: `node src/cli.mjs verify manifest.json --dir examples/demo`.

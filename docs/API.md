@@ -169,6 +169,44 @@ The registry (`.pod/approvers/registry.json`) is the trust input for roles; see
 | `trustPath(root)` | `string` | Store path helper |
 | `verifyPinnedLog({ anchor, trust })` | `{ ok, checks, pin }` | Log URL/logID/key match against the pinned identity |
 
+### Signed trust metadata (v0.2+)
+
+| Export | Signature | Notes |
+| --- | --- | --- |
+| `loadTrustDirectory(dir)` | `Promise<TrustFiles>` | Reads root/targets/snapshot/timestamp bytes |
+| `verifyRoot(rootMeta, opts?)` | `{ ok, checks, signed }` | Self-signatures, threshold roles, expiry |
+| `verifyTrustBundle(files, opts?)` | `BundleResult` | Root + targets + snapshot + timestamp + hash bindings |
+| `bootstrapRoot({ root, rootFile, expectedFingerprint })` | `Promise<Result>` | First import requires an out-of-band fingerprint |
+| `updateTrust({ root, trustDir, cacheDir, expectedFingerprint, offline })` | `Promise<TrustResult>` | Verify, anti-rollback and cache; bootstraps when needed |
+| `resolveLogPin(bundle, { logId, url, environment, allowRetired })` | `{ ok, checks, pin }` | Select the signed Rekor pin by logID |
+| `verifyRegistryFiles({ root, bundle })` | `{ ok, checks }` | Check approver/witness registry hashes |
+| `summarizeTrust(bundle)` | `object \| null` | Versions, expiries and log pins |
+| `fingerprintFile(file)` | `Promise<string>` | `sha256:<hex>` of raw root bytes |
+| `legacyTrustFromBundle(bundle)` | `Trust` | Bridge to the v0.1 pin verifier |
+| `verifyTrustBundle` result | `{ ok, checks, root, targets, snapshot, timestamp }` | `targets` contains validated `rekorLogs`/`registries`/`policies` |
+
+Typical verifier flow:
+
+```js
+import { updateTrust, resolveLogPin, verifyRegistryFiles } from 'pod-lite';
+
+const trust = await updateTrust({
+  root: process.cwd(),
+  trustDir: 'trust',
+  expectedFingerprint: 'sha256:9653d64891f21c7abfed49a04c3fac21f8f53d658a8ea92193bcac51bd49bc11',
+});
+if (!trust.ok) throw new Error('trust metadata failed');
+
+const pin = resolveLogPin(trust, {
+  logId: anchor.rekor.logID,
+  url: anchor.rekorUrl,
+  environment: 'staging',
+});
+const registries = await verifyRegistryFiles({ root: process.cwd(), bundle: trust });
+```
+
+The CLI equivalent is documented in [TRUST-ROOT.md](TRUST-ROOT.md).
+
 ## Stability policy
 
 - **Public surface:** the exports documented above. Within `0.1.x`, names and

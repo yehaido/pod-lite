@@ -1,6 +1,7 @@
 # RFC-0001: Trust root, key rotation and production Rekor pinning
 
-- **Status:** Draft — for review, not implemented
+- **Status:** Accepted — implemented for v0.2.0 (staging / 1-of-1 bootstrap;
+  production pinning and 2-of-3 custody tracked for v0.2.1+)
 - **Author:** PoD-lite maintainers
 - **Created:** 2026-12-13
 - **Target:** v0.2.0

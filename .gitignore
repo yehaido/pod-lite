@@ -7,6 +7,7 @@
 **/.pod/approvers/*.pem
 **/.pod/witnesses/*.pem
 **/.pod/anchors/*.proposal.json
+**/.pod/trust/cache/
 node_modules/
 release-assets/
 release-notes.md

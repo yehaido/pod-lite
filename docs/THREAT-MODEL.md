@@ -53,7 +53,7 @@ Non-goals are listed in §7.
 | Approval chains | `.pod/approvals/*.json` | Human authorization evidence | Public by design |
 | Approver/witness registries | `.pod/approvers/registry.json`, `.pod/witnesses/registry.json` | Public-key → role mapping; establishes who can approve/witness | Public, governance-sensitive |
 | Rekor anchors | `.pod/anchors/*.json`, `.pod/anchors/*.witness.json` | Public ledger commitments and co-signatures | Public |
-| Trust pins | `.pod/trust/rekor.json` | Which Rekor log key is trusted | Public, governance-sensitive |
+| Trust pins | `.pod/trust/rekor.json` (v0.1), `trust/*` (v0.2+) | Which Rekor log key/registries are trusted | Public, governance-sensitive |
 | CI secrets | `POD_ANCHOR_KEY`, `POD_WITNESS_KEY` | Same as anchor/witness keys | **Secret** |
 | Public log entries | Rekor (staging/production) | Append-only, cannot be deleted | Public |
 
@@ -158,12 +158,13 @@ implemented design.
   **checkpoint signature**, and the **RFC 6962 inclusion proof**, and supports
   `--online` re-query. `.pod/trust/rekor.json` pins the log key per URL and
   `--require-pinned-log` rejects substitution. Witness cosignatures add an
-  independent observation of the checkpoint.
-- **Residual:** the first trust decision is TOFU over HTTPS; there is no Sigstore
-  **TUF root**, no key-rotation validity window, and no networked witness
-  service. A poisoned first pin can still mislead. Current advice: pin
-  deliberately, commit the pin, use an independent witness, and treat
-  `--require-pinned-log` as mandatory for release gates.
+  independent observation of the checkpoint. v0.2 adds signed trust metadata:
+  targets authorize log pins and registry hashes, snapshot/timestamp bind
+  versions and freshness, and bootstrap requires an out-of-band root
+  fingerprint (`--require-trust-root`).
+- **Residual:** no networked witness service and no gossip; a 1-of-1 trust root
+  and TOFU on the very first published fingerprint remain (the fingerprint
+  comparison is out of band). Production Rekor pinning is deferred to v0.2.1.
 
 ### T5 — Malicious or compromised CI
 
@@ -298,9 +299,9 @@ Verification relies on:
 
 | # | Residual risk | Owner | Planned treatment |
 | --- | --- | --- | --- |
-| R1 | TOFU first fetch of Rekor log key | project | TUF root + key rotation window |
+| R1 | TOFU first fetch of Rekor log key | project | **Mitigated in v0.2.0** via signed trust metadata + out-of-band root fingerprint; production pin in v0.2.1 |
 | R2 | No networked witness service | project | witness network integration / RFC |
-| R3 | No key revocation/expiry | users + project | registry rotation runbook, release notes |
+| R3 | No key revocation/expiry | users + project | **Partially mitigated in v0.2.0**: signed versions/expiry and root rotation; automated timestamp refresh/revocation broadcast pending |
 | R4 | Preview text may be sensitive | users | capture off/redaction; stricter default review |
 | R5 | Verifier can be pointed outside the workspace | users | verify untrusted receipts in a disposable sandbox; future path allowlist |
 | R6 | Replay executes recorded commands | users | run only trusted receipts or in a container; future isolated replay |

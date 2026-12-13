@@ -68,3 +68,16 @@ export {
   loadWitnessRegistry,
   signWitness,
 } from './core/witness.mjs';
+export {
+  fingerprintBytes,
+  keyIdOfPublicKey,
+  loadCachedRoot,
+  loadTrustCache,
+  makeSnapshotSigned,
+  makeTargetsSigned,
+  makeTimestampSigned,
+  saveTrustCache,
+  signMetadata,
+  trustCacheDir,
+  validateTargets,
+} from './core/trustroot.mjs';

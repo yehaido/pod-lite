@@ -1,0 +1,53 @@
+{
+  "signed": {
+    "_type": "targets",
+    "specVersion": "1.0",
+    "version": 1,
+    "expires": "2027-06-11T11:04:41.500Z",
+    "rekorLogs": [
+      {
+        "logId": "d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496",
+        "url": "https://rekor.sigstage.dev",
+        "environment": "staging",
+        "status": "active",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDODRU688UYGuy54mNUlaEBiQdTE9\nnYLr0lg6RXowI/QV/RE1azBn4Eg5/2uTOMbhB1/gfcHzijzFi9Tk+g1Prg==\n-----END PUBLIC KEY-----\n",
+        "validFrom": "2026-12-13T10:23:56.331Z",
+        "validUntil": null
+      }
+    ],
+    "registries": {
+      "approvers": {
+        "path": ".pod/approvers/registry.json",
+        "sha256": "746aa2f024b2f88b7c63aca84b8b37f5adae0a2016dfb6da75042c27b0bb5041",
+        "size": 486
+      },
+      "witnesses": {
+        "path": ".pod/witnesses/registry.json",
+        "sha256": "1af0dd41bb8b4e37ddd97c61a052f3d121cdefb80b5862558fda9e272e2eb442",
+        "size": 478
+      }
+    },
+    "policies": {
+      "approvals": {
+        "threshold": 2,
+        "roles": [
+          "reviewer",
+          "maintainer"
+        ],
+        "requireRole": "maintainer"
+      },
+      "witnesses": {
+        "threshold": 2
+      },
+      "release": {
+        "requireEnvironment": "staging"
+      }
+    }
+  },
+  "signatures": [
+    {
+      "keyid": "431c1a0aa38f4b032f92139cc31bb0a21a09f2e345c6d2ee419fa8789d6dfbfc",
+      "sig": "GKzHgbP3ofo3tcUAU3Skkm4MDQIfYCbItEBnSwVNRBHcbdFAnUdD9jev8xLB4CojtBn/AMNRNwnRQeSPPpEuAg=="
+    }
+  ]
+}

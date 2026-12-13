@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,6 +23,7 @@ import {
 } from './core/manifest.mjs';
 import { readEvents, summarizeEvents } from './core/events.mjs';
 import { sha256Hex, truncateUtf8 } from './core/hash.mjs';
+import { generateKeyPair } from './core/keys.mjs';
 import { renderReviewHtml } from './render.mjs';
 import {
   REKOR_URLS,
@@ -43,6 +44,16 @@ import {
   pinRekorLog,
   verifyPinnedLog,
 } from './core/trust.mjs';
+import {
+  bootstrapRoot,
+  fingerprintFile,
+  keyIdOfPublicKey,
+  resolveLogPin,
+  signMetadata,
+  summarizeTrust,
+  updateTrust,
+  verifyRegistryFiles,
+} from './core/trustroot.mjs';
 import {
   keygenWitness,
   loadWitnessRecord,
@@ -66,11 +77,15 @@ const BOOLEAN_FLAGS = new Set([
   'require-approvals',
   'require-pinned-log',
   'require-witness',
+  'require-trust-root',
+  'require-production-log',
+  'offline',
   'verbose',
   'pin',
   'from-anchor',
 ]);
 const REPEATABLE_FLAGS = new Set(['artifact', 'require-role']);
+const ROLE_NAMES_FOR_CLI = ['root', 'targets', 'snapshot', 'timestamp'];
 
 const HELP = `pod-lite — Proof of Delivery receipts for Agent work
 
@@ -81,14 +96,21 @@ Usage:
   pod-lite note (--kind approval --action <text> --by <who> | --text <note>)
   pod-lite seal [--artifact <path>]... [--title <title>] [--note <text>] [--out <file>]
   pod-lite verify [latest|<manifest.json>] [--replay] [--strict] [--json] [--dir <root>]
+      [--require-trust-root] [--require-production-log] [--trust-dir <dir>] [--trust-fingerprint <sha256:...>]
   pod-lite render [latest|<manifest.json>] [--out <file>] [--dir <root>] [--lang en|zh]
-  pod-lite anchor [latest|<manifest.json>] [--url <rekor-url>] [--staging] [--dry-run] [--json]
+  pod-lite anchor [latest|<manifest.json>] [--url <rekor-url>] [--staging|--environment staging|production] [--dry-run] [--json]
   pod-lite anchor-verify [latest|<manifest.json>] [--online] [--json]
   pod-lite keygen --name <approver> [--role reviewer|maintainer|...] [--force]
   pod-lite approve [latest|<manifest.json>] --by <approver> --action <text> [--scope merge] [--note <text>]
   pod-lite approvals [latest|<manifest.json>] [--json]
   pod-lite trust pin [--url <rekor-url> | --from-anchor [latest|<manifest>]]
   pod-lite trust show [--json]
+  pod-lite trust fingerprint <root.json>
+  pod-lite trust bootstrap --root <root.json> --fingerprint <sha256:...>
+  pod-lite trust update [--trust-dir trust] [--fingerprint <sha256:...>] [--offline] [--json]
+  pod-lite trust info [--trust-dir trust] [--json]
+  pod-lite trust keygen --role <root|targets|snapshot|timestamp> --out <key.pem>
+  pod-lite trust sign --type <root|targets|snapshot|timestamp> --file <json> --key <key.pem> [--out <json>]
   pod-lite witness keygen --name <witness> [--role witness]
   pod-lite witness sign [latest|<manifest>] --by <witness>
   pod-lite witness verify [latest|<manifest>] [--threshold <n>] [--json]
@@ -281,6 +303,8 @@ async function commandVerify(root, flags, positional) {
       approval: verification.approval,
       anchor: verification.anchor,
       pin: verification.pin,
+      trust: verification.trust,
+      trustPin: verification.trustPin,
       witness: verification.witness,
     });
     return verification.ok ? 0 : 1;
@@ -310,6 +334,10 @@ async function commandVerify(root, flags, positional) {
   }
   if (verification.pin) {
     process.stdout.write(`  pinned log: ${verification.pin.ok ? 'matches' : 'MISMATCH'} (${verification.pin.pin?.logID?.slice(0, 16) ?? '?'}…)\n`);
+  }
+  if (verification.trust) {
+    const summary = verification.trust.summary;
+    process.stdout.write(`  trust root: v${summary?.rootVersion ?? '?'} · targets v${summary?.targetsVersion ?? '?'} · log ${verification.trustPin?.pin?.environment ?? '?'}/${verification.trustPin?.pin?.status ?? '?'}\n`);
   }
   if (verification.witness) {
     const summary = verification.witness.summary;
@@ -400,6 +428,46 @@ async function applySidecarChecks(verification, { verifyRoot, manifestPath, mani
     verification.checks.push({ name: 'trust:pin', ok: false, detail: 'no Rekor anchor to pin' });
     verification.ok = false;
   }
+  if (flags['require-trust-root'] || flags['require-production-log']) {
+    if (!anchor) {
+      verification.checks.push({ name: 'trust:root', ok: false, detail: 'no Rekor anchor to verify against trust metadata' });
+      verification.ok = false;
+    } else {
+      try {
+        const trust = await updateTrust({
+          root: verifyRoot,
+          trustDir: flags['trust-dir'] ?? 'trust',
+          cacheDir: flags['trust-cache'],
+          expectedFingerprint: flags['trust-fingerprint'],
+          offline: Boolean(flags.offline),
+        });
+        verification.checks.push(...trust.checks);
+        verification.ok = verification.ok && trust.ok;
+        verification.trust = { summary: summarizeTrust(trust), checks: trust.checks };
+        if (trust.ok) {
+          const trustPin = resolveLogPin(trust, {
+            logId: anchor?.rekor?.logID,
+            url: anchor?.rekorUrl,
+            environment: flags['require-production-log'] ? 'production' : undefined,
+            allowRetired: false,
+          });
+          verification.checks.push(...trustPin.checks);
+          verification.ok = verification.ok && trustPin.ok;
+          verification.trustPin = trustPin;
+          const registries = await verifyRegistryFiles({ root: verifyRoot, bundle: trust });
+          verification.checks.push(...registries.checks);
+          verification.ok = verification.ok && registries.ok;
+        }
+      } catch (error) {
+        verification.checks.push({
+          name: 'trust:root',
+          ok: false,
+          detail: error instanceof Error ? error.message : String(error),
+        });
+        verification.ok = false;
+      }
+    }
+  }
   if (anchor) {
     const record = await loadWitnessRecord(verifyRoot, manifest.id);
     const threshold = Number(flags['witness-threshold'] ?? 1);
@@ -463,7 +531,11 @@ async function commandAnchor(root, flags, positional) {
   const reference = positional[0] ?? 'latest';
   const manifestPath = resolveManifestPath(root, reference);
   const manifest = await loadManifest(manifestPath);
-  const url = flags.url ?? (flags.staging ? REKOR_URLS.staging : defaultRekorUrl());
+  const environment = flags.environment;
+  if (environment && !['staging', 'production'].includes(environment)) {
+    throw new PodError('pod-lite anchor: --environment must be staging or production', 'EUSAGE');
+  }
+  const url = flags.url ?? (environment ? REKOR_URLS[environment] : (flags.staging ? REKOR_URLS.staging : defaultRekorUrl()));
   const result = await anchorManifest({
     root,
     manifestPath,
@@ -659,6 +731,115 @@ async function commandWitness(root, flags, positional) {
 
 async function commandTrust(root, flags, positional) {
   const action = positional[0] ?? 'show';
+  if (action === 'fingerprint') {
+    const file = positional[1] ?? flags.file;
+    if (!file) throw new PodError('pod-lite trust fingerprint: <root.json> is required', 'EUSAGE');
+    const fingerprint = await fingerprintFile(path.resolve(root, file));
+    if (flags.json) {
+      printJson({ file, fingerprint });
+    } else {
+      process.stdout.write(`${fingerprint}\n`);
+    }
+    return 0;
+  }
+  if (action === 'keygen') {
+    const role = flags.role;
+    const output = flags.out ?? flags.file;
+    if (!ROLE_NAMES_FOR_CLI.includes(role)) {
+      throw new PodError('pod-lite trust keygen: --role <root|targets|snapshot|timestamp> is required', 'EUSAGE');
+    }
+    if (!output) throw new PodError('pod-lite trust keygen: --out <key.pem> is required', 'EUSAGE');
+    const file = path.resolve(root, output);
+    const pair = generateKeyPair();
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, pair.privatePem, { encoding: 'utf8', mode: 0o600 });
+    await chmod(file, 0o600).catch(() => {});
+    const keyid = keyIdOfPublicKey(pair.publicKeyBase64);
+    if (flags.json) {
+      printJson({ role, file, keyid, fingerprint: pair.fingerprint, publicKey: pair.publicKeyBase64 });
+    } else {
+      process.stdout.write(`pod-lite: generated ${role} key\n`);
+      process.stdout.write(`  file       ${file}  (keep offline; never commit)\n`);
+      process.stdout.write(`  keyid      ${keyid}\n`);
+      process.stdout.write(`  publicKey  ${pair.publicKeyBase64}\n`);
+    }
+    return 0;
+  }
+  if (action === 'sign') {
+    const type = flags.type;
+    const file = flags.file;
+    const keyFile = flags.key;
+    if (!ROLE_NAMES_FOR_CLI.includes(type) || !file || !keyFile) {
+      throw new PodError('pod-lite trust sign: --type <root|targets|snapshot|timestamp> --file <json> --key <key.pem> are required', 'EUSAGE');
+    }
+    const source = path.resolve(root, file);
+    const meta = JSON.parse(await readFile(source, 'utf8'));
+    if (meta?.signed?._type !== type) {
+      throw new PodError(`pod-lite trust sign: metadata type is "${meta?.signed?._type ?? '?'}", expected "${type}"`, 'EUSAGE');
+    }
+    const privatePem = await readFile(path.resolve(root, keyFile), 'utf8');
+    const signed = signMetadata(meta, privatePem);
+    const output = flags.out ? path.resolve(root, flags.out) : source;
+    await writeFile(output, `${JSON.stringify(signed, null, 2)}\n`, 'utf8');
+    if (flags.json) {
+      printJson({ type, file: output, signatures: signed.signatures.length });
+    } else {
+      process.stdout.write(`pod-lite: signed ${type} metadata\n  file ${output}\n  signatures ${signed.signatures.length}\n`);
+    }
+    return 0;
+  }
+  if (action === 'bootstrap') {
+    if (!flags.root) throw new PodError('pod-lite trust bootstrap: --root <root.json> is required', 'EUSAGE');
+    if (!flags.fingerprint) throw new PodError('pod-lite trust bootstrap: --fingerprint <sha256:...> is required', 'EUSAGE');
+    const result = await bootstrapRoot({
+      root,
+      rootFile: flags.root,
+      expectedFingerprint: flags.fingerprint,
+    });
+    if (flags.json) {
+      printJson(result);
+      return result.ok ? 0 : 1;
+    }
+    process.stdout.write(`pod-lite: bootstrap ${result.ok ? 'verified' : 'FAILED'}\n`);
+    process.stdout.write(`  fingerprint ${result.fingerprint}\n`);
+    for (const check of result.checks) {
+      const mark = check.ok ? 'ok  ' : 'FAIL';
+      process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
+    }
+    return result.ok ? 0 : 1;
+  }
+  if (action === 'update' || action === 'info') {
+    const result = await updateTrust({
+      root,
+      trustDir: flags['trust-dir'] ?? 'trust',
+      cacheDir: flags['trust-cache'],
+      expectedFingerprint: flags.fingerprint,
+      offline: action === 'info' ? Boolean(flags.offline) : Boolean(flags.offline),
+    });
+    if (flags.json) {
+      printJson({
+        ok: result.ok,
+        checks: result.checks,
+        summary: summarizeTrust(result),
+        cacheDir: result.cacheDir,
+      });
+      return result.ok ? 0 : 1;
+    }
+    process.stdout.write(`pod-lite: trust metadata ${result.ok ? 'verified' : 'INVALID'}\n`);
+    for (const check of result.checks) {
+      if (check.ok && !flags.verbose) continue;
+      const mark = check.ok ? 'ok  ' : 'FAIL';
+      process.stdout.write(`  ${mark} ${check.name}${check.detail ? ` — ${check.detail}` : ''}\n`);
+    }
+    const summary = summarizeTrust(result);
+    if (summary) {
+      process.stdout.write(`  root v${summary.rootVersion} · targets v${summary.targetsVersion} · timestamp v${summary.timestampVersion} (expires ${summary.timestampExpires})\n`);
+      for (const log of summary.logs) {
+        process.stdout.write(`  log ${log.environment} ${log.status} ${log.logId.slice(0, 16)}… ${log.url}\n`);
+      }
+    }
+    return result.ok ? 0 : 1;
+  }
   if (action === 'pin') {
     let result;
     if (flags['from-anchor']) {

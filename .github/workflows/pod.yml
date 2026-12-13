@@ -113,6 +113,12 @@ jobs:
             node src/cli.mjs verify "$manifest" --json
           done
 
+          if [ -f trust/root.json ] && [ -f trust/root.fingerprint ]; then
+            echo "==> committed trust metadata"
+            node src/cli.mjs trust update --trust-dir trust \
+              --fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)" --json
+          fi
+
   verify-full:
     name: Full receipt verification
     if: github.event_name == 'workflow_dispatch'

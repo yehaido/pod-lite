@@ -19,7 +19,7 @@ Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、
 **深入阅读：** [架构](docs/ARCHITECTURE.md) ·
 [威胁模型](docs/THREAT-MODEL.md) · [Manifest 规范](docs/MANIFEST.md) ·
 [API 参考](docs/API.md) · [CI 指南](docs/CI.md) · [发布清单](docs/RELEASE.md) ·
-[FAQ](docs/FAQ.md) · [对比](docs/COMPARISON.md) · [RFC](docs/rfcs/README.md)
+[信任根](docs/TRUST-ROOT.md) · [FAQ](docs/FAQ.md) · [对比](docs/COMPARISON.md) · [RFC](docs/rfcs/README.md)
 
 ## 它证明什么 / 不证明什么
 
@@ -45,7 +45,7 @@ PoD-lite 目前是 pre-npm 的源码分发，要求 Node **>= 20**，**零运行
 ```bash
 git clone https://github.com/yehaido/pod-lite.git
 cd pod-lite
-node test/pod.test.mjs          # 15 项测试，全程离线
+npm test                        # 22 项测试，全程离线
 npm run test:coverage           # Node 22 覆盖率报告
 POD_LIVE_REKOR=1 npm run test:live   # 可选：真实 Rekor staging 测试
 node src/cli.mjs demo           # 端到端示例凭证 + 审查页
@@ -83,7 +83,8 @@ pod-lite render latest                 # 自包含 HTML 审查页
 | `pod-lite render [latest\|<file>] [--lang en\|zh]` | 生成审查页 |
 | `pod-lite anchor [--staging\|--url <rekor>] [--pin]` | 把 manifest 哈希提交 Rekor |
 | `pod-lite anchor-verify [--online]` | 校验 Rekor 条目、SET、checkpoint、包含证明 |
-| `pod-lite trust pin/show` | 固定/查看信任的 Rekor 日志公钥 |
+| `pod-lite trust pin/show` | 固定/查看信任的 Rekor 日志公钥（v0.1 兼容） |
+| `pod-lite trust fingerprint/bootstrap/update/info` | 管理签名信任元数据（v0.2+） |
 | `pod-lite witness keygen/sign/verify` | 独立 checkpoint cosignature |
 | `pod-lite keygen/approve/approvals` | 多签审批链 |
 | `pod-lite status/schema/demo` | 状态、schema 路径、示例 |
@@ -121,9 +122,10 @@ pod-lite anchor-verify latest --online
 pod-lite verify latest --online --require-anchor --require-pinned-log
 ```
 
-锚定记录在 `.pod/anchors/`；信任库在 `.pod/trust/rekor.json`，应提交。
-**信任边界**：日志公钥在 pin 时通过 TLS 拉取（TOFU）。完整 Sigstore TUF 根与
-网络化 witness 属于后续工作；本地 witness cosignature 已可用。
+锚定记录在 `.pod/anchors/`。v0.1 使用 `.pod/trust/rekor.json` 固定日志公钥；v0.2 增加
+`trust/` 下签名的 root/targets/snapshot/timestamp 元数据。clean checkout 可用发布过的
+root fingerprint bootstrap，然后 `--require-trust-root` 校验日志 pin、registry 哈希与
+防回滚版本。生产 Rekor pin 计划在 v0.2.1 切换；本地 witness cosignature 已可用。
 
 ## 多签审批与独立见证
 
@@ -168,20 +170,21 @@ GitHub Release，并把已提交的证明文件作为附件上传。打 tag 前�
 
 ```
 src/                 CLI、渲染器、核心模块（canonical/hash/keys/manifest/rekor/trust/witness/approvals）
-schema/              manifest v0.1 JSON Schema
+schema/              manifest v0.1 与 trust 元数据 JSON Schema
+trust/               签名的 root/targets/snapshot/timestamp 元数据（v0.2+）
 plugin/              DSH Host bundle（会话证据采集）
 examples/demo/       已签名示例凭证 + 审查页
 scripts/             语法检查与 DSH 实时采集校验
-test/                单元 + 端到端测试（14 项，离线）
-docs/                架构、威胁模型、manifest 规范、CI、i18n
+test/                单元 + 端到端测试（22 项，离线）
+docs/                架构、威胁模型、manifest 规范、信任根、CI、i18n
 .github/             workflows、issue/PR 模板、CODEOWNERS、dependabot
 ```
 
 ## 验证状态
 
-- `node test/pod.test.mjs`：**15/15 通过**（canonical、签名、seal/verify、篡改检测、
-  重放、渲染、DSH 插件契约、RFC 6962 证明、Rekor SET/checkpoint、审批链、
-  trust pinning、witness 阈值、公共 API 形状、CLI）。
+- `npm test`：**22 项通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、
+  DSH 插件契约、RFC 6962 证明、Rekor SET/checkpoint、审批链、trust pinning、
+  witness 阈值、trust 元数据签名/轮换/防回滚、公共 API 形状、CLI）。
 - 公共 API 稳定性与示例见 [`docs/API.md`](docs/API.md)；producer 辅助函数在
   `pod-lite/experimental`。
 - 示例凭证可离线验证：`node src/cli.mjs verify manifest.json --dir examples/demo`。

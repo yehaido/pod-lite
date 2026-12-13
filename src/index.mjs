@@ -40,3 +40,15 @@ export {
   verifyWitnesses,
   witnessPath,
 } from './core/witness.mjs';
+export {
+  bootstrapRoot,
+  fingerprintFile,
+  legacyTrustFromBundle,
+  loadTrustDirectory,
+  resolveLogPin,
+  summarizeTrust,
+  updateTrust,
+  verifyRegistryFiles,
+  verifyRoot,
+  verifyTrustBundle,
+} from './core/trustroot.mjs';

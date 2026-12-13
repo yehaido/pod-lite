@@ -156,7 +156,9 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
 3. verifies the committed example receipt;
 4. if `.pod/latest.json` is committed, verifies it as a release receipt with
    `--online --require-anchor --require-approvals --require-pinned-log` (and
-   `--require-witness` when a witness sidecar is present);
+   `--require-witness` when a witness sidecar is present); if `trust/root.json`
+   and `trust/root.fingerprint` are committed, it also passes
+   `--require-trust-root --trust-dir trust --trust-fingerprint <published>`;
 5. extracts the matching `CHANGELOG.md` section for the tag (falling back to
    generated notes), creates the GitHub Release, and attaches the committed
    proof files (manifest, anchors, approvals, trust pin, witness registry) to
@@ -165,6 +167,11 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
 The workflow uses only the built-in `GITHUB_TOKEN`; it does not need repository
 secrets. If no release receipt is committed, the release is published without
 one and the job prints a notice instead of silently downgrading a gate.
+
+The `Verify committed receipts` CI job also runs `pod-lite trust update` against
+the committed `trust/` directory when present. Trust metadata verification is
+offline; timestamp expiry is an intentional release gate (rebuild or rotate the
+metadata before it expires).
 
 ## Coverage and live tests
 

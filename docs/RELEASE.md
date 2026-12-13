@@ -104,9 +104,27 @@ pod-lite verify latest --online --require-anchor --require-approvals \
 pod-lite render latest
 ```
 
+For v0.2+ releases, verify the signed trust root and commit the metadata:
+
+```bash
+pod-lite trust update --trust-dir trust \
+  --fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)"
+pod-lite verify latest --online --require-anchor --require-approvals \
+  --require-pinned-log --require-witness --require-trust-root \
+  --trust-dir trust \
+  --trust-fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)"
+```
+
+The release workflow performs this automatically when `trust/root.json` and
+`trust/root.fingerprint` are committed. Production Rekor pinning is planned for
+v0.2.1; v0.2.0 release receipts use staging and targets must say
+`environment: "staging"`.
+
 Commit the public proof files:
 `.pod/latest.json`, `.pod/manifests/`, `.pod/anchors/`, `.pod/approvals/`,
 `.pod/approvers/registry.json`, `.pod/trust/`, `.pod/witnesses/registry.json`.
+For v0.2+ also commit the signed `trust/` metadata and
+`trust/root.fingerprint`.
 Never commit keys or `.pod/events.jsonl`.
 
 ## 5. Tag and publish

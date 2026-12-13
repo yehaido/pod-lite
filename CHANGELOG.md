@@ -11,6 +11,44 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- **Signed trust metadata** under `trust/`: root, targets, snapshot and
+  timestamp documents with Ed25519 role signatures, thresholds, expiry,
+  snapshot hash binding and anti-rollback versions.
+- `src/core/trustroot.mjs`: metadata signing/verification, fingerprint
+  bootstrap, trusted cache, rollback/expiry checks, Rekor pin selection by
+  `logId`/environment and registry hash verification.
+- `pod-lite trust fingerprint|bootstrap|update|info|keygen|sign` commands.
+- `pod-lite verify --require-trust-root --trust-dir trust --trust-fingerprint
+  <sha256:...>` and `--require-production-log`.
+- `pod-lite anchor --environment staging|production`.
+- [`docs/TRUST-ROOT.md`](docs/TRUST-ROOT.md): operator guide, current
+  fingerprint, key custody and rotation.
+- [`schema/trust.schema.json`](schema/trust.schema.json): trust metadata schema.
+- `scripts/build-trust-root.mjs`: rebuild signed metadata from offline keys.
+- Seven offline trust-root tests (signature thresholds, expiry, tamper,
+  bootstrap fingerprint, rollback, pins, registry hashes); `npm test` now runs
+  both suites.
+
+### Changed
+
+- Release and CI workflows verify committed trust metadata and, when present,
+  require the trust root for the release receipt.
+- Package version bumped to `0.2.0`; the receipt manifest format stays
+  `podVersion 0.1`.
+
+### Security
+
+- The Rekor log pin, approver registry and witness registry are now authorized
+  by signed targets metadata instead of a bare committed pin file. First-use
+  bootstrap requires an out-of-band root fingerprint; metadata versions and
+  expiry are enforced.
+- v0.2.0 still uses a 1-of-1 root and staging Rekor for release receipts;
+  2-of-3 custody and production pinning are scheduled for v0.2.1.
+
 ## [0.1.7] - 2026-12-13
 
 ### Added

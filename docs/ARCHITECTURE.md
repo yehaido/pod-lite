@@ -46,6 +46,7 @@ flowchart LR
     TR[trust.mjs<br/>pinned log keys]
     AP[approvals.mjs<br/>multi-sig chain]
     WI[witness.mjs<br/>checkpoint cosignatures]
+    TRT[trustroot.mjs<br/>signed trust metadata]
   end
 
   E --> EV --> M
@@ -57,11 +58,14 @@ flowchart LR
   CMD --> TR
   CMD --> AP
   CMD --> WI
+  CMD --> TRT
   M --> MF[(.pod/manifests/*.json<br/>.pod/latest.json)]
   RK --> AN[(.pod/anchors/*.json)]
   TR --> TP[(.pod/trust/rekor.json)]
   AP --> AC[(.pod/approvals/*.json)]
   WI --> WC[(.pod/anchors/*.witness.json)]
+  TRT --> TF[(trust/root.json<br/>targets/snapshot/timestamp)]
+  TRT --> TC[(.pod/trust/cache/)]
   MF --> R
   AN --> R
   AC --> R
@@ -89,6 +93,7 @@ contract.
 | `src/core/trust.mjs` | Pinned Rekor log identities (TOFU store) |
 | `src/core/approvals.mjs` | Approval key registry, hash-linked approval chain, policy checks |
 | `src/core/witness.mjs` | Witness registry, checkpoint co-signatures, threshold checks |
+| `src/core/trustroot.mjs` | Signed trust metadata, bootstrap/update, anti-rollback, log pin + registry verification |
 | `schema/manifest.schema.json` | Machine-readable manifest v0.1 schema |
 | `plugin/` | Host-only DSH bundle that captures `session/event` evidence |
 | `examples/demo/` | Committed signed receipt + review page, verifiable offline |
@@ -118,8 +123,14 @@ the CLI itself):
   witnesses/registry.json     witness public keys + roles (public, governance)
   witnesses/<name>.pem        witness keys (secret)
   trust/rekor.json            pinned Rekor log keys (public, governance)
+  trust/cache/                verified trust metadata cache (gitignored)
   tmp/                        ephemeral stdio capture for record/replay
 ```
+
+Repository-level trust metadata (v0.2+) lives at `trust/root.json`,
+`trust/targets.json`, `trust/snapshot.json` and `trust/timestamp.json`. The
+local cache under `.pod/trust/cache/` only holds metadata that passed signature,
+expiry and anti-rollback checks.
 
 Key hierarchy:
 
@@ -130,6 +141,7 @@ Key hierarchy:
 | Approver | Ed25519 | Signs approval payloads | `keygen --force`; old approvals stop verifying against the new registry key |
 | Witness | Ed25519 | Signs Rekor checkpoints | `witness keygen --force`; re-sign the checkpoint |
 | Rekor log | ECDSA P-256 (external) | Signs SET and checkpoints | log operator; pin the new key after out-of-band verification |
+| Trust root / targets / snapshot / timestamp | Ed25519 | Sign policy, log pins and freshness metadata | `trust` rotation; root cross-signs updates |
 
 The receipt key and the anchor key are deliberately separate: a compromised CI
 anchor key can only publish manifest bytes it already has, not forge identity.
@@ -200,6 +212,10 @@ sequenceDiagram
   end
   opt --require-witness
     V->>S: verify witness co-signatures over the checkpoint and threshold
+  end
+  opt --require-trust-root
+    V->>S: verify root -> targets -> snapshot -> timestamp and anti-rollback
+    V->>S: select the Rekor pin by logID and verify registry hashes
   end
 ```
 

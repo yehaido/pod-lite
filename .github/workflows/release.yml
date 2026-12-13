@@ -84,6 +84,10 @@ jobs:
           # approved, pinned and witnessed. If any sidecar is missing the gate
           # fails rather than silently downgrading.
           args=(--json --online --require-anchor --require-approvals --require-pinned-log)
+          if [ -f trust/root.json ] && [ -f trust/root.fingerprint ]; then
+            args+=(--require-trust-root --trust-dir trust \
+              --trust-fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)")
+          fi
           if compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
             args+=(--require-witness)
           else

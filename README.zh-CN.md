@@ -13,7 +13,7 @@ Agent 说"任务完成"的时候，到底交付了什么？跑过哪些命令、
 
 **深入阅读：** [架构](docs/ARCHITECTURE.md) ·
 [威胁模型](docs/THREAT-MODEL.md) · [Manifest 规范](docs/MANIFEST.md) ·
-[CI 指南](docs/CI.md)
+[API 参考](docs/API.md) · [CI 指南](docs/CI.md)
 
 ## 它证明什么 / 不证明什么
 
@@ -39,7 +39,9 @@ PoD-lite 目前是 pre-npm 的源码分发，要求 Node **>= 20**，**零运行
 ```bash
 git clone https://github.com/<owner>/pod-lite.git
 cd pod-lite
-node test/pod.test.mjs          # 14 项测试，全程离线
+node test/pod.test.mjs          # 15 项测试，全程离线
+npm run test:coverage           # Node 22 覆盖率报告
+POD_LIVE_REKOR=1 npm run test:live   # 可选：真实 Rekor staging 测试
 node src/cli.mjs demo           # 端到端示例凭证 + 审查页
 npm link                        # 可选：把 `pod-lite` 安装到 PATH
 ```
@@ -168,9 +170,11 @@ docs/                架构、威胁模型、manifest 规范、CI、i18n
 
 ## 验证状态
 
-- `node test/pod.test.mjs`：**14/14 通过**（canonical、签名、seal/verify、篡改检测、
+- `node test/pod.test.mjs`：**15/15 通过**（canonical、签名、seal/verify、篡改检测、
   重放、渲染、DSH 插件契约、RFC 6962 证明、Rekor SET/checkpoint、审批链、
-  trust pinning、witness 阈值、CLI）。
+  trust pinning、witness 阈值、公共 API 形状、CLI）。
+- 公共 API 稳定性与示例见 [`docs/API.md`](docs/API.md)；producer 辅助函数在
+  `pod-lite/experimental`。
 - 示例凭证可离线验证：`node src/cli.mjs verify manifest.json --dir examples/demo`。
 - Rekor staging 锚定已端到端跑通：SET、checkpoint、包含证明、固定日志公钥与
   两个 witness cosignature。

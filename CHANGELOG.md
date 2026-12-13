@@ -11,6 +11,29 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
+### Added
+
+- [`docs/API.md`](docs/API.md): curated public, read-only API for verifiers
+  (manifest/loading, artifact hashing, Rekor anchor/SET/checkpoint/inclusion,
+  approvals, witnesses, trust pins, rendering) with a stability policy.
+- `pod-lite/experimental`: producer-side helpers moved out of the package root
+  and explicitly marked unstable; `pod-lite/schema/manifest.schema.json` is
+  exported for external validators.
+- `npm run test:coverage` (Node built-in coverage) wired into the Node 22 CI leg.
+- `test/live/`: opt-in live Rekor anchoring test and real DSH capture-log
+  validation, gated by `POD_LIVE_REKOR` / `POD_LIVE_EVENTS_FILE`.
+- Public-API shape test that fails if producer internals leak into the root
+  export or a documented export disappears.
+
+### Changed
+
+- Review page timestamps are explicitly rendered as **UTC** (`Time (UTC)`
+  headers and a UTC footer note) so sealed/approval/witness times are not
+  confused with local time.
+- Package version bumped to `0.1.2`; the manifest format stays `podVersion 0.1`.
+
 ## [0.1.1] - 2026-12-13
 
 ### Added

@@ -54,6 +54,8 @@ intact.
 ```bash
 node test/pod.test.mjs      # unit, end-to-end and plugin-contract tests
 npm test                    # same command
+npm run test:coverage       # Node 22 coverage report (informational)
+npm run test:live           # opt-in live Rekor/DSH tests (skipped without env vars)
 npm run lint                # zero-dependency syntax + JSON checks
 node src/cli.mjs demo       # end-to-end demo in a fresh temporary directory
 

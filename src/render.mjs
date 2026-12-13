@@ -93,6 +93,7 @@ const STRINGS = {
     role: 'Role',
     action: 'Action',
     time: 'Time',
+    timeUtc: 'Time (UTC)',
     signatureFingerprint: 'Signature fingerprint',
     noChain: 'No approval entries yet.',
     anchorTitle: 'Transparency log anchoring (Rekor)',
@@ -118,6 +119,7 @@ const STRINGS = {
     rawSummary: 'View raw manifest (JSON)',
     footer: (time) => `<b>PoD-lite</b> delivery receipt · generated ${time}. Verification covers: ed25519 signature, content-addressed id, artifact sha256, optional Rekor SET/checkpoint/inclusion proof, pinned log key, witness cosignatures and the approval chain. A receipt proves the record was not tampered with; it does not prove code quality, security or business correctness. High-risk deliveries should also require replayable commands and independent tests.`,
     scope: 'scope',
+    utcNote: 'All timestamps are UTC and rendered from the manifest/sidecars; local time = UTC + your timezone offset.',
   },
   zh: {
     brand: 'Proof of Delivery · pod-lite v',
@@ -202,6 +204,7 @@ const STRINGS = {
     role: '角色',
     action: '动作',
     time: '时间',
+    timeUtc: '时间（UTC）',
     signatureFingerprint: '签名指纹',
     noChain: '尚未产生审批记录。',
     anchorTitle: '透明日志锚定（Rekor）',
@@ -227,6 +230,7 @@ const STRINGS = {
     rawSummary: '查看原始 manifest（JSON）',
     footer: (time) => `<b>PoD-lite</b> 交付凭证 · 生成于 ${time}。验证事项：ed25519 签名、内容寻址 id、产物 sha256、可选的 Rekor SET/checkpoint/包含证明、固定日志公钥、witness cosignature 与审批链。凭证证明"这份记录未被篡改"，不证明代码质量、安全性或业务正确性；高风险的交付还应要求可重放命令与独立测试。`,
     scope: 'scope',
+    utcNote: '所有时间戳均为 UTC；本地时间 = UTC + 你的时区偏移。',
   },
 };
 
@@ -402,7 +406,7 @@ export function renderReviewHtml(manifest, verification = null, options = {}) {
       <div class="cell"><div class="k">${esc(t.approvers)}</div><div class="v"><b>${esc(options.approval.summary.approvers.join(', ') || t.none)}</b></div><div class="v">${esc(t.roles)}: ${esc(options.approval.summary.roles.join(', ') || t.none)}</div></div>
     </div>
     ${Array.isArray(options.approvalChain?.approvals) && options.approvalChain.approvals.length > 0
-      ? `<table style="margin-top:12px"><thead><tr><th>#</th><th>${esc(t.approver)}</th><th>${esc(t.role)}</th><th>${esc(t.action)}</th><th>${esc(t.time)}</th><th>${esc(t.signatureFingerprint)}</th></tr></thead><tbody>
+      ? `<table style="margin-top:12px"><thead><tr><th>#</th><th>${esc(t.approver)}</th><th>${esc(t.role)}</th><th>${esc(t.action)}</th><th>${esc(t.timeUtc)}</th><th>${esc(t.signatureFingerprint)}</th></tr></thead><tbody>
         ${options.approvalChain.approvals.map((entry, index) => `<tr><td>${index + 1}</td><td>${esc(entry.payload.by)}</td><td>${esc(entry.payload.role)}</td><td>${esc(entry.payload.action)}</td><td>${esc(fmtTime(entry.payload.at))}</td><td><span class="hash">${esc(shortHash(Buffer.from(entry.signature, 'base64').toString('hex')))}</span></td></tr>`).join('')}
       </tbody></table>`
       : `<div class="empty">${esc(t.noChain)}</div>`}
@@ -429,7 +433,7 @@ export function renderReviewHtml(manifest, verification = null, options = {}) {
       <div class="cell"><div class="k">${esc(t.witnesses)}</div><div class="v"><b>${esc(options.witness.summary.witnesses.join(', ') || t.none)}</b></div><div class="v">${esc(t.thresholdLabel)} <b>${esc(String(options.witness.summary.threshold))}</b></div></div>
     </div>
     ${Array.isArray(options.witnessRecord?.witnesses) && options.witnessRecord.witnesses.length > 0
-      ? `<table style="margin-top:12px"><thead><tr><th>#</th><th>${esc(t.witnesses)}</th><th>${esc(t.role)}</th><th>${esc(t.time)}</th><th>${esc(t.signatureFingerprint)}</th></tr></thead><tbody>
+      ? `<table style="margin-top:12px"><thead><tr><th>#</th><th>${esc(t.witnesses)}</th><th>${esc(t.role)}</th><th>${esc(t.timeUtc)}</th><th>${esc(t.signatureFingerprint)}</th></tr></thead><tbody>
         ${options.witnessRecord.witnesses.map((entry, index) => `<tr><td>${index + 1}</td><td>${esc(entry.payload.by)}</td><td>${esc(entry.payload.role)}</td><td>${esc(fmtTime(entry.payload.at))}</td><td><span class="hash">${esc(shortHash(Buffer.from(entry.signature, 'base64').toString('hex')))}</span></td></tr>`).join('')}
       </tbody></table>`
       : `<div class="empty">${esc(t.noWitness)}</div>`}
@@ -453,6 +457,7 @@ export function renderReviewHtml(manifest, verification = null, options = {}) {
 
   <footer>
     ${t.footer(esc(fmtTime(options.generatedAt ?? new Date().toISOString())))}
+    <br>${esc(t.utcNote)}
   </footer>
 </div>
 </body>
@@ -484,7 +489,7 @@ function fmtTime(iso) {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return String(iso);
-  return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, 'Z');
+  return `${date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '')} UTC`;
 }
 
 function fmtNumber(value) {

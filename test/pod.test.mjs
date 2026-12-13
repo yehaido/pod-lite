@@ -41,6 +41,47 @@ import {
   verifyWitnesses,
 } from '../src/core/witness.mjs';
 
+test('public API is curated and producer internals stay in experimental', async () => {
+  const api = await import('../src/index.mjs');
+  const experimental = await import('../src/experimental.mjs');
+  const expected = [
+    'POD_VERSION',
+    'PodError',
+    'anchorPath',
+    'approvalChainPath',
+    'canonicalBytes',
+    'canonicalize',
+    'computeRoot',
+    'fingerprintOf',
+    'hashLeaf',
+    'importPublicKey',
+    'loadAnchor',
+    'loadApprovalChain',
+    'loadManifest',
+    'loadTrust',
+    'loadWitnessRecord',
+    'parseCheckpoint',
+    'renderReviewHtml',
+    'sha256Canonical',
+    'sha256Hex',
+    'sha256Text',
+    'trustPath',
+    'verifyAnchor',
+    'verifyApprovalChain',
+    'verifyCheckpoint',
+    'verifyManifest',
+    'verifyPayload',
+    'verifyPinnedLog',
+    'verifyWitnesses',
+    'witnessPath',
+  ].sort();
+  assert.deepEqual(Object.keys(api).sort(), expected);
+  assert.equal(typeof experimental.sealProject, 'function');
+  assert.equal(typeof experimental.anchorManifest, 'function');
+  assert.equal(typeof experimental.createApproval, 'function');
+  assert.equal('sealProject' in api, false, 'producer internals must not leak into the public API');
+});
+
 const CLI = fileURLToPath(new URL('../src/cli.mjs', import.meta.url));
 
 /**

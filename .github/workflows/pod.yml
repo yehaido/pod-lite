@@ -76,6 +76,9 @@ jobs:
           node scripts/check-syntax.mjs
       - name: Unit and end-to-end tests
         run: npm test
+      - name: Coverage report (Node 22)
+        if: matrix.node-version == 22
+        run: npm run test:coverage
 
   verify-receipts:
     name: Verify committed receipts

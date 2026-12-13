@@ -16,7 +16,7 @@ co-signatures.
 
 **Deep dives:** [Architecture](docs/ARCHITECTURE.md) ·
 [Threat model](docs/THREAT-MODEL.md) · [Manifest spec](docs/MANIFEST.md) ·
-[CI guide](docs/CI.md)
+[API reference](docs/API.md) · [CI guide](docs/CI.md)
 
 ## What it proves — and what it does not
 
@@ -46,7 +46,9 @@ required; there are **zero runtime dependencies**.
 ```bash
 git clone https://github.com/<owner>/pod-lite.git
 cd pod-lite
-node test/pod.test.mjs          # 14 tests, offline
+node test/pod.test.mjs          # 15 tests, offline
+npm run test:coverage           # Node 22 coverage report
+POD_LIVE_REKOR=1 npm run test:live   # optional live Rekor staging test
 node src/cli.mjs demo           # end-to-end demo receipt + review page
 npm link                        # optional: makes `pod-lite` available on PATH
 ```
@@ -188,9 +190,12 @@ docs/                architecture, threat model, manifest spec, CI, i18n
 
 ## Verification status
 
-- `node test/pod.test.mjs`: **14/14 passing** (canonical JSON, signing, seal/verify,
+- `node test/pod.test.mjs`: **15/15 passing** (canonical JSON, signing, seal/verify,
   tamper detection, replay, rendering, DSH plugin contract, RFC 6962 proof,
-  Rekor SET/checkpoint, approval chain, trust pinning, witness thresholds, CLI).
+  Rekor SET/checkpoint, approval chain, trust pinning, witness thresholds,
+  public-API shape, CLI).
+- Public API stability is documented in [`docs/API.md`](docs/API.md); producer
+  helpers live under `pod-lite/experimental`.
 - Example receipt verifies offline: `node src/cli.mjs verify manifest.json --dir examples/demo`.
 - Rekor staging anchoring has been exercised end-to-end: SET, checkpoint,
   inclusion proof, pinned log key and two witness co-signatures.

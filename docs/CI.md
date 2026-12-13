@@ -163,6 +163,16 @@ The workflow uses only the built-in `GITHUB_TOKEN`; it does not need repository
 secrets. If no release receipt is committed, the release is published without
 one and the job prints a notice instead of silently downgrading a gate.
 
+## Coverage and live tests
+
+- `npm run test:coverage` uses Node's built-in experimental test coverage and
+  runs on the Node 22 leg of the matrix. It is informational today; treat large
+  drops as a review signal.
+- `npm run test:live` runs the opt-in integration tests in `test/live/`. They
+  are skipped unless `POD_LIVE_REKOR=1` (writes a real transparency-log entry)
+  or `POD_LIVE_EVENTS_FILE` (validates a real DSH capture log) is set. Do not
+  put live tests in the default PR workflow.
+
 ## Production hardening checklist
 
 - [ ] `pod-lite trust pin` committed; CI verifies with `--require-pinned-log`.

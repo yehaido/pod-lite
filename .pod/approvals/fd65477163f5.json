@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "manifestId": "pod:fd65477163f553e660ebaf7730dba2c0ea06bcaf4020a077793d938afb7fdd50",
+  "manifestFileSha256": "fec875db1734e05abbc7990d85a1f48d6d2f96d09602f04bb401cb394000672b",
+  "policy": {
+    "threshold": 2,
+    "roles": [
+      "reviewer",
+      "maintainer"
+    ],
+    "requireRoles": [
+      "maintainer"
+    ]
+  },
+  "createdAt": "2026-12-13T11:13:28.387Z",
+  "approvals": [
+    {
+      "payload": {
+        "v": 1,
+        "manifestId": "pod:fd65477163f553e660ebaf7730dba2c0ea06bcaf4020a077793d938afb7fdd50",
+        "manifestFileSha256": "fec875db1734e05abbc7990d85a1f48d6d2f96d09602f04bb401cb394000672b",
+        "index": 0,
+        "prev": null,
+        "policySha256": "f57b1eac5f3d32a0bdf2a54ad1b099361e852bcfc62e3b356fb125cde5e04882",
+        "by": "alice",
+        "role": "reviewer",
+        "action": "review passed: v0.2.0 trust root",
+        "scope": "release",
+        "note": "",
+        "at": "2026-12-13T11:13:28.387Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAwkesWyXtGAYSPSW4E/Rs83kT/ci89ZMnoViQPIoKXXo=",
+      "signature": "pvi3ehXPnjQpphS5/uMVTaWN9qn5uROLWxGeYNvQ05pJPyqapHVNKMiQjDDpqkl0luCLFF8TFz5aN+mJmz0qDA=="
+    },
+    {
+      "payload": {
+        "v": 1,
+        "manifestId": "pod:fd65477163f553e660ebaf7730dba2c0ea06bcaf4020a077793d938afb7fdd50",
+        "manifestFileSha256": "fec875db1734e05abbc7990d85a1f48d6d2f96d09602f04bb401cb394000672b",
+        "index": 1,
+        "prev": "45b885e27c454d7c76e7ce1ef0b169229ff308e327f2b6e5eacfaf20c4a65872",
+        "policySha256": "f57b1eac5f3d32a0bdf2a54ad1b099361e852bcfc62e3b356fb125cde5e04882",
+        "by": "bob",
+        "role": "maintainer",
+        "action": "approve v0.2.0",
+        "scope": "release",
+        "note": "",
+        "at": "2026-12-13T11:13:28.627Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAlqovJVvHdFQ813PgsswOknawVY0nvQDb7G3/ukGtnRk=",
+      "signature": "UMH5PRWsXfSIGEFJZ7iLykuHmRRgJdQ8efYDS5zcsmsMH1E8RfzlPyJE7DqOUfQ34AkyJuMLjyIRp73LGjG6Cw=="
+    }
+  ],
+  "updatedAt": "2026-12-13T11:13:28.629Z"
+}

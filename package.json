@@ -29,7 +29,7 @@
     "test": "node test/pod.test.mjs && node test/trustroot.test.mjs",
     "test:coverage": "node --experimental-test-coverage test/pod.test.mjs && node --experimental-test-coverage test/trustroot.test.mjs",
     "test:live": "node test/live/rekor.live.mjs && node test/live/dsh-capture.live.mjs",
-    "lint": "node scripts/check-syntax.mjs",
+    "lint": "node scripts/check-syntax.mjs && node scripts/check-line-endings.mjs",
     "release:prepare": "node scripts/prepare-release.mjs",
     "release:check": "node scripts/check-release.mjs",
     "release:notes": "node scripts/release-notes.mjs",

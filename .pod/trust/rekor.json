@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "pins": [
+    {
+      "url": "https://rekor.sigstage.dev",
+      "logID": "d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496",
+      "keyHash": "d32f30a3",
+      "logPublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDODRU688UYGuy54mNUlaEBiQdTE9\nnYLr0lg6RXowI/QV/RE1azBn4Eg5/2uTOMbhB1/gfcHzijzFi9Tk+g1Prg==\n-----END PUBLIC KEY-----\n",
+      "pinnedAt": "2026-12-13T09:06:13.642Z",
+      "note": ""
+    }
+  ]
+}

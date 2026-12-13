@@ -11,6 +11,14 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-13
+
+### Added
+
+- A repo-root release receipt committed under `.pod/` (manifest, Rekor anchor,
+  approvals, trust pin, witness registry and review page) so the tag-driven
+  release workflow can verify and attach the delivery proof automatically.
+
 ### Fixed
 
 - Group `github/codeql-action/*` updates together in Dependabot. Splitting

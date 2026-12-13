@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "approvers": {
+    "alice": {
+      "publicKey": "MCowBQYDK2VwAyEAwkesWyXtGAYSPSW4E/Rs83kT/ci89ZMnoViQPIoKXXo=",
+      "fingerprint": "ed25519:90da97e9a1ad5f6b",
+      "role": "reviewer",
+      "createdAt": "2026-12-12T14:40:39.588Z"
+    },
+    "bob": {
+      "publicKey": "MCowBQYDK2VwAyEAlqovJVvHdFQ813PgsswOknawVY0nvQDb7G3/ukGtnRk=",
+      "fingerprint": "ed25519:2aa872a0920d1553",
+      "role": "maintainer",
+      "createdAt": "2026-12-12T14:40:39.870Z"
+    }
+  }
+}

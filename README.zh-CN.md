@@ -179,6 +179,8 @@ docs/                架构、威胁模型、manifest 规范、CI、i18n
 - 公共 API 稳定性与示例见 [`docs/API.md`](docs/API.md)；producer 辅助函数在
   `pod-lite/experimental`。
 - 示例凭证可离线验证：`node src/cli.mjs verify manifest.json --dir examples/demo`。
+- 从 v0.1.4 起，仓库会在 `.pod/` 下提交自己的 repo-root release 凭证；release
+  workflow 会校验它并附带证明文件。
 - Rekor staging 锚定已端到端跑通：SET、checkpoint、包含证明、固定日志公钥与
   两个 witness cosignature。
 - 当前引用凭证是开发产物；面向 release 的改动后会重新封存。凭证文件可提交，

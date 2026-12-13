@@ -1,0 +1,1001 @@
+{
+  "id": "pod:2fad82a1d2523f020c955425c65ea4d5d36cf13593046794d814a251e69586c4",
+  "podVersion": "0.1",
+  "createdAt": "2026-12-13T09:05:57.779Z",
+  "task": {
+    "id": "task-9e1520a30171",
+    "title": "PoD-lite v0.1.4 release receipt",
+    "source": "manual",
+    "promptSha256": null
+  },
+  "agent": {
+    "name": "PoD-lite maintainers",
+    "version": "0.1.4",
+    "harness": "manual",
+    "model": "none"
+  },
+  "workspace": {
+    "root": ".",
+    "gitRepo": false,
+    "baseCommit": null,
+    "branch": null,
+    "dirty": false
+  },
+  "diff": {
+    "patchSha256": "60aad5bd4d923bb715f8822c76bc86fb18b399db2aaa82d005bbbbc44c3f7380",
+    "files": [
+      {
+        "path": ".editorconfig",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "cb629a7878cf46c53fbf5ce31c3ed220b9101585f997caacfd3404bb578ba526"
+      },
+      {
+        "path": ".gitattributes",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "231370078c083e9dd4a6b4823c5f353452c4b9d3ae6171d1349e944c4948ff7d"
+      },
+      {
+        "path": ".github/CODEOWNERS",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "f78ef61e1df796c6a11ade6a277c29eac7b8b851fa0195ea36f06dec6bbccb30"
+      },
+      {
+        "path": ".github/dependabot.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "03e6039e19e42ce4691001afcb0ec5ef527de0fbf780b90ba9e5fdd516f080e6"
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/bug.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "4180509d347b6ade3802bfd06789bdbd40017d2672b6de69d76a79f55791dd47"
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/feature.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "da123d6ed9b73f72fd3a4a44aae1c8400dba803ebf829bddf3e8ffc57b74a2e9"
+      },
+      {
+        "path": ".github/PULL_REQUEST_TEMPLATE.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "73101fa8bca22f8fefb83f9c97990f6a48101124a9e963801d2b0827a9829ede"
+      },
+      {
+        "path": ".github/workflows/codeql.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "88b3fc4a2424e24880cfffdc9a2f8e307c4c1f4c4dcafd71de1321d2f53f4870"
+      },
+      {
+        "path": ".github/workflows/pod.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "6dc354c6983bd9db01cb25f8cecd518d375f23ae8a528d7661faca39c33ddbfb"
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "8eafd25454eeca326d716fc12e764c0725454a478199b018f68b0e5df45aff2b"
+      },
+      {
+        "path": ".gitignore",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "67944ca8547bafc230acf37784cfb00af4624f2e9ed4384fd986e742d4336f21"
+      },
+      {
+        "path": ".nvmrc",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56"
+      },
+      {
+        "path": "CHANGELOG.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "b260868626f8c24a5579eeaeb3fffc6944f608966fe63d4fc86d799b476147d2"
+      },
+      {
+        "path": "CODE_OF_CONDUCT.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "bc3d5e4defbd00c8772b5aeb4e533ab47cdd51de1e3821ea9a9581109ae71387"
+      },
+      {
+        "path": "CONTRIBUTING.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "3e6784c45104ef4776ccccb777f3feb978d76038ace49ab85662cbd2970b2e34"
+      },
+      {
+        "path": "docs/API.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "84348268463063630a7413cd7a515782b309136346af44254bdd224393c374a1"
+      },
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "dc0f4d7c6d42db72a655ac867f7a9814c4d45ccec921e0d566c99a49cdbcbcfd"
+      },
+      {
+        "path": "docs/CI.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "2e7b6f56e22c1605e635b0fed6229e7b4df0fd44e78836fde2d143a2f2d4fdf0"
+      },
+      {
+        "path": "docs/i18n.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "3600daeffe86a6c937cf9c64994f16bec243d1bc972396cfe19e537d25491cf1"
+      },
+      {
+        "path": "docs/MANIFEST.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "ddf8317bce9abd2f6a870ad13722acef323b2442e95832e1ce3d12825130055e"
+      },
+      {
+        "path": "docs/RELEASE.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "6caac52831f923f8af90151e7655e2a72a480da4c513a2c5dc979c82fe0b9d1b"
+      },
+      {
+        "path": "docs/THREAT-MODEL.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "7ee0ea1884c2cff99dba37c54ea9214763b438619891560ebdeb7617857c7c25"
+      },
+      {
+        "path": "examples/demo/artifact.txt",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "7ae7ccd874ac9e2a13eb4e6dd7ff2e1b9f12821a7cf123b2c53ea3ba37dea748"
+      },
+      {
+        "path": "examples/demo/manifest.json",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "9f11529f80669bfa5872f4f9e0e121daf2a69070aaf9970484e7633c60d3280d"
+      },
+      {
+        "path": "examples/demo/notes.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "e922b19a354e2ffa709bb35cca59452cdeb1cfc203973b81065ae3ab0a3ddcae"
+      },
+      {
+        "path": "examples/demo/README.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "9bcbb11bbe93c560e211b008c06c06a6cbc1cbf8cb6a67e578f3b3526733b880"
+      },
+      {
+        "path": "examples/demo/review.html",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "bb5b936222c7f5f3b2279bb93da8b8378cafae0f20403b86a4f7f6acbe179215"
+      },
+      {
+        "path": "examples/dsh-plugin/README.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "3688798f54a1681109545cd20eb5bc0154c598e97b2b3b137adae632a84971cc"
+      },
+      {
+        "path": "examples/github-actions/README.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "1ba2a63d9076613dadadf5773e690b87a999f7043bb1cfd623ce2231e1e55635"
+      },
+      {
+        "path": "examples/github-actions/verify.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "c17646f5457db9f1133c39cebffa50d01c8abd06bd4b6146d909df8f4a0479c3"
+      },
+      {
+        "path": "LICENSE",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "824f1affd0a89cf40ccdc03e154051cbdf173ebef605e7892374ee2ec5a01aec"
+      },
+      {
+        "path": "package.json",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "936ac1451c16e7ef6ca2c7c6ee3857f3bb7c149758665732d3ce47e1cb78e2d1"
+      },
+      {
+        "path": "plugin/cordis.patch.yml",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "28c5fd9358a42aa9c78d8cee8499896e08f3f47bcbc0e2b7156667e88ce02270"
+      },
+      {
+        "path": "plugin/docs/DETAIL.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "be135bc2b63d8b366e1fee8efdf87f1f46899c4fdfcaa39894f5179e0de9df7d"
+      },
+      {
+        "path": "plugin/docs/DETAIL.zh.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "4c44d28a76fe73cd4c58e635e3c4c4447b1e506601920159412487c8ae4d7b29"
+      },
+      {
+        "path": "plugin/icon.svg",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "28601e22c59e710296e9a882f180262fbd5e9a1da7f543d12ea62d711641ab61"
+      },
+      {
+        "path": "plugin/index.js",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "80a29a24edf64e12bd47598c993cb90d075c8cc244895d15e5448519ec733ea2"
+      },
+      {
+        "path": "plugin/locale/en.json",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "379e5f99c0508e31d828ea6b588fe7b93c6306aa4ae6da0db4021c5b9b3c7dfb"
+      },
+      {
+        "path": "plugin/locale/zh.json",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "e685dbc31cef3d6b9d63321e9ae70da61f6977b56a89416a00648261c2c87537"
+      },
+      {
+        "path": "plugin/package.json",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "76e9880709451ad86162b0a32345e597efa75370c57503cfc70a7ed4a1c3b82a"
+      },
+      {
+        "path": "README.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "943bb77dde52b5bf14362dd373d42474fb260a66bea21df8e7f6a35be88a04ba"
+      },
+      {
+        "path": "README.zh-CN.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "f781adc33ca8770306f8539f736d65791bfb02319f58a5933feeb87347ba369b"
+      },
+      {
+        "path": "schema/manifest.schema.json",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "c5f495d9e015bd25558eec89ccb6c6877476b9c0ea23167f22b147c7673d96b3"
+      },
+      {
+        "path": "scripts/check-release.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "c0ea427c4e6c56532c558ff6941bdfa8c918af560e3ebdbdb654f40aaaf8d062"
+      },
+      {
+        "path": "scripts/check-syntax.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "dfb82146a769f43b2aa307f72f8818c71c0e5cc29a1351fd610018a9e2b236e9"
+      },
+      {
+        "path": "scripts/prepare-release.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "1e96a147d384163b9dda1d3e8ebf621e98039d43558aa8ccb63deedef39ff203"
+      },
+      {
+        "path": "scripts/verify-live-capture.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "5aa5774aee771d3c57630ad11e02112884705c4017e2fcbf8a9fb7545253f3f6"
+      },
+      {
+        "path": "SECURITY.md",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "556568508c87973ece116338b6a2a228a11341a8eea6f0130b979c79e8738072"
+      },
+      {
+        "path": "src/cli.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "899773fe37648ec150cbe5cbf216aec0b1292d342458b858396efa4f1be9fcb8"
+      },
+      {
+        "path": "src/core/approvals.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "6c2b428c2f128e9ee868389d35569a6034f27bef9324edc33f933cb25a87c9f3"
+      },
+      {
+        "path": "src/core/canonical.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "7ac08438c00787928114f84e6c845c8f8721274de608e8a48ef7f6cdfc5e4333"
+      },
+      {
+        "path": "src/core/events.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "8f472babb9c7614f3a66c2cdfabb4f9f69402edb31776c4bf5366bfe05da2119"
+      },
+      {
+        "path": "src/core/hash.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "e0b19b8887114585eff40e77fb427454917f7be5130452e7b7e4f973a4fb5e88"
+      },
+      {
+        "path": "src/core/keys.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "e8755baa9333cf1fb2a481bc55fa960d0cfd957b73f41d21ead38bba97ea6afe"
+      },
+      {
+        "path": "src/core/manifest.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "efa05423a90fe5d20ae0abbde7c0884cd409503b240cc84d1b817b11de6a53ba"
+      },
+      {
+        "path": "src/core/rekor.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "c7893ddf0cfcde1f7cb99f55afec4d63d5843d8a6efac0269f07491ce73fed84"
+      },
+      {
+        "path": "src/core/trust.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "758da9892313af04346e93df9b6a13278c65c45b21ec15f13cdcbae65435b044"
+      },
+      {
+        "path": "src/core/witness.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "20a989873144bd98d2540f5bd51ab78bef918155c0da5d62430f5452cb1ba2ce"
+      },
+      {
+        "path": "src/core/workspace.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "3fae4c0b0ee9263ec508047fb156bb870ca35d261a0a8ebbb7b87539093e02d1"
+      },
+      {
+        "path": "src/experimental.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "74d84791de90937cb9a6382866d189f17da9a90009c6ab762c03d05e389e3f95"
+      },
+      {
+        "path": "src/index.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "69b2fc9a80d10a5982b9ac5d2c22cf4b33b49eecee1f691a3fe1763f093b4fef"
+      },
+      {
+        "path": "src/render.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "945240c5c392f058c15706492a4e7379dd2fb7d983df84350c94152b3f4f9760"
+      },
+      {
+        "path": "test/live/dsh-capture.live.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "5f1b41a3a68a987c68c7f5ffd864f68bbf90742a4efa82e331e62ca262dde789"
+      },
+      {
+        "path": "test/live/rekor.live.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "8d167eed422fb5e07ffa06192d45bdcd76078bedd145c111e7126cc05eab6e28"
+      },
+      {
+        "path": "test/pod.test.mjs",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "sha256": "b1801ad18b22e1c28e3736dbc4aea31856a8cba6aee219c020fe8ab6101f0e19"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "id": "cmd-mxlmce93-5een35",
+      "argv": [
+        "node",
+        "test/pod.test.mjs"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-13T09:05:50.856Z",
+      "durationMs": 4063,
+      "exitCode": 0,
+      "stdoutSha256": "f79c9f8d7d3c0e9547a0e9708ddb3387fca50b1fc76625b8f50486a27ea958aa",
+      "stdoutBytes": 3020,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "replayable": true,
+      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 16.5216\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 1.078\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 10.592\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 87.9262\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 698.0646\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 33.2586\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 65.2341\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 10.4062\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 86.2038\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 85.0984\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - CLI: i",
+      "stderrPreview": ""
+    },
+    {
+      "id": "cmd-mxlmcho3-l3x89b",
+      "argv": [
+        "node",
+        "scripts/check-syntax.mjs"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-13T09:05:56.161Z",
+      "durationMs": 4939,
+      "exitCode": 0,
+      "stdoutSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067",
+      "stdoutBytes": 40,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "replayable": true,
+      "stdoutPreview": "pod-lite: syntax and JSON checks passed\n",
+      "stderrPreview": ""
+    },
+    {
+      "id": "cmd-mxlmclp3-w4cr04",
+      "argv": [
+        "node",
+        "scripts/check-release.mjs"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-13T09:05:56.745Z",
+      "durationMs": 302,
+      "exitCode": 0,
+      "stdoutSha256": "53e04d1bec4c4446214b7eda99cb2267949c937a80dc39e26f37ff5bf159b5ef",
+      "stdoutBytes": 40,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "replayable": true,
+      "stdoutPreview": "release check passed for pod-lite@0.1.4\n",
+      "stderrPreview": ""
+    },
+    {
+      "id": "cmd-mxlmcm64-em0vjw",
+      "argv": [
+        "node",
+        "src/cli.mjs",
+        "verify",
+        "C:\\Users\\CSJ\\Documents\\deepseek-harness\\default-workspace\\pod\\examples\\demo\\manifest.json",
+        "--dir",
+        "examples/demo"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-13T09:05:57.344Z",
+      "durationMs": 285,
+      "exitCode": 0,
+      "stdoutSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7",
+      "stdoutBytes": 156,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "replayable": true,
+      "stdoutPreview": "pod-lite: verifying pod:32b8f1bf501db2aefed0a558471f95a8744b9647cd35179d5fd49ff4d3a9f51f\npod-lite: verified — signature, id and 2 artifact hash(es) match\n",
+      "stderrPreview": ""
+    }
+  ],
+  "tools": [],
+  "artifacts": [
+    {
+      "path": ".editorconfig",
+      "bytes": 350,
+      "sha256": "cb629a7878cf46c53fbf5ce31c3ed220b9101585f997caacfd3404bb578ba526",
+      "kind": "file"
+    },
+    {
+      "path": ".gitattributes",
+      "bytes": 542,
+      "sha256": "231370078c083e9dd4a6b4823c5f353452c4b9d3ae6171d1349e944c4948ff7d",
+      "kind": "file"
+    },
+    {
+      "path": ".github/CODEOWNERS",
+      "bytes": 681,
+      "sha256": "f78ef61e1df796c6a11ade6a277c29eac7b8b851fa0195ea36f06dec6bbccb30",
+      "kind": "file"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "bytes": 2258,
+      "sha256": "03e6039e19e42ce4691001afcb0ec5ef527de0fbf780b90ba9e5fdd516f080e6",
+      "kind": "file"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "bytes": 4072,
+      "sha256": "4180509d347b6ade3802bfd06789bdbd40017d2672b6de69d76a79f55791dd47",
+      "kind": "file"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature.yml",
+      "bytes": 3150,
+      "sha256": "da123d6ed9b73f72fd3a4a44aae1c8400dba803ebf829bddf3e8ffc57b74a2e9",
+      "kind": "file"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "bytes": 2623,
+      "sha256": "73101fa8bca22f8fefb83f9c97990f6a48101124a9e963801d2b0827a9829ede",
+      "kind": "report"
+    },
+    {
+      "path": ".github/workflows/codeql.yml",
+      "bytes": 1274,
+      "sha256": "88b3fc4a2424e24880cfffdc9a2f8e307c4c1f4c4dcafd71de1321d2f53f4870",
+      "kind": "file"
+    },
+    {
+      "path": ".github/workflows/pod.yml",
+      "bytes": 12225,
+      "sha256": "6dc354c6983bd9db01cb25f8cecd518d375f23ae8a528d7661faca39c33ddbfb",
+      "kind": "file"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "bytes": 3933,
+      "sha256": "8eafd25454eeca326d716fc12e764c0725454a478199b018f68b0e5df45aff2b",
+      "kind": "file"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 280,
+      "sha256": "67944ca8547bafc230acf37784cfb00af4624f2e9ed4384fd986e742d4336f21",
+      "kind": "file"
+    },
+    {
+      "path": ".nvmrc",
+      "bytes": 3,
+      "sha256": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "kind": "file"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 8955,
+      "sha256": "b260868626f8c24a5579eeaeb3fffc6944f608966fe63d4fc86d799b476147d2",
+      "kind": "report"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "bytes": 5720,
+      "sha256": "bc3d5e4defbd00c8772b5aeb4e533ab47cdd51de1e3821ea9a9581109ae71387",
+      "kind": "report"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 12604,
+      "sha256": "3e6784c45104ef4776ccccb777f3feb978d76038ace49ab85662cbd2970b2e34",
+      "kind": "report"
+    },
+    {
+      "path": "docs/API.md",
+      "bytes": 9182,
+      "sha256": "84348268463063630a7413cd7a515782b309136346af44254bdd224393c374a1",
+      "kind": "report"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 14737,
+      "sha256": "dc0f4d7c6d42db72a655ac867f7a9814c4d45ccec921e0d566c99a49cdbcbcfd",
+      "kind": "report"
+    },
+    {
+      "path": "docs/CI.md",
+      "bytes": 7770,
+      "sha256": "2e7b6f56e22c1605e635b0fed6229e7b4df0fd44e78836fde2d143a2f2d4fdf0",
+      "kind": "report"
+    },
+    {
+      "path": "docs/i18n.md",
+      "bytes": 10039,
+      "sha256": "3600daeffe86a6c937cf9c64994f16bec243d1bc972396cfe19e537d25491cf1",
+      "kind": "report"
+    },
+    {
+      "path": "docs/MANIFEST.md",
+      "bytes": 25324,
+      "sha256": "ddf8317bce9abd2f6a870ad13722acef323b2442e95832e1ce3d12825130055e",
+      "kind": "report"
+    },
+    {
+      "path": "docs/RELEASE.md",
+      "bytes": 5964,
+      "sha256": "6caac52831f923f8af90151e7655e2a72a480da4c513a2c5dc979c82fe0b9d1b",
+      "kind": "report"
+    },
+    {
+      "path": "docs/THREAT-MODEL.md",
+      "bytes": 18601,
+      "sha256": "7ee0ea1884c2cff99dba37c54ea9214763b438619891560ebdeb7617857c7c25",
+      "kind": "report"
+    },
+    {
+      "path": "examples/demo/artifact.txt",
+      "bytes": 20,
+      "sha256": "7ae7ccd874ac9e2a13eb4e6dd7ff2e1b9f12821a7cf123b2c53ea3ba37dea748",
+      "kind": "file"
+    },
+    {
+      "path": "examples/demo/manifest.json",
+      "bytes": 2971,
+      "sha256": "9f11529f80669bfa5872f4f9e0e121daf2a69070aaf9970484e7633c60d3280d",
+      "kind": "file"
+    },
+    {
+      "path": "examples/demo/notes.md",
+      "bytes": 43,
+      "sha256": "e922b19a354e2ffa709bb35cca59452cdeb1cfc203973b81065ae3ab0a3ddcae",
+      "kind": "report"
+    },
+    {
+      "path": "examples/demo/README.md",
+      "bytes": 1131,
+      "sha256": "9bcbb11bbe93c560e211b008c06c06a6cbc1cbf8cb6a67e578f3b3526733b880",
+      "kind": "report"
+    },
+    {
+      "path": "examples/demo/review.html",
+      "bytes": 14536,
+      "sha256": "bb5b936222c7f5f3b2279bb93da8b8378cafae0f20403b86a4f7f6acbe179215",
+      "kind": "report"
+    },
+    {
+      "path": "examples/dsh-plugin/README.md",
+      "bytes": 2254,
+      "sha256": "3688798f54a1681109545cd20eb5bc0154c598e97b2b3b137adae632a84971cc",
+      "kind": "report"
+    },
+    {
+      "path": "examples/github-actions/README.md",
+      "bytes": 2014,
+      "sha256": "1ba2a63d9076613dadadf5773e690b87a999f7043bb1cfd623ce2231e1e55635",
+      "kind": "report"
+    },
+    {
+      "path": "examples/github-actions/verify.yml",
+      "bytes": 1842,
+      "sha256": "c17646f5457db9f1133c39cebffa50d01c8abd06bd4b6146d909df8f4a0479c3",
+      "kind": "file"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1078,
+      "sha256": "824f1affd0a89cf40ccdc03e154051cbdf173ebef605e7892374ee2ec5a01aec",
+      "kind": "file"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1555,
+      "sha256": "936ac1451c16e7ef6ca2c7c6ee3857f3bb7c149758665732d3ce47e1cb78e2d1",
+      "kind": "file"
+    },
+    {
+      "path": "plugin/cordis.patch.yml",
+      "bytes": 124,
+      "sha256": "28c5fd9358a42aa9c78d8cee8499896e08f3f47bcbc0e2b7156667e88ce02270",
+      "kind": "file"
+    },
+    {
+      "path": "plugin/docs/DETAIL.md",
+      "bytes": 2943,
+      "sha256": "be135bc2b63d8b366e1fee8efdf87f1f46899c4fdfcaa39894f5179e0de9df7d",
+      "kind": "report"
+    },
+    {
+      "path": "plugin/docs/DETAIL.zh.md",
+      "bytes": 2898,
+      "sha256": "4c44d28a76fe73cd4c58e635e3c4c4447b1e506601920159412487c8ae4d7b29",
+      "kind": "report"
+    },
+    {
+      "path": "plugin/icon.svg",
+      "bytes": 583,
+      "sha256": "28601e22c59e710296e9a882f180262fbd5e9a1da7f543d12ea62d711641ab61",
+      "kind": "file"
+    },
+    {
+      "path": "plugin/index.js",
+      "bytes": 10460,
+      "sha256": "80a29a24edf64e12bd47598c993cb90d075c8cc244895d15e5448519ec733ea2",
+      "kind": "file"
+    },
+    {
+      "path": "plugin/locale/en.json",
+      "bytes": 581,
+      "sha256": "379e5f99c0508e31d828ea6b588fe7b93c6306aa4ae6da0db4021c5b9b3c7dfb",
+      "kind": "file"
+    },
+    {
+      "path": "plugin/locale/zh.json",
+      "bytes": 537,
+      "sha256": "e685dbc31cef3d6b9d63321e9ae70da61f6977b56a89416a00648261c2c87537",
+      "kind": "file"
+    },
+    {
+      "path": "plugin/package.json",
+      "bytes": 590,
+      "sha256": "76e9880709451ad86162b0a32345e597efa75370c57503cfc70a7ed4a1c3b82a",
+      "kind": "file"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10545,
+      "sha256": "943bb77dde52b5bf14362dd373d42474fb260a66bea21df8e7f6a35be88a04ba",
+      "kind": "report"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "bytes": 9646,
+      "sha256": "f781adc33ca8770306f8539f736d65791bfb02319f58a5933feeb87347ba369b",
+      "kind": "report"
+    },
+    {
+      "path": "schema/manifest.schema.json",
+      "bytes": 8747,
+      "sha256": "c5f495d9e015bd25558eec89ccb6c6877476b9c0ea23167f22b147c7673d96b3",
+      "kind": "file"
+    },
+    {
+      "path": "scripts/check-release.mjs",
+      "bytes": 2979,
+      "sha256": "c0ea427c4e6c56532c558ff6941bdfa8c918af560e3ebdbdb654f40aaaf8d062",
+      "kind": "file"
+    },
+    {
+      "path": "scripts/check-syntax.mjs",
+      "bytes": 2042,
+      "sha256": "dfb82146a769f43b2aa307f72f8818c71c0e5cc29a1351fd610018a9e2b236e9",
+      "kind": "file"
+    },
+    {
+      "path": "scripts/prepare-release.mjs",
+      "bytes": 4285,
+      "sha256": "1e96a147d384163b9dda1d3e8ebf621e98039d43558aa8ccb63deedef39ff203",
+      "kind": "file"
+    },
+    {
+      "path": "scripts/verify-live-capture.mjs",
+      "bytes": 6786,
+      "sha256": "5aa5774aee771d3c57630ad11e02112884705c4017e2fcbf8a9fb7545253f3f6",
+      "kind": "file"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 12342,
+      "sha256": "556568508c87973ece116338b6a2a228a11341a8eea6f0130b979c79e8738072",
+      "kind": "report"
+    },
+    {
+      "path": "src/cli.mjs",
+      "bytes": 36607,
+      "sha256": "899773fe37648ec150cbe5cbf216aec0b1292d342458b858396efa4f1be9fcb8",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/approvals.mjs",
+      "bytes": 9747,
+      "sha256": "6c2b428c2f128e9ee868389d35569a6034f27bef9324edc33f933cb25a87c9f3",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/canonical.mjs",
+      "bytes": 906,
+      "sha256": "7ac08438c00787928114f84e6c845c8f8721274de608e8a48ef7f6cdfc5e4333",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/events.mjs",
+      "bytes": 2526,
+      "sha256": "8f472babb9c7614f3a66c2cdfabb4f9f69402edb31776c4bf5366bfe05da2119",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/hash.mjs",
+      "bytes": 1043,
+      "sha256": "e0b19b8887114585eff40e77fb427454917f7be5130452e7b7e4f973a4fb5e88",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/keys.mjs",
+      "bytes": 1811,
+      "sha256": "e8755baa9333cf1fb2a481bc55fa960d0cfd957b73f41d21ead38bba97ea6afe",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/manifest.mjs",
+      "bytes": 18147,
+      "sha256": "efa05423a90fe5d20ae0abbde7c0884cd409503b240cc84d1b817b11de6a53ba",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/rekor.mjs",
+      "bytes": 20014,
+      "sha256": "c7893ddf0cfcde1f7cb99f55afec4d63d5843d8a6efac0269f07491ce73fed84",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/trust.mjs",
+      "bytes": 4483,
+      "sha256": "758da9892313af04346e93df9b6a13278c65c45b21ec15f13cdcbae65435b044",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/witness.mjs",
+      "bytes": 9299,
+      "sha256": "20a989873144bd98d2540f5bd51ab78bef918155c0da5d62430f5452cb1ba2ce",
+      "kind": "file"
+    },
+    {
+      "path": "src/core/workspace.mjs",
+      "bytes": 6958,
+      "sha256": "3fae4c0b0ee9263ec508047fb156bb870ca35d261a0a8ebbb7b87539093e02d1",
+      "kind": "file"
+    },
+    {
+      "path": "src/experimental.mjs",
+      "bytes": 1492,
+      "sha256": "74d84791de90937cb9a6382866d189f17da9a90009c6ab762c03d05e389e3f95",
+      "kind": "file"
+    },
+    {
+      "path": "src/index.mjs",
+      "bytes": 1350,
+      "sha256": "69b2fc9a80d10a5982b9ac5d2c22cf4b33b49eecee1f691a3fe1763f093b4fef",
+      "kind": "file"
+    },
+    {
+      "path": "src/render.mjs",
+      "bytes": 28594,
+      "sha256": "945240c5c392f058c15706492a4e7379dd2fb7d983df84350c94152b3f4f9760",
+      "kind": "file"
+    },
+    {
+      "path": "test/live/dsh-capture.live.mjs",
+      "bytes": 1232,
+      "sha256": "5f1b41a3a68a987c68c7f5ffd864f68bbf90742a4efa82e331e62ca262dde789",
+      "kind": "file"
+    },
+    {
+      "path": "test/live/rekor.live.mjs",
+      "bytes": 2151,
+      "sha256": "8d167eed422fb5e07ffa06192d45bdcd76078bedd145c111e7126cc05eab6e28",
+      "kind": "file"
+    },
+    {
+      "path": "test/pod.test.mjs",
+      "bytes": 26792,
+      "sha256": "b1801ad18b22e1c28e3736dbc4aea31856a8cba6aee219c020fe8ab6101f0e19",
+      "kind": "file"
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-and-e2e-tests",
+      "status": "pass",
+      "detail": "exit 0 · 4.1s",
+      "evidenceSha256": "f79c9f8d7d3c0e9547a0e9708ddb3387fca50b1fc76625b8f50486a27ea958aa"
+    },
+    {
+      "name": "syntax-and-json-lint",
+      "status": "pass",
+      "detail": "exit 0 · 4.9s",
+      "evidenceSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067"
+    },
+    {
+      "name": "release-readiness",
+      "status": "pass",
+      "detail": "exit 0 · 302ms",
+      "evidenceSha256": "53e04d1bec4c4446214b7eda99cb2267949c937a80dc39e26f37ff5bf159b5ef"
+    },
+    {
+      "name": "example-receipt-verification",
+      "status": "pass",
+      "detail": "exit 0 · 285ms",
+      "evidenceSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7"
+    }
+  ],
+  "approvals": [],
+  "cost": {
+    "tokensIn": null,
+    "tokensOut": null,
+    "usd": null,
+    "wallClockMs": 6490
+  },
+  "environment": {
+    "os": "win32",
+    "arch": "x64",
+    "node": "v22.18.0",
+    "cwd": "."
+  },
+  "note": "PoD-lite v0.1.4 repo-root release receipt. Includes: public proof commit under .pod; Dependabot CodeQL lockstep grouping; release workflow verifies and attaches this receipt.",
+  "signer": {
+    "alg": "ed25519",
+    "publicKey": "MCowBQYDK2VwAyEAxJGXWcBDLf1skjpCTt9x6cnKht2lhoE+9ZZFai/D9gs=",
+    "signature": "AAsyysGYBXhTVc+4Z/M2xF7nu9/H/JwsWbatKzPzUTcOn+1ccOV3p1msAyKwGCojrFkQ/ywOLxyZCfEjzd0KDg==",
+    "signedAt": "2026-12-13T09:05:57.779Z"
+  }
+}

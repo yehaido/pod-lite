@@ -1,5 +1,6 @@
 # PoD-lite local state (covers the repo root and nested workspaces)
 **/.pod/keys/
+**/.pod/config.json
 **/.pod/events.jsonl
 **/.pod/review-*.html
 **/.pod/tmp/

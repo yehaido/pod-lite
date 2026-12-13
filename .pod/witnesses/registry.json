@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "witnesses": {
+    "w1": {
+      "publicKey": "MCowBQYDK2VwAyEAiAtc7rDZbbHthI8AKucaeap+lkkd1Jf+GWRzrBv/1i0=",
+      "fingerprint": "ed25519:5f6f816049db015e",
+      "role": "witness",
+      "createdAt": "2026-12-13T00:32:07.579Z"
+    },
+    "w2": {
+      "publicKey": "MCowBQYDK2VwAyEAlXOiuVtXAr+zBjSODnurOj9qYbSALaz88/5Ge0h6LcE=",
+      "fingerprint": "ed25519:7fda02d82384a79f",
+      "role": "witness",
+      "createdAt": "2026-12-13T00:32:07.851Z"
+    }
+  }
+}

@@ -45,7 +45,7 @@ PoD-lite 目前是 pre-npm 的源码分发，要求 Node **>= 20**，**零运行
 ```bash
 git clone https://github.com/yehaido/pod-lite.git
 cd pod-lite
-npm test                        # 22 项测试，全程离线
+npm test                        # 24 项测试，全程离线
 npm run test:coverage           # Node 22 覆盖率报告
 POD_LIVE_REKOR=1 npm run test:live   # 可选：真实 Rekor staging 测试
 node src/cli.mjs demo           # 端到端示例凭证 + 审查页
@@ -183,7 +183,7 @@ docs/                架构、威胁模型、manifest 规范、信任根、CI、
 
 ## 验证状态
 
-- `npm test`：**22 项通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、
+- `npm test`：**24 项通过**（canonical、签名、seal/verify、篡改检测、重放、渲染、
   DSH 插件契约、RFC 6962 证明、Rekor SET/checkpoint、审批链、trust pinning、
   witness 阈值、trust 元数据签名/轮换/防回滚、公共 API 形状、CLI）。
 - 公共 API 稳定性与示例见 [`docs/API.md`](docs/API.md)；producer 辅助函数在

@@ -510,7 +510,7 @@ export async function bootstrapRoot({
   return { ok: true, checks, fingerprint: fingerprintBytes(bytes), root: meta, cacheDir: dir };
 }
 
-function verifyRootUpdate(newRootMeta, trustedRootMeta, { now = new Date() } = {}) {
+export function verifyRootUpdate(newRootMeta, trustedRootMeta, { now = new Date() } = {}) {
   const checks = [];
   const trustedVersion = trustedRootMeta?.signed?.version;
   const newVersion = newRootMeta?.signed?.version;

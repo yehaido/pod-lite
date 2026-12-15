@@ -17,6 +17,7 @@ import {
   updateTrust,
   verifyRegistryFiles,
   verifyRoot,
+  verifyRootUpdate,
   verifyTrustBundle,
 } from '../src/core/trustroot.mjs';
 import { generateKeyPair } from '../src/core/keys.mjs';
@@ -314,6 +315,78 @@ test('trust registries: pinned registry hash is enforced', async () => {
     await writeFile(path.join(root, 'registry.json'), '{"v":1,"approvers":["tampered"]}\n', 'utf8');
     const bad = await verifyRegistryFiles({ root, bundle: verified });
     assert.equal(bad.ok, false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('trust root rotation: 2-of-3 cross-signing requires old and new thresholds', async () => {
+  const oldKey = generateKeyPair();
+  const newKeys = [generateKeyPair(), generateKeyPair(), generateKeyPair()];
+  const targetsKeys = [generateKeyPair()];
+  const snapshotKeys = [generateKeyPair()];
+  const timestampKeys = [generateKeyPair()];
+  const shared = { targetsKeys, snapshotKeys, timestampKeys };
+
+  const oldRoot = makeRoot({ version: 1, rootKeys: [oldKey], ...shared, threshold: 1 });
+  const newRootBase = makeRoot({ version: 2, rootKeys: newKeys, ...shared, threshold: 2 });
+  const newRoot = signWith(newRootBase, [oldKey]);
+  assert.equal(verifyRoot(newRoot).ok, true);
+  assert.equal(verifyRootUpdate(newRoot, oldRoot).ok, true);
+
+  // New-root threshold alone is not enough: an old-root signature is required.
+  const withoutOld = newRootBase;
+  assert.equal(verifyRoot(withoutOld).ok, true);
+  assert.equal(verifyRootUpdate(withoutOld, oldRoot).ok, false);
+
+  // Old-root signature alone is not enough: two new-root signatures are required.
+  const oldKeyId = keyIdOfPublicKey(oldKey.publicKeyBase64);
+  const oneNew = {
+    ...newRootBase,
+    signatures: [
+      ...newRootBase.signatures.slice(0, 1),
+      ...newRoot.signatures.filter((entry) => entry.keyid === oldKeyId),
+    ],
+  };
+  assert.equal(verifyRoot(oneNew).ok, false);
+  assert.equal(verifyRootUpdate(oneNew, oldRoot).ok, false);
+});
+
+test('trust update: cached root v1 accepts cross-signed v2 and rejects rollback', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'pod-trust-'));
+  try {
+    const keys = makeKeys();
+    const trustDir = path.join(root, 'trust');
+    await makeTrustDir(trustDir, keys);
+    const oldFp = await fingerprintFile(path.join(trustDir, 'root.json'));
+    const first = await updateTrust({ root, trustDir, expectedFingerprint: oldFp });
+    assert.equal(first.ok, true, JSON.stringify(first.checks.filter((check) => !check.ok), null, 2));
+    const oldRootBytes = await readFile(path.join(trustDir, 'root.json'));
+
+    const newRootKeys = [generateKeyPair(), generateKeyPair(), generateKeyPair()];
+    let newRoot = makeRoot({
+      version: 2,
+      rootKeys: newRootKeys,
+      targetsKeys: keys.targetsKeys,
+      snapshotKeys: keys.snapshotKeys,
+      timestampKeys: keys.timestampKeys,
+      threshold: 2,
+    });
+    newRoot = signWith(newRoot, [keys.rootKeys[0]]);
+    const newRootBytes = Buffer.from(`${JSON.stringify(newRoot, null, 2)}\n`, 'utf8');
+    await writeFile(path.join(trustDir, 'root.json'), newRootBytes);
+    const newFp = fingerprintBytes(newRootBytes);
+    await writeFile(path.join(trustDir, 'root.fingerprint'), `${newFp}\n`, 'utf8');
+
+    const rotated = await updateTrust({ root, trustDir, expectedFingerprint: newFp });
+    assert.equal(rotated.ok, true, JSON.stringify(rotated.checks.filter((check) => !check.ok), null, 2));
+    assert.equal(rotated.root.signed.version, 2);
+
+    // Restoring the old root is a downgrade and must be rejected.
+    await writeFile(path.join(trustDir, 'root.json'), oldRootBytes);
+    const rolledBack = await updateTrust({ root, trustDir, expectedFingerprint: oldFp });
+    assert.equal(rolledBack.ok, false);
+    assert.equal(rolledBack.checks.some((check) => check.name === 'trust-root:rollback' && !check.ok), true);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

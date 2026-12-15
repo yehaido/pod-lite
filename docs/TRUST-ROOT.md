@@ -42,7 +42,8 @@ sources byte-match. Targets policy sets `release.requireEnvironment:
 The private keys used for this bootstrap live **outside the repository**
 (`<workspace>/.pod/trust-keys/`). Back them up offline; never commit them.
 Replacing a key requires a new root version signed by both the old and new root
-keys (see the RFC).
+keys; use `scripts/rotate-trust-root.mjs` and the
+[rotation rehearsal](../docs/rehearsals/2026-12-15-root-rotation.md).
 
 This is deliberately honest about the stage: the metadata format supports
 thresholds, but the project currently has one maintainer. 2-of-3 root custody
@@ -129,6 +130,9 @@ trust/
 - **Root rotation**: create a new root version signed by the old root threshold
   **and** the new root threshold; increment the version; publish the new
   fingerprint. Clients verify the cross-signature from their cached root.
+  Rehearsed 1-of-1 → 2-of-3 on disposable keys in
+  [`docs/rehearsals/2026-12-15-root-rotation.md`](rehearsals/2026-12-15-root-rotation.md);
+  production remains 1-of-1 until three independent custodians exist.
 - **Expiry**: timestamp is the freshness gate; a release gate fails closed when
   it expires. Rotate/sign before the expiry window.
 
@@ -230,6 +234,6 @@ Mitigated: first-use Rekor key substitution (signed pins), rollback/freeze of
 trust files (versions + expiry), registry tampering (signed hashes), staging vs
 production confusion (environment policy enforced by release verification).
 
-Still open: no gossip/networked witness service, no automated timestamp
-refresh yet, no root revocation broadcast, and a 1-of-1 root is weaker than a
+Still open: no gossip/networked witness service, no root revocation broadcast,
+actual 2-of-3 custody (rehearsed only), and a 1-of-1 root is weaker than a
 threshold. See [THREAT-MODEL.md](THREAT-MODEL.md) for residual risks.

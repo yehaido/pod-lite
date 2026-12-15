@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "manifestId": "pod:2ce2810fad5494ddf894b19e59f894de5bd7a1417b8792e707cf41b252ce3941",
+  "manifestFileSha256": "2c520947feba49935e81b8580d2831110b957ca61f4979377e381cc481dc1c91",
+  "policy": {
+    "threshold": 2,
+    "roles": [
+      "reviewer",
+      "maintainer"
+    ],
+    "requireRoles": [
+      "maintainer"
+    ]
+  },
+  "createdAt": "2026-12-15T13:11:47.260Z",
+  "approvals": [
+    {
+      "payload": {
+        "v": 1,
+        "manifestId": "pod:2ce2810fad5494ddf894b19e59f894de5bd7a1417b8792e707cf41b252ce3941",
+        "manifestFileSha256": "2c520947feba49935e81b8580d2831110b957ca61f4979377e381cc481dc1c91",
+        "index": 0,
+        "prev": null,
+        "policySha256": "f57b1eac5f3d32a0bdf2a54ad1b099361e852bcfc62e3b356fb125cde5e04882",
+        "by": "alice",
+        "role": "reviewer",
+        "action": "review passed: root rotation tooling + rehearsal",
+        "scope": "release",
+        "note": "",
+        "at": "2026-12-15T13:11:47.261Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAwkesWyXtGAYSPSW4E/Rs83kT/ci89ZMnoViQPIoKXXo=",
+      "signature": "T34lZZN5IwCm1yMxOjKszFLuS1g/VyurCP2LGtaT4xTO1ErFY67vLVJhRBLgfvFXWG47Lxqln0GhbB6LkJ8SBw=="
+    },
+    {
+      "payload": {
+        "v": 1,
+        "manifestId": "pod:2ce2810fad5494ddf894b19e59f894de5bd7a1417b8792e707cf41b252ce3941",
+        "manifestFileSha256": "2c520947feba49935e81b8580d2831110b957ca61f4979377e381cc481dc1c91",
+        "index": 1,
+        "prev": "f373ab2f2e669a51775045a7015b61a44094fcb49404343626ccc9c4711c7bff",
+        "policySha256": "f57b1eac5f3d32a0bdf2a54ad1b099361e852bcfc62e3b356fb125cde5e04882",
+        "by": "bob",
+        "role": "maintainer",
+        "action": "approve v0.2.3",
+        "scope": "release",
+        "note": "",
+        "at": "2026-12-15T13:11:47.498Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAlqovJVvHdFQ813PgsswOknawVY0nvQDb7G3/ukGtnRk=",
+      "signature": "jZWL9Moa7kRsPZQpdo+wt+p26wXkKkE7A9EIHvKNXarurYHFVrgAnyn6bWzC1adflKJIOn6KdirrUTPzyIv7Bw=="
+    }
+  ],
+  "updatedAt": "2026-12-15T13:11:47.499Z"
+}

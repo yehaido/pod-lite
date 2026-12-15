@@ -11,6 +11,26 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-15
+
+### Added
+
+- `scripts/rotate-trust-root.mjs`: cross-signed root rotation (old root
+  threshold **and** new root threshold); supports 1-of-1 → 2-of-3 and preserves
+  unchanged targets/snapshot/timestamp files.
+- Public `verifyRootUpdate` API for verifying root rotation metadata.
+- [`docs/rehearsals/2026-12-15-root-rotation.md`](docs/rehearsals/2026-12-15-root-rotation.md):
+  successful disposable-key rehearsal of root v1 (1-of-1) → root v2 (2-of-3),
+  including cached-client upgrade and rollback rejection.
+- Two additional trust-root tests: cross-sign threshold enforcement and
+  cached-root v1 → v2 upgrade / rollback (9 trust-root tests total; 24 overall).
+
+### Changed
+
+- Root rotation runbook added to [TRUST-ROOT.md](docs/TRUST-ROOT.md).
+- Package version bumped to `0.2.3`; production trust root remains v1 (1-of-1)
+  and targets v2 / timestamp v2.
+
 ## [0.2.2] - 2026-12-15
 
 ### Added

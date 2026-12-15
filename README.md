@@ -56,7 +56,7 @@ required; there are **zero runtime dependencies**.
 ```bash
 git clone https://github.com/yehaido/pod-lite.git
 cd pod-lite
-npm test                        # 22 tests, offline
+npm test                        # 24 tests, offline
 npm run test:coverage           # Node 22 coverage report
 POD_LIVE_REKOR=1 npm run test:live   # optional live Rekor staging test
 node src/cli.mjs demo           # end-to-end demo receipt + review page
@@ -211,7 +211,7 @@ docs/                architecture, threat model, manifest spec, trust root, CI, 
 
 ## Verification status
 
-- `npm test`: **22 tests passing** (canonical JSON, signing, seal/verify,
+- `npm test`: **24 tests passing** (canonical JSON, signing, seal/verify,
   tamper detection, replay, rendering, DSH plugin contract, RFC 6962 proof,
   Rekor SET/checkpoint, approval chain, trust pinning, witness thresholds,
   trust metadata signatures/rotation/rollback, public-API shape, CLI).

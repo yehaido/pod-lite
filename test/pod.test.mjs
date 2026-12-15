@@ -81,6 +81,7 @@ test('public API is curated and producer internals stay in experimental', async 
     'verifyPinnedLog',
     'verifyRegistryFiles',
     'verifyRoot',
+    'verifyRootUpdate',
     'verifyTrustBundle',
     'verifyWitnesses',
     'witnessPath',

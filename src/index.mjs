@@ -50,5 +50,6 @@ export {
   updateTrust,
   verifyRegistryFiles,
   verifyRoot,
+  verifyRootUpdate,
   verifyTrustBundle,
 } from './core/trustroot.mjs';

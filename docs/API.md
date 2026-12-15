@@ -175,6 +175,7 @@ The registry (`.pod/approvers/registry.json`) is the trust input for roles; see
 | --- | --- | --- |
 | `loadTrustDirectory(dir)` | `Promise<TrustFiles>` | Reads root/targets/snapshot/timestamp bytes |
 | `verifyRoot(rootMeta, opts?)` | `{ ok, checks, signed }` | Self-signatures, threshold roles, expiry |
+| `verifyRootUpdate(newRoot, trustedRoot, opts?)` | `{ ok, checks }` | Cross-signed root rotation: old + new root thresholds |
 | `verifyTrustBundle(files, opts?)` | `BundleResult` | Root + targets + snapshot + timestamp + hash bindings |
 | `bootstrapRoot({ root, rootFile, expectedFingerprint })` | `Promise<Result>` | First import requires an out-of-band fingerprint |
 | `updateTrust({ root, trustDir, cacheDir, expectedFingerprint, offline })` | `Promise<TrustResult>` | Verify, anti-rollback and cache; bootstraps when needed |

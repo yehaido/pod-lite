@@ -80,4 +80,5 @@ export {
   signMetadata,
   trustCacheDir,
   validateTargets,
+  verifyRootUpdate,
 } from './core/trustroot.mjs';

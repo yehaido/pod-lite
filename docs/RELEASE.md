@@ -95,6 +95,7 @@ attach and verify them.
 pod-lite seal --artifact src --artifact schema --artifact docs --artifact README.md \
   --note "vX.Y.Z release candidate"
 pod-lite anchor latest --pin             # explicit URL; staging for rehearsal
+pod-lite anchor latest --environment production --pin   # v0.2.1+ release anchors
 pod-lite witness sign latest --by w1
 pod-lite witness sign latest --by w2
 pod-lite approve latest --by alice --action "review passed" --scope release
@@ -111,14 +112,14 @@ pod-lite trust update --trust-dir trust \
   --fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)"
 pod-lite verify latest --online --require-anchor --require-approvals \
   --require-pinned-log --require-witness --require-trust-root \
+  --require-production-log \
   --trust-dir trust \
   --trust-fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)"
 ```
 
 The release workflow performs this automatically when `trust/root.json` and
-`trust/root.fingerprint` are committed. Production Rekor pinning is planned for
-v0.2.1; v0.2.0 release receipts use staging and targets must say
-`environment: "staging"`.
+`trust/root.fingerprint` are committed, and requires the anchor to use the
+production Rekor pin.
 
 Commit the public proof files:
 `.pod/latest.json`, `.pod/manifests/`, `.pod/anchors/`, `.pod/approvals/`,

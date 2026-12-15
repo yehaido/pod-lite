@@ -1,6 +1,6 @@
 # Trust root
 
-Status: **v0.2.0 implementation**. Companion documents:
+Status: **v0.2.1 implementation**. Companion documents:
 [THREAT-MODEL.md](THREAT-MODEL.md), [ARCHITECTURE.md](ARCHITECTURE.md),
 [RFC-0001](rfcs/0001-trust-root.md), [CI.md](CI.md).
 
@@ -9,16 +9,28 @@ verifier no longer has to trust a repository checkout for Rekor log pins,
 approver identities or witness identities. The transport (git/HTTPS) is still
 untrusted: the signatures are what matter.
 
-## Current root (v0.2.0, solo-maintainer bootstrap)
+## Current root (v0.2.1, solo-maintainer bootstrap)
 
 ```text
 root version       1
 root fingerprint   sha256:9653d64891f21c7abfed49a04c3fac21f8f53d658a8ea92193bcac51bd49bc11
 root expires       2027-12-13T11:04:41.497Z
-targets version    1
-targets expires    2027-06-11T11:04:41.500Z
-timestamp expires  2027-03-13T11:04:41.504Z
+targets version    2
+targets expires    2027-06-13T12:44:54.397Z
+timestamp expires  2027-03-15T12:44:54.405Z
 ```
+
+Pinned Rekor logs (signed in targets v2):
+
+| Environment | URL | logID | Key file sha256 |
+| --- | --- | --- | --- |
+| staging | `https://rekor.sigstage.dev` | `d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496` | verified by earlier ceremony |
+| production | `https://rekor.sigstore.dev` | `c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d` | `dce5ef715502ec9f3cdfd11f8cc384b31a6141023d3e7595e9908a81cb6241bd` |
+
+The production key was verified against **both** the Rekor API
+(`/api/v1/log/publicKey`) and the Sigstore TUF `rekor.pub` target; the two
+sources byte-match. Targets policy sets `release.requireEnvironment:
+"production"`.
 
 | Role | Key ID | Threshold | Custody |
 | --- | --- | --- | --- |
@@ -91,8 +103,9 @@ This:
 6. then runs the existing anchor/approval/witness/manifest checks.
 
 `--require-production-log` additionally requires the anchor's log pin to be
-tagged `environment: "production"`. v0.2.0 release receipts still use staging;
-production pinning is scheduled for v0.2.1 (see the RFC decisions).
+tagged `environment: "production"`. Starting with v0.2.1, tagged release
+receipts are anchored to production Rekor; staging remains available for local
+development, demos and tests.
 
 ## Metadata layout
 
@@ -109,7 +122,8 @@ trust/
 
 - **Targets/snapshot/timestamp**: edit/rebuild the signed documents, increment
   their versions, publish a new snapshot+timestamp. Use
-  `scripts/build-trust-root.mjs` with the key directory.
+  `scripts/build-trust-root.mjs` with the key directory and `--reuse-root`
+  when the root itself is unchanged.
 - **Registry change**: update the registry, rebuild targets with new hashes,
   then re-seal release proofs.
 - **Root rotation**: create a new root version signed by the old root threshold
@@ -122,8 +136,27 @@ trust/
 # Rebuild metadata with existing keys (private keys outside the repo)
 node scripts/build-trust-root.mjs \
   --keys-dir ../.pod/trust-keys \
-  --out trust
+  --reuse-root \
+  --out trust \
+  --targets-version 3 --snapshot-version 3 --timestamp-version 3
 ```
+
+Production pin rebuild (as used for v0.2.1):
+
+```bash
+node scripts/build-trust-root.mjs \
+  --keys-dir ../.pod/trust-keys \
+  --reuse-root \
+  --out trust \
+  --targets-version 2 --snapshot-version 2 --timestamp-version 2 \
+  --production-url https://rekor.sigstore.dev \
+  --production-pubkey-sha256 dce5ef715502ec9f3cdfd11f8cc384b31a6141023d3e7595e9908a81cb6241bd \
+  --release-environment production
+```
+
+The key hash above must be re-verified against both the Rekor API and the
+Sigstore TUF target before any rebuild; never copy a key hash from a single
+source.
 
 ## Key ceremony (bootstrap)
 
@@ -141,7 +174,7 @@ the repository. Before calling this production-grade:
 
 Mitigated: first-use Rekor key substitution (signed pins), rollback/freeze of
 trust files (versions + expiry), registry tampering (signed hashes), staging vs
-production confusion (environment policy once production is enabled).
+production confusion (environment policy enforced by release verification).
 
 Still open: no gossip/networked witness service, no automated timestamp
 refresh yet, no root revocation broadcast, and a 1-of-1 root is weaker than a

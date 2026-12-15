@@ -2,8 +2,8 @@
   "signed": {
     "_type": "targets",
     "specVersion": "1.0",
-    "version": 1,
-    "expires": "2027-06-11T11:04:41.500Z",
+    "version": 2,
+    "expires": "2027-06-13T12:44:54.397Z",
     "rekorLogs": [
       {
         "logId": "d32f30a3c32d639c2b762205a21c7bb07788e68283a4ae6f42118723a1bea496",
@@ -11,7 +11,16 @@
         "environment": "staging",
         "status": "active",
         "publicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDODRU688UYGuy54mNUlaEBiQdTE9\nnYLr0lg6RXowI/QV/RE1azBn4Eg5/2uTOMbhB1/gfcHzijzFi9Tk+g1Prg==\n-----END PUBLIC KEY-----\n",
-        "validFrom": "2026-12-13T10:23:56.331Z",
+        "validFrom": "2026-12-13T11:13:27.505Z",
+        "validUntil": null
+      },
+      {
+        "logId": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+        "url": "https://rekor.sigstore.dev",
+        "environment": "production",
+        "status": "active",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2G2Y+2tabdTV5BcGiBIx0a9fAFwr\nkBbmLSGtks4L3qX6yYY0zufBnhC8Ur/iy55GhWP/9A/bY2LhC30M9+RYtw==\n-----END PUBLIC KEY-----\n",
+        "validFrom": "2026-12-15T12:44:54.396Z",
         "validUntil": null
       }
     ],
@@ -40,14 +49,14 @@
         "threshold": 2
       },
       "release": {
-        "requireEnvironment": "staging"
+        "requireEnvironment": "production"
       }
     }
   },
   "signatures": [
     {
       "keyid": "431c1a0aa38f4b032f92139cc31bb0a21a09f2e345c6d2ee419fa8789d6dfbfc",
-      "sig": "GKzHgbP3ofo3tcUAU3Skkm4MDQIfYCbItEBnSwVNRBHcbdFAnUdD9jev8xLB4CojtBn/AMNRNwnRQeSPPpEuAg=="
+      "sig": "B7szs3kJhzjp1agt+vxA+4STGfHYGVOjTnX9//J1cprEzMmIS+al1IiaBRHOmussjt0WnHNd/ct4u+IuRseIBg=="
     }
   ]
 }

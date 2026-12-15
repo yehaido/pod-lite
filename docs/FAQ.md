@@ -80,13 +80,16 @@ claim.
 
 ## Is it production-ready?
 
-v0.1.x is usable and has end-to-end tests, threat modelling and a release gate.
+v0.2.x is usable and has end-to-end tests, threat modelling, signed trust
+metadata and a release gate.
 Read the [threat model](THREAT-MODEL.md) for residual risks. Known limitations:
 
-- Rekor log pinning is currently TOFU + human review (a signed trust root is
-  proposed in [RFC-0001](rfcs/0001-trust-root.md));
+- Rekor log pins are authorized by signed trust metadata
+  ([TRUST-ROOT.md](TRUST-ROOT.md)); the root is currently 1-of-1 (solo
+  maintainer) and production pinning is active since v0.2.1;
 - no networked witness service yet;
-- key revocation/expiry is manual until the trust root lands;
+- trust metadata rotation/expiry is manual; automated timestamp refresh and
+  2-of-3 custody are still open;
 - `--replay` executes recorded commands and is not a sandbox.
 
 ## Which keys exist?
@@ -134,5 +137,5 @@ Use GitHub private vulnerability reporting as described in
 
 - [THREAT-MODEL.md](THREAT-MODEL.md): adversaries, mitigations, residual risks.
 - [ARCHITECTURE.md](ARCHITECTURE.md): components, state, design decisions.
-- [RFC-0001](rfcs/0001-trust-root.md): proposed trust root, rotation and
-  production Rekor pinning.
+- [RFC-0001](rfcs/0001-trust-root.md): trust root, rotation and production Rekor
+  pinning design (implemented in v0.2.0/v0.2.1).

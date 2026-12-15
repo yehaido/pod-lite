@@ -125,7 +125,8 @@ pod-lite verify latest --online --require-anchor --require-pinned-log
 锚定记录在 `.pod/anchors/`。v0.1 使用 `.pod/trust/rekor.json` 固定日志公钥；v0.2 增加
 `trust/` 下签名的 root/targets/snapshot/timestamp 元数据。clean checkout 可用发布过的
 root fingerprint bootstrap，然后 `--require-trust-root` 校验日志 pin、registry 哈希与
-防回滚版本。生产 Rekor pin 计划在 v0.2.1 切换；本地 witness cosignature 已可用。
+防回滚版本。自 v0.2.1 起 release 凭证锚定到 production Rekor（`rekor.sigstore.dev`）；
+本地 witness cosignature 已可用。
 
 ## 多签审批与独立见证
 

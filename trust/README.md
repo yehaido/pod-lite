@@ -8,6 +8,9 @@ This directory contains the signed trust metadata used by PoD-lite v0.2+.
 - `timestamp.json` — freshness binding to `snapshot.json`
 - `root.fingerprint` — published sha256 of `root.json`
 
+Current metadata: root v1, targets v2 (staging + production Rekor pins),
+snapshot v2, timestamp v2.
+
 Current fingerprint:
 
 ```text

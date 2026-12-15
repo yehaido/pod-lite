@@ -85,7 +85,7 @@ jobs:
           # fails rather than silently downgrading.
           args=(--json --online --require-anchor --require-approvals --require-pinned-log)
           if [ -f trust/root.json ] && [ -f trust/root.fingerprint ]; then
-            args+=(--require-trust-root --trust-dir trust \
+            args+=(--require-trust-root --require-production-log --trust-dir trust \
               --trust-fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)")
           fi
           if compgen -G ".pod/anchors/*.witness.json" > /dev/null; then
@@ -143,6 +143,13 @@ jobs:
           for file in .pod/trust/*.json; do
             cp "$file" "release-assets/pod-trust-$(basename "$file")"
           done
+          if [ -f trust/root.json ]; then
+            cp trust/root.json release-assets/pod-trust-root.json
+            cp trust/targets.json release-assets/pod-trust-targets.json
+            cp trust/snapshot.json release-assets/pod-trust-snapshot.json
+            cp trust/timestamp.json release-assets/pod-trust-timestamp.json
+            cp trust/root.fingerprint release-assets/pod-trust-root.fingerprint
+          fi
           if [ -f .pod/witnesses/registry.json ]; then
             cp .pod/witnesses/registry.json release-assets/pod-witnesses-registry.json
           fi

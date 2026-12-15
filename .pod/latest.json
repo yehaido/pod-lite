@@ -1,45 +1,52 @@
 {
-  "id": "pod:fd65477163f553e660ebaf7730dba2c0ea06bcaf4020a077793d938afb7fdd50",
+  "id": "pod:9e9c09b145c9aa753a5ad9d1a83a54e26cf7ac88af01ae944e20ecf11b5fdcd2",
   "podVersion": "0.1",
-  "createdAt": "2026-12-13T11:13:08.999Z",
+  "createdAt": "2026-12-15T12:47:22.501Z",
   "task": {
-    "id": "task-38ec9f3a7c45",
-    "title": "PoD-lite v0.2.0 release receipt",
+    "id": "task-902254606b55",
+    "title": "PoD-lite v0.2.1 release receipt",
     "source": "manual",
     "promptSha256": null
   },
   "agent": {
     "name": "PoD-lite maintainers",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "harness": "manual",
     "model": "none"
   },
   "workspace": {
     "root": ".",
     "gitRepo": true,
-    "baseCommit": "8411c1a4390aa34daff523ed6b7fa75734110353",
+    "baseCommit": "2a17070e6040dbf3b14bc5ed6048ba90666787f0",
     "branch": "main",
     "dirty": true
   },
   "diff": {
-    "patchSha256": "d10c0a801a52259def886e304dd303b99533bd44de588a1226b17b6606da3b07",
+    "patchSha256": "f88808da13d912d2c6f48b62174ea3dc2261e0f480192520ead6373d685f737c",
     "files": [
       {
-        "path": ".pod/anchors/c867078cd86c.json",
+        "path": ".github/workflows/release.yml",
+        "status": "modified",
+        "additions": 8,
+        "deletions": 1,
+        "sha256": "1e0e4a4d35940fc52fd83dc90bd34d43f0b01491ac4ed0fbdb0c93a7b68081a5"
+      },
+      {
+        "path": ".pod/anchors/fd65477163f5.json",
         "status": "deleted",
         "additions": 0,
         "deletions": 40,
         "sha256": null
       },
       {
-        "path": ".pod/anchors/c867078cd86c.witness.json",
+        "path": ".pod/anchors/fd65477163f5.witness.json",
         "status": "deleted",
         "additions": 0,
         "deletions": 50,
         "sha256": null
       },
       {
-        "path": ".pod/approvals/c867078cd86c.json",
+        "path": ".pod/approvals/fd65477163f5.json",
         "status": "deleted",
         "additions": 0,
         "deletions": 55,
@@ -49,92 +56,176 @@
         "path": ".pod/latest.json",
         "status": "deleted",
         "additions": 0,
-        "deletions": 876,
+        "deletions": 759,
         "sha256": null
       },
       {
-        "path": ".pod/manifests/c867078cd86c.json",
+        "path": ".pod/manifests/fd65477163f5.json",
         "status": "deleted",
         "additions": 0,
-        "deletions": 876,
+        "deletions": 759,
         "sha256": null
+      },
+      {
+        "path": "CHANGELOG.md",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 0,
+        "sha256": "f8ca21f98cb3135168bfc1db0d131a3dac48a99a686e647f93fb37c2f6744f8d"
+      },
+      {
+        "path": "docs/CI.md",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 1,
+        "sha256": "a04b802a08212a6b3d9fcd21e57857f3b73dd2b9571e1714d5f78d6beac8cd20"
+      },
+      {
+        "path": "docs/FAQ.md",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 6,
+        "sha256": "2ff07fe663d31c71b58ee5c58ef84d238e419c1cfb74e03405500b0b83babbae"
       },
       {
         "path": "docs/receipts/v0.2.0-review.html",
         "status": "deleted",
         "additions": 0,
-        "deletions": 1059,
+        "deletions": 942,
         "sha256": null
+      },
+      {
+        "path": "docs/RELEASE.md",
+        "status": "modified",
+        "additions": 4,
+        "deletions": 3,
+        "sha256": "6e1d8be0ad0299d0d75cb0a545b4d3cde32ca823aee665472f03b22acac4899e"
+      },
+      {
+        "path": "docs/rfcs/0001-trust-root.md",
+        "status": "modified",
+        "additions": 4,
+        "deletions": 3,
+        "sha256": "c07298fdcc7e3c13d69278f6c3df9da721e96f662b60bb3789cd3d1f5afccede"
+      },
+      {
+        "path": "docs/TRUST-ROOT.md",
+        "status": "modified",
+        "additions": 43,
+        "deletions": 10,
+        "sha256": "e78054e2a6f07eefe43702ea1f761d6d4440ad7462020d91101fc3da84803afd"
       },
       {
         "path": "package.json",
         "status": "modified",
         "additions": 1,
         "deletions": 1,
-        "sha256": "25be3529ae18ba0000192e51ae79fed7252108f1f514d713eb444fb705a72e8d"
+        "sha256": "7ae36c9ac1f634214e3b2ff0b1cfb8317f389ad3979906595c024ac738a434c3"
+      },
+      {
+        "path": "README.md",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 2,
+        "sha256": "770492eb08f791df1fe40ab11ddb7febeaa723618f89a6357b95bc314fd4fbcc"
       },
       {
         "path": "README.zh-CN.md",
         "status": "modified",
-        "additions": 0,
-        "deletions": 0,
-        "sha256": "40a20c974779bbbb80722a9cc8784eec56a76f9f4cdd4cf15f2d51262db96bf1"
+        "additions": 2,
+        "deletions": 1,
+        "sha256": "f916f7b3eecc6b1821c5738230d47ccb3b30f5381c5ea65eb79418bbd90b283e"
       },
       {
-        "path": "scripts/check-line-endings.mjs",
-        "status": "added",
-        "additions": 0,
+        "path": "scripts/build-trust-root.mjs",
+        "status": "modified",
+        "additions": 62,
+        "deletions": 23,
+        "sha256": "d94f5b3b186b91ac5c1c5e24a5724b1f3a3bb1a581bf1164955871007e469baf"
+      },
+      {
+        "path": "test/trustroot.test.mjs",
+        "status": "modified",
+        "additions": 10,
+        "deletions": 3,
+        "sha256": "eda7663729d726c6e434f7f0d965bf09fcd2899b15da824f31d6ee5e459720b1"
+      },
+      {
+        "path": "trust/README.md",
+        "status": "modified",
+        "additions": 3,
         "deletions": 0,
-        "sha256": "93c444c1914d02ef02e4534f896d703740dca6cb8fc058bc5ceb3ec06d3d911e"
+        "sha256": "b80b2d461e0a154ea36fc9c7557ff6f5dea4a5be32ca837d8dcb8fc8a56b808c"
+      },
+      {
+        "path": "trust/snapshot.json",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 6,
+        "sha256": "105dd420245199e264ac6b357a373bad1586e3ece0878f8a52104679987008ff"
+      },
+      {
+        "path": "trust/targets.json",
+        "status": "modified",
+        "additions": 14,
+        "deletions": 5,
+        "sha256": "e8a1d31efa3389f90507ca40c21d38b29683c86f98f5f21eea55090b0126dd23"
+      },
+      {
+        "path": "trust/timestamp.json",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 5,
+        "sha256": "cc8bddb32d9fad2e3b3da391113ee1a91c032c37b6ba9024940a797bcdf66758"
       }
     ]
   },
   "commands": [
     {
-      "id": "cmd-mxlqvsv8-5liljx",
+      "id": "cmd-mxop4n06-8exfpy",
       "argv": [
         "node",
         "test/pod.test.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T11:12:58.081Z",
-      "durationMs": 7419,
+      "startedAt": "2026-12-15T12:47:07.517Z",
+      "durationMs": 5252,
       "exitCode": 0,
-      "stdoutSha256": "b7a70921044d507ddd8f43f14710bc4f9f29d01447b4e90d5fd19302ee9598cf",
+      "stdoutSha256": "88d5a67d212ae4b06d84ec13915ab821dfa02c93a3fb364731e319d9db71853d",
       "stdoutBytes": 3028,
       "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderrBytes": 0,
       "replayable": true,
-      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 18.845\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 2.9321\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 5.9842\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 1741.0599\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 926.8457\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 260.7168\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 294.1682\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 1.5263\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 322.2545\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 310.889\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - CL",
+      "stdoutPreview": "TAP version 13\n# Subtest: public API is curated and producer internals stay in experimental\nok 1 - public API is curated and producer internals stay in experimental\n  ---\n  duration_ms: 13.7932\n  type: 'test'\n  ...\n# Subtest: canonical JSON is stable for key order and drops undefined\nok 2 - canonical JSON is stable for key order and drops undefined\n  ---\n  duration_ms: 1.3158\n  type: 'test'\n  ...\n# Subtest: ed25519 payloads verify and reject tampering\nok 3 - ed25519 payloads verify and reject tampering\n  ---\n  duration_ms: 6.6465\n  type: 'test'\n  ...\n# Subtest: seal + verify round-trip, and tampering is detected\nok 4 - seal + verify round-trip, and tampering is detected\n  ---\n  duration_ms: 261.4375\n  type: 'test'\n  ...\nreplay-ok\n# Subtest: replay reports matching and mismatching commands\nok 5 - replay reports matching and mismatching commands\n  ---\n  duration_ms: 808.5183\n  type: 'test'\n  ...\n# Subtest: render produces a self-contained review page\nok 6 - render produces a self-contained review page\n  ---\n  duration_ms: 218.7655\n  type: 'test'\n  ...\n# Subtest: DSH plugin contract: session events become hash-consistent JSONL evidence\nok 7 - DSH plugin contract: session events become hash-consistent JSONL evidence\n  ---\n  duration_ms: 296.7466\n  type: 'test'\n  ...\n# Subtest: RFC 6962 inclusion proof reconstruction matches a synthetic tree\nok 8 - RFC 6962 inclusion proof reconstruction matches a synthetic tree\n  ---\n  duration_ms: 1.4482\n  type: 'test'\n  ...\n# Subtest: Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\nok 9 - Rekor anchor: dry-run proposal, mock log entry, verification and tamper detection\n  ---\n  duration_ms: 290.1942\n  type: 'test'\n  ...\n# Subtest: multi-signature chain: threshold, required roles, ordering and tamper detection\nok 10 - multi-signature chain: threshold, required roles, ordering and tamper detection\n  ---\n  duration_ms: 279.4784\n  type: 'test'\n  ...\n# Subtest: CLI: init accepts approval policy and anchor --dry-run emits a hashedrekord proposal\nok 11 - C",
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlqvysa-eu65x2",
+      "id": "cmd-mxop4rcm-fbcpar",
       "argv": [
         "node",
         "test/trustroot.test.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T11:12:58.957Z",
-      "durationMs": 624,
+      "startedAt": "2026-12-15T12:47:08.617Z",
+      "durationMs": 722,
       "exitCode": 0,
-      "stdoutSha256": "194b8832293244d8e1e558705d12942bbd6450017854420c688031c0042e942c",
-      "stdoutBytes": 1448,
+      "stdoutSha256": "823901e966bb3d535c404eeeb48093f50ea5189e25f9ac3edf11b14fc0402fb5",
+      "stdoutBytes": 1449,
       "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderrBytes": 0,
       "replayable": true,
-      "stdoutPreview": "TAP version 13\n# Subtest: trust metadata: sign, load and verify root/targets/snapshot/timestamp\nok 1 - trust metadata: sign, load and verify root/targets/snapshot/timestamp\n  ---\n  duration_ms: 55.6492\n  type: 'test'\n  ...\n# Subtest: trust metadata: tampering with targets is detected\nok 2 - trust metadata: tampering with targets is detected\n  ---\n  duration_ms: 38.5885\n  type: 'test'\n  ...\n# Subtest: trust root: threshold signatures and expired root fail closed\nok 3 - trust root: threshold signatures and expired root fail closed\n  ---\n  duration_ms: 21.0574\n  type: 'test'\n  ...\n# Subtest: trust update: bootstrap with fingerprint, cache, anti-rollback and offline mode\nok 4 - trust update: bootstrap with fingerprint, cache, anti-rollback and offline mode\n  ---\n  duration_ms: 109.8957\n  type: 'test'\n  ...\n# Subtest: trust bootstrap: wrong fingerprint is rejected\nok 5 - trust bootstrap: wrong fingerprint is rejected\n  ---\n  duration_ms: 43.007\n  type: 'test'\n  ...\n# Subtest: trust pins: select by logID, environment and active/retired status\nok 6 - trust pins: select by logID, environment and active/retired status\n  ---\n  duration_ms: 44.5198\n  type: 'test'\n  ...\n# Subtest: trust registries: pinned registry hash is enforced\nok 7 - trust registries: pinned registry hash is enforced\n  ---\n  duration_ms: 53.6796\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 379.882\n",
+      "stdoutPreview": "TAP version 13\n# Subtest: trust metadata: sign, load and verify root/targets/snapshot/timestamp\nok 1 - trust metadata: sign, load and verify root/targets/snapshot/timestamp\n  ---\n  duration_ms: 64.0959\n  type: 'test'\n  ...\n# Subtest: trust metadata: tampering with targets is detected\nok 2 - trust metadata: tampering with targets is detected\n  ---\n  duration_ms: 50.9108\n  type: 'test'\n  ...\n# Subtest: trust root: threshold signatures and expired root fail closed\nok 3 - trust root: threshold signatures and expired root fail closed\n  ---\n  duration_ms: 54.8119\n  type: 'test'\n  ...\n# Subtest: trust update: bootstrap with fingerprint, cache, anti-rollback and offline mode\nok 4 - trust update: bootstrap with fingerprint, cache, anti-rollback and offline mode\n  ---\n  duration_ms: 131.339\n  type: 'test'\n  ...\n# Subtest: trust bootstrap: wrong fingerprint is rejected\nok 5 - trust bootstrap: wrong fingerprint is rejected\n  ---\n  duration_ms: 40.0321\n  type: 'test'\n  ...\n# Subtest: trust pins: select by logID, environment and active/retired status\nok 6 - trust pins: select by logID, environment and active/retired status\n  ---\n  duration_ms: 39.1645\n  type: 'test'\n  ...\n# Subtest: trust registries: pinned registry hash is enforced\nok 7 - trust registries: pinned registry hash is enforced\n  ---\n  duration_ms: 49.9839\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 443.2242\n",
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlqvzgn-4hu2nx",
+      "id": "cmd-mxop4s2v-atwcym",
       "argv": [
         "node",
         "scripts/check-syntax.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T11:13:04.977Z",
-      "durationMs": 5769,
+      "startedAt": "2026-12-15T12:47:14.571Z",
+      "durationMs": 5730,
       "exitCode": 0,
       "stdoutSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067",
       "stdoutBytes": 40,
@@ -145,14 +236,14 @@
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlqw43r-l8vixl",
+      "id": "cmd-mxop4wp0-b01iyn",
       "argv": [
         "node",
         "scripts/check-line-endings.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T11:13:05.490Z",
-      "durationMs": 265,
+      "startedAt": "2026-12-15T12:47:15.300Z",
+      "durationMs": 472,
       "exitCode": 0,
       "stdoutSha256": "ca0d04f7d3367273c20594d547d92c90d2141bc4d349a55e989299f538177100",
       "stdoutBytes": 30,
@@ -163,25 +254,25 @@
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlqw4jj-fckk6l",
+      "id": "cmd-mxop4xec-dz4bb6",
       "argv": [
         "node",
         "scripts/check-release.mjs"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T11:13:06.042Z",
-      "durationMs": 250,
+      "startedAt": "2026-12-15T12:47:15.994Z",
+      "durationMs": 261,
       "exitCode": 0,
-      "stdoutSha256": "d9789667f4ee3ccf3a7565d937b64aac1d47f0579988549d494f5ad98dd099dc",
+      "stdoutSha256": "4f401ebdf4217503f9a3f8e40a0e5a004937cddca198c83c3c8cb832273dcc54",
       "stdoutBytes": 40,
       "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderrBytes": 0,
       "replayable": true,
-      "stdoutPreview": "release check passed for pod-lite@0.2.0\n",
+      "stdoutPreview": "release check passed for pod-lite@0.2.1\n",
       "stderrPreview": ""
     },
     {
-      "id": "cmd-mxlqw4ye-7vsl5g",
+      "id": "cmd-mxop4xvg-u2y3d6",
       "argv": [
         "node",
         "src/cli.mjs",
@@ -191,8 +282,8 @@
         "examples/demo"
       ],
       "cwd": ".",
-      "startedAt": "2026-12-13T11:13:06.625Z",
-      "durationMs": 295,
+      "startedAt": "2026-12-15T12:47:16.661Z",
+      "durationMs": 311,
       "exitCode": 0,
       "stdoutSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7",
       "stdoutBytes": 156,
@@ -261,8 +352,8 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "bytes": 5967,
-      "sha256": "c8a0b1fcda621db427e96c855b458a60432d9053f5689d5fc5cfd89f49194a6a",
+      "bytes": 6415,
+      "sha256": "1e0e4a4d35940fc52fd83dc90bd34d43f0b01491ac4ed0fbdb0c93a7b68081a5",
       "kind": "file"
     },
     {
@@ -279,8 +370,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 12874,
-      "sha256": "d3de842313411ccba52dc9e06e53b0907b7e1f667fe00329ec4202183e910ebe",
+      "bytes": 13883,
+      "sha256": "f8ca21f98cb3135168bfc1db0d131a3dac48a99a686e647f93fb37c2f6744f8d",
       "kind": "report"
     },
     {
@@ -309,8 +400,8 @@
     },
     {
       "path": "docs/CI.md",
-      "bytes": 8272,
-      "sha256": "36d54db0a17502968b5f40ebccbbfe2bf64f0897d4b625076d4c4697bf9567bb",
+      "bytes": 8300,
+      "sha256": "a04b802a08212a6b3d9fcd21e57857f3b73dd2b9571e1714d5f78d6beac8cd20",
       "kind": "report"
     },
     {
@@ -321,8 +412,8 @@
     },
     {
       "path": "docs/FAQ.md",
-      "bytes": 5750,
-      "sha256": "826eefad0334b6a43f28c450a1b532f1e9faf4e9cf6ef11501eb08cc9501c798",
+      "bytes": 5909,
+      "sha256": "2ff07fe663d31c71b58ee5c58ef84d238e419c1cfb74e03405500b0b83babbae",
       "kind": "report"
     },
     {
@@ -339,14 +430,14 @@
     },
     {
       "path": "docs/RELEASE.md",
-      "bytes": 6714,
-      "sha256": "9b3eefdb7c5dce517a3470c1921e7756be98023dd341597979a1075035c90f33",
+      "bytes": 6751,
+      "sha256": "6e1d8be0ad0299d0d75cb0a545b4d3cde32ca823aee665472f03b22acac4899e",
       "kind": "report"
     },
     {
       "path": "docs/rfcs/0001-trust-root.md",
-      "bytes": 28910,
-      "sha256": "ed5bf4a89e1532fb1f24af301df33aee169478b19a8a6c64896e2d9efa7594df",
+      "bytes": 28940,
+      "sha256": "c07298fdcc7e3c13d69278f6c3df9da721e96f662b60bb3789cd3d1f5afccede",
       "kind": "report"
     },
     {
@@ -363,8 +454,8 @@
     },
     {
       "path": "docs/TRUST-ROOT.md",
-      "bytes": 5844,
-      "sha256": "db54f3d3f6bdc2a71ec0cd637b7348a871c826ab8318d7192ba5aa246c6a735a",
+      "bytes": 7259,
+      "sha256": "e78054e2a6f07eefe43702ea1f761d6d4440ad7462020d91101fc3da84803afd",
       "kind": "report"
     },
     {
@@ -424,7 +515,7 @@
     {
       "path": "package.json",
       "bytes": 1755,
-      "sha256": "25be3529ae18ba0000192e51ae79fed7252108f1f514d713eb444fb705a72e8d",
+      "sha256": "7ae36c9ac1f634214e3b2ff0b1cfb8317f389ad3979906595c024ac738a434c3",
       "kind": "file"
     },
     {
@@ -477,14 +568,14 @@
     },
     {
       "path": "README.md",
-      "bytes": 11644,
-      "sha256": "422d77efbab5504a976b819208cef30be795f978bd321c605155285d317457db",
+      "bytes": 11681,
+      "sha256": "770492eb08f791df1fe40ab11ddb7febeaa723618f89a6357b95bc314fd4fbcc",
       "kind": "report"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 10681,
-      "sha256": "40a20c974779bbbb80722a9cc8784eec56a76f9f4cdd4cf15f2d51262db96bf1",
+      "bytes": 10723,
+      "sha256": "f916f7b3eecc6b1821c5738230d47ccb3b30f5381c5ea65eb79418bbd90b283e",
       "kind": "report"
     },
     {
@@ -501,8 +592,8 @@
     },
     {
       "path": "scripts/build-trust-root.mjs",
-      "bytes": 7236,
-      "sha256": "c2ac20b55e6af22bdc0f513f4ab3d52519f6e3e7ca05168b24becbb0e9536915",
+      "bytes": 8846,
+      "sha256": "d94f5b3b186b91ac5c1c5e24a5724b1f3a3bb1a581bf1164955871007e469baf",
       "kind": "file"
     },
     {
@@ -657,14 +748,14 @@
     },
     {
       "path": "test/trustroot.test.mjs",
-      "bytes": 13397,
-      "sha256": "7f44cd7c20579984d1d322256e314f0b8efab78283f2b93a00cb905182b25b82",
+      "bytes": 14049,
+      "sha256": "eda7663729d726c6e434f7f0d965bf09fcd2899b15da824f31d6ee5e459720b1",
       "kind": "file"
     },
     {
       "path": "trust/README.md",
-      "bytes": 835,
-      "sha256": "d822016d7e787275ceef2bbf5b00d299d5167301ef31b9d1f6860e6f2c95925d",
+      "bytes": 936,
+      "sha256": "b80b2d461e0a154ea36fc9c7557ff6f5dea4a5be32ca837d8dcb8fc8a56b808c",
       "kind": "report"
     },
     {
@@ -682,19 +773,19 @@
     {
       "path": "trust/snapshot.json",
       "bytes": 571,
-      "sha256": "c4962d3b231a699e75c3a37f237c5e16eda14b06b6a13a4f6423c6155b8ee594",
+      "sha256": "105dd420245199e264ac6b357a373bad1586e3ece0878f8a52104679987008ff",
       "kind": "file"
     },
     {
       "path": "trust/targets.json",
-      "bytes": 1575,
-      "sha256": "4575cc430dc9f53159dacd7e6acf6e8200d183de4042b4182ed5e85b2c37264b",
+      "bytes": 2073,
+      "sha256": "e8a1d31efa3389f90507ca40c21d38b29683c86f98f5f21eea55090b0126dd23",
       "kind": "file"
     },
     {
       "path": "trust/timestamp.json",
       "bytes": 572,
-      "sha256": "da47d63ff89c91c5e6bfb739fa2426e9df2c4a356349bb16eb90ab1418c672dc",
+      "sha256": "cc8bddb32d9fad2e3b3da391113ee1a91c032c37b6ba9024940a797bcdf66758",
       "kind": "file"
     }
   ],
@@ -702,37 +793,37 @@
     {
       "name": "unit-and-e2e-tests",
       "status": "pass",
-      "detail": "exit 0 · 7.4s",
-      "evidenceSha256": "b7a70921044d507ddd8f43f14710bc4f9f29d01447b4e90d5fd19302ee9598cf"
+      "detail": "exit 0 · 5.3s",
+      "evidenceSha256": "88d5a67d212ae4b06d84ec13915ab821dfa02c93a3fb364731e319d9db71853d"
     },
     {
       "name": "trust-root-tests",
       "status": "pass",
-      "detail": "exit 0 · 624ms",
-      "evidenceSha256": "194b8832293244d8e1e558705d12942bbd6450017854420c688031c0042e942c"
+      "detail": "exit 0 · 722ms",
+      "evidenceSha256": "823901e966bb3d535c404eeeb48093f50ea5189e25f9ac3edf11b14fc0402fb5"
     },
     {
-      "name": "syntax-json-and-line-endings",
+      "name": "syntax-and-json",
       "status": "pass",
-      "detail": "exit 0 · 5.8s",
+      "detail": "exit 0 · 5.7s",
       "evidenceSha256": "6d6b79448fcf83a410d5468dbfe2e76327339c6bcd86a702b023fceff33dc067"
     },
     {
       "name": "line-endings-lf",
       "status": "pass",
-      "detail": "exit 0 · 265ms",
+      "detail": "exit 0 · 472ms",
       "evidenceSha256": "ca0d04f7d3367273c20594d547d92c90d2141bc4d349a55e989299f538177100"
     },
     {
       "name": "release-readiness",
       "status": "pass",
-      "detail": "exit 0 · 250ms",
-      "evidenceSha256": "d9789667f4ee3ccf3a7565d937b64aac1d47f0579988549d494f5ad98dd099dc"
+      "detail": "exit 0 · 261ms",
+      "evidenceSha256": "4f401ebdf4217503f9a3f8e40a0e5a004937cddca198c83c3c8cb832273dcc54"
     },
     {
       "name": "example-receipt-verification",
       "status": "pass",
-      "detail": "exit 0 · 295ms",
+      "detail": "exit 0 · 311ms",
       "evidenceSha256": "e59e415e489561c6a3d57033d8b956ddc2f68a7af456952302fa6984925d4eb7"
     }
   ],
@@ -741,7 +832,7 @@
     "tokensIn": null,
     "tokensOut": null,
     "usd": null,
-    "wallClockMs": 8549
+    "wallClockMs": 9147
   },
   "environment": {
     "os": "win32",
@@ -749,11 +840,11 @@
     "node": "v22.18.0",
     "cwd": "."
   },
-  "note": "PoD-lite v0.2.0 release receipt. Signed trust metadata (root/targets/snapshot/timestamp), fingerprint bootstrap, anti-rollback, log pin + registry verification, trust CLI/tests, LF-only guard. Manifest format remains 0.1.",
+  "note": "PoD-lite v0.2.1 release receipt. Adds production Rekor pin (verified API + Sigstore TUF), trust targets v2, production release gate, auto-attached trust assets. Manifest format remains 0.1.",
   "signer": {
     "alg": "ed25519",
     "publicKey": "MCowBQYDK2VwAyEAxJGXWcBDLf1skjpCTt9x6cnKht2lhoE+9ZZFai/D9gs=",
-    "signature": "ACBl8r4s5IsQTgm+Rv4Y7ZkH0GFJDd7l+h0NRaBQww0uO2ZCkeKGFKGZDTlzDsoJUGBgfr2sTpQ67R1FKWjfCw==",
-    "signedAt": "2026-12-13T11:13:08.999Z"
+    "signature": "+QXJnEBNKEvLWvs3As/sIn2Qzveq7vF/PgE4WfGdW2zBuOpdsDawFBH2I6W2nkJnYl4ybWCbY6Bf30uncOzvBQ==",
+    "signedAt": "2026-12-15T12:47:22.501Z"
   }
 }

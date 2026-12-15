@@ -11,6 +11,29 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
+### Added
+
+- **Production Rekor pin** in signed targets metadata
+  (`c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d`,
+  `https://rekor.sigstore.dev`). The key file hash
+  (`dce5ef715502ec9f3cdfd11f8cc384b31a6141023d3e7595e9908a81cb6241bd`) was
+  verified against both the Rekor API and the Sigstore TUF `rekor.pub` target.
+- Release receipts are anchored to production Rekor and release verification
+  requires `--require-production-log` together with the signed trust root.
+- Release workflow automatically attaches the committed `trust/` metadata
+  (root, targets, snapshot, timestamp, fingerprint) as release assets.
+- Trust metadata targets now pin both staging and production pins with
+  `release.requireEnvironment: production`.
+
+### Changed
+
+- Targets/snapshot/timestamp versions bumped to 2; root version and
+  fingerprint are unchanged. Timestamp expiry refreshed.
+- Package version bumped to `0.2.1`; the receipt manifest format stays
+  `podVersion 0.1`.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

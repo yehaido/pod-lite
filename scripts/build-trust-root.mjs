@@ -36,6 +36,25 @@ const targetsVersion = Number(arg('targets-version', '1'));
 const snapshotVersion = Number(arg('snapshot-version', '1'));
 const timestampVersion = Number(arg('timestamp-version', '1'));
 const generate = flag('generate-keys');
+const reuseRoot = flag('reuse-root');
+const productionUrl = arg('production-url', '');
+const productionKeyHash = arg('production-pubkey-sha256', '');
+const releaseEnvironment = arg('release-environment', 'staging');
+
+async function fetchProductionLog(url) {
+  const base = String(url).replace(/\/+$/, '');
+  if (!base.startsWith('https://')) throw new Error('production-url must be https');
+  const res = await fetch(`${base}/api/v1/log/publicKey`, { signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`production Rekor publicKey -> HTTP ${res.status}`);
+  const pem = await res.text();
+  const fileSha = sha256Hex(Buffer.from(pem, 'utf8'));
+  if (!productionKeyHash) throw new Error('--production-pubkey-sha256 is required to pin production');
+  if (fileSha !== productionKeyHash) {
+    throw new Error(`production key hash mismatch: ${fileSha} != ${productionKeyHash}`);
+  }
+  const logId = sha256Hex(createPublicKey(pem).export({ type: 'spki', format: 'der' }));
+  return { url: base, logId, pem, fileSha };
+}
 
 async function loadKeys() {
   const roles = new Map();
@@ -83,34 +102,54 @@ async function main() {
     snapshot: { threshold: 1, keyids: [roles.get('snapshot').keyid] },
     timestamp: { threshold: 1, keyids: [roles.get('timestamp').keyid] },
   };
-  const rootSigned = {
-    _type: 'root',
-    specVersion: TRUST_SPEC_VERSION,
-    version: rootVersion,
-    expires: arg('root-expires', days(365)),
-    consistentSnapshot: true,
-    keys: entries,
-    roles: rolesBlock,
-  };
-  const rootMeta = signMetadata({ signed: rootSigned, signatures: [] }, roles.get('root').privatePem);
-  const rootBytes = Buffer.from(`${JSON.stringify(rootMeta, null, 2)}\n`, 'utf8');
+  let rootBytes;
+  if (reuseRoot) {
+    rootBytes = await readFile(path.join(outDir, 'root.json'));
+  } else {
+    const rootSigned = {
+      _type: 'root',
+      specVersion: TRUST_SPEC_VERSION,
+      version: rootVersion,
+      expires: arg('root-expires', days(365)),
+      consistentSnapshot: true,
+      keys: entries,
+      roles: rolesBlock,
+    };
+    const rootMeta = signMetadata({ signed: rootSigned, signatures: [] }, roles.get('root').privatePem);
+    rootBytes = Buffer.from(`${JSON.stringify(rootMeta, null, 2)}\n`, 'utf8');
+  }
+
+  const logs = [
+    {
+      logId: staging.logID,
+      url: String(staging.url).replace(/\/+$/, ''),
+      environment: 'staging',
+      status: 'active',
+      publicKey: staging.logPublicKeyPem,
+      validFrom: staging.pinnedAt ?? new Date().toISOString(),
+      validUntil: null,
+    },
+  ];
+  if (productionUrl) {
+    const production = await fetchProductionLog(productionUrl);
+    logs.push({
+      logId: production.logId,
+      url: production.url,
+      environment: 'production',
+      status: 'active',
+      publicKey: production.pem,
+      validFrom: new Date().toISOString(),
+      validUntil: null,
+    });
+    process.stdout.write(`production pin ${production.logId} (key file sha256 ${production.fileSha})\n`);
+  }
 
   const targetsSigned = {
     _type: 'targets',
     specVersion: TRUST_SPEC_VERSION,
     version: targetsVersion,
     expires: arg('targets-expires', days(180)),
-    rekorLogs: [
-      {
-        logId: staging.logID,
-        url: String(staging.url).replace(/\/+$/, ''),
-        environment: 'staging',
-        status: 'active',
-        publicKey: staging.logPublicKeyPem,
-        validFrom: staging.pinnedAt ?? new Date().toISOString(),
-        validUntil: null,
-      },
-    ],
+    rekorLogs: logs,
     registries: {
       approvers: await registry('.pod/approvers/registry.json'),
       witnesses: await registry('.pod/witnesses/registry.json'),
@@ -118,7 +157,7 @@ async function main() {
     policies: {
       approvals: { threshold: 2, roles: ['reviewer', 'maintainer'], requireRole: 'maintainer' },
       witnesses: { threshold: 2 },
-      release: { requireEnvironment: 'staging' },
+      release: { requireEnvironment: releaseEnvironment },
     },
   };
   const targetsMeta = signMetadata({ signed: targetsSigned, signatures: [] }, roles.get('targets').privatePem);

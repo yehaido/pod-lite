@@ -142,8 +142,9 @@ Anchors are stored in `.pod/anchors/`. v0.1 pinned the log key in
 `.pod/trust/rekor.json`; v0.2 adds signed metadata under `trust/`
 (root/targets/snapshot/timestamp). A clean checkout can bootstrap from the
 published root fingerprint and then `--require-trust-root` verifies the log pin,
-registry hashes and anti-rollback versions. The production Rekor pin is
-scheduled for v0.2.1; local witness co-signatures are supported today.
+registry hashes and anti-rollback versions. Release receipts are anchored to
+production Rekor (`rekor.sigstore.dev`) since v0.2.1; local witness
+co-signatures are supported today.
 
 ## Multi-signature approvals and witnesses
 

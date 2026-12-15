@@ -158,7 +158,8 @@ next to the receipt. Anchoring is append-only and idempotent enough to retry.
    `--online --require-anchor --require-approvals --require-pinned-log` (and
    `--require-witness` when a witness sidecar is present); if `trust/root.json`
    and `trust/root.fingerprint` are committed, it also passes
-   `--require-trust-root --trust-dir trust --trust-fingerprint <published>`;
+   `--require-trust-root --require-production-log --trust-dir trust
+   --trust-fingerprint <published>`;
 5. extracts the matching `CHANGELOG.md` section for the tag (falling back to
    generated notes), creates the GitHub Release, and attaches the committed
    proof files (manifest, anchors, approvals, trust pin, witness registry) to

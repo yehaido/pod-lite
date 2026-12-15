@@ -1,7 +1,8 @@
 # RFC-0001: Trust root, key rotation and production Rekor pinning
 
-- **Status:** Accepted — implemented for v0.2.0 (staging / 1-of-1 bootstrap;
-  production pinning and 2-of-3 custody tracked for v0.2.1+)
+- **Status:** Accepted — implemented in v0.2.0 (trust metadata / 1-of-1
+  bootstrap) and v0.2.1 (production Rekor pin + release gate); 2-of-3 custody
+  and automated timestamp refresh remain
 - **Author:** PoD-lite maintainers
 - **Created:** 2026-12-13
 - **Target:** v0.2.0
@@ -618,7 +619,7 @@ implementation acceptance tests.
 | # | Decision | Consequence |
 | --- | --- | --- |
 | D1 | **Threshold-capable format, 1-of-1 operation initially.** The metadata format supports 1..N thresholds; v0.2.0 operates a single offline root key, clearly documented as a solo-maintainer bootstrap. 2-of-3 becomes the target before v1.0, once independent key holders exist. | Honest governance; no pretend multi-sig; rotation path already supported |
-| D2 | **Staging first, production in v0.2.1.** v0.2.0 implements both pin environments but release receipts remain on staging; v0.2.1 performs the production key ceremony and flips the release gate. | Avoids permanent production-log pollution before the ceremony is rehearsed |
+| D2 | **Staging first, production in v0.2.1.** v0.2.0 implemented both pin environments; v0.2.1 performed the production key ceremony and flipped the release gate. | Implemented: production logID c0d23d6a… pinned after API + Sigstore TUF verification |
 | D3 | **Automate timestamp only.** A dedicated short-lived timestamp key lives in a protected CI environment and refreshes metadata on a schedule; root, targets and snapshot keys stay offline/manual. | Freshness without exposing the high-value keys |
 | D4 | **Metadata in git under `trust/`.** Signed metadata is reviewed via PRs and protected by branch rules; transport security is not relied upon. A separate signed repository is deferred. | Reviewable, auditable, no new infrastructure |
 

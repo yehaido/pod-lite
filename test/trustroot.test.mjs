@@ -82,6 +82,9 @@ async function makeTrustDir(dir, {
   const log = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const logPublicPem = log.publicKey.export({ type: 'spki', format: 'pem' });
   const logId = sha256Hex(log.publicKey.export({ type: 'spki', format: 'der' }));
+  const prod = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const prodPublicPem = prod.publicKey.export({ type: 'spki', format: 'pem' });
+  const prodId = sha256Hex(prod.publicKey.export({ type: 'spki', format: 'der' }));
   const registryPath = path.join(dir, '..', 'registry.json');
   await writeFile(registryPath, registryContent, 'utf8');
   const registryBytes = Buffer.from(registryContent, 'utf8');
@@ -92,6 +95,7 @@ async function makeTrustDir(dir, {
     expires: targetsExpires,
     rekorLogs: [
       { logId, url: 'https://rekor.sigstage.dev', environment: logEnvironment, status: 'active', publicKey: logPublicPem, validFrom: '2026-01-01T00:00:00Z', validUntil: null },
+      { logId: prodId, url: 'https://rekor.sigstore.dev', environment: 'production', status: 'active', publicKey: prodPublicPem, validFrom: '2026-01-01T00:00:00Z', validUntil: null },
       { logId: sha256Hex(Buffer.from('retired-log-key-placeholder')), url: 'https://rekor.example.test', environment: 'staging', status: 'retired', publicKey: generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({ type: 'spki', format: 'pem' }), validFrom: '2025-01-01T00:00:00Z', validUntil: null },
     ],
     registries: {
@@ -103,7 +107,7 @@ async function makeTrustDir(dir, {
   const retired = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const retiredPem = retired.publicKey.export({ type: 'spki', format: 'pem' });
   const retiredId = sha256Hex(retired.publicKey.export({ type: 'spki', format: 'der' }));
-  targetsSigned.rekorLogs[1] = {
+  targetsSigned.rekorLogs[2] = {
     logId: retiredId,
     url: 'https://rekor.example.test',
     environment: 'staging',
@@ -149,7 +153,7 @@ async function makeTrustDir(dir, {
   await writeFile(path.join(dir, 'targets.json'), targetsBytes);
   await writeFile(path.join(dir, 'snapshot.json'), snapshotBytes);
   await writeFile(path.join(dir, 'timestamp.json'), timestampBytes);
-  return { root, rootBytes, targets, targetsBytes, snapshot, snapshotBytes, timestamp, timestampBytes, logId, registryPath, logPublicPem };
+  return { root, rootBytes, targets, targetsBytes, snapshot, snapshotBytes, timestamp, timestampBytes, logId, prodId, registryPath, logPublicPem };
 }
 
 function makeKeys() {
@@ -171,7 +175,7 @@ test('trust metadata: sign, load and verify root/targets/snapshot/timestamp', as
     assert.equal(verified.ok, true, JSON.stringify(verified.checks.filter((check) => !check.ok), null, 2));
     const summary = summarizeTrust(verified);
     assert.equal(summary.rootVersion, 1);
-    assert.equal(summary.logs.length, 2);
+    assert.equal(summary.logs.length, 3);
     assert.equal(summary.logs[0].environment, 'staging');
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -285,6 +289,9 @@ test('trust pins: select by logID, environment and active/retired status', async
     assert.equal(active.ok, true, JSON.stringify(active.checks));
     const wrongEnv = resolveLogPin(verified, { logId: made.logId, environment: 'production' });
     assert.equal(wrongEnv.ok, false);
+    const prodPin = resolveLogPin(verified, { logId: made.prodId, environment: 'production' });
+    assert.equal(prodPin.ok, true, JSON.stringify(prodPin.checks));
+    assert.equal(prodPin.pin.url, 'https://rekor.sigstore.dev');
     const retired = verified.targets.targets.rekorLogs.find((entry) => entry.status === 'retired');
     const retiredDefault = resolveLogPin(verified, { logId: retired.logId });
     assert.equal(retiredDefault.ok, false);

@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "manifestId": "pod:991d5a9a13cd6b020e4a2a86c24c4398d3eeb90bae03323104facc8ee30644f8",
+  "manifestFileSha256": "2be7f29596716e79202f2aa8e956c3425bb8b7285ede107ea2f534ef14ad3114",
+  "policy": {
+    "threshold": 2,
+    "roles": [
+      "reviewer",
+      "maintainer"
+    ],
+    "requireRoles": [
+      "maintainer"
+    ]
+  },
+  "createdAt": "2026-12-15T12:59:44.169Z",
+  "approvals": [
+    {
+      "payload": {
+        "v": 1,
+        "manifestId": "pod:991d5a9a13cd6b020e4a2a86c24c4398d3eeb90bae03323104facc8ee30644f8",
+        "manifestFileSha256": "2be7f29596716e79202f2aa8e956c3425bb8b7285ede107ea2f534ef14ad3114",
+        "index": 0,
+        "prev": null,
+        "policySha256": "f57b1eac5f3d32a0bdf2a54ad1b099361e852bcfc62e3b356fb125cde5e04882",
+        "by": "alice",
+        "role": "reviewer",
+        "action": "review passed: timestamp automation",
+        "scope": "release",
+        "note": "",
+        "at": "2026-12-15T12:59:44.170Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAwkesWyXtGAYSPSW4E/Rs83kT/ci89ZMnoViQPIoKXXo=",
+      "signature": "xPBzoRXAMCeIvhyUD8q552CuIXPyylJVEr30K/zUkCwkz+XhyjqsOUh+utv9Xmbbj2hXa0V1QPqAFysWEnq8Bw=="
+    },
+    {
+      "payload": {
+        "v": 1,
+        "manifestId": "pod:991d5a9a13cd6b020e4a2a86c24c4398d3eeb90bae03323104facc8ee30644f8",
+        "manifestFileSha256": "2be7f29596716e79202f2aa8e956c3425bb8b7285ede107ea2f534ef14ad3114",
+        "index": 1,
+        "prev": "2f47df7f19e6f6a87a209367d7c842e599457dafa07d1653e5c88c171a7e0ee6",
+        "policySha256": "f57b1eac5f3d32a0bdf2a54ad1b099361e852bcfc62e3b356fb125cde5e04882",
+        "by": "bob",
+        "role": "maintainer",
+        "action": "approve v0.2.2",
+        "scope": "release",
+        "note": "",
+        "at": "2026-12-15T12:59:44.420Z"
+      },
+      "publicKey": "MCowBQYDK2VwAyEAlqovJVvHdFQ813PgsswOknawVY0nvQDb7G3/ukGtnRk=",
+      "signature": "R03YB7ZvF3jYLMG3ypapyLoyQjqfxts6IK097D0jSxqJv09t91Dj+K4j+eyADq+cKoAktkHk29mB4hjuQZY6Aw=="
+    }
+  ],
+  "updatedAt": "2026-12-15T12:59:44.421Z"
+}

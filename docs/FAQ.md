@@ -88,8 +88,8 @@ Read the [threat model](THREAT-MODEL.md) for residual risks. Known limitations:
   ([TRUST-ROOT.md](TRUST-ROOT.md)); the root is currently 1-of-1 (solo
   maintainer) and production pinning is active since v0.2.1;
 - no networked witness service yet;
-- trust metadata rotation/expiry is manual; automated timestamp refresh and
-  2-of-3 custody are still open;
+- timestamp freshness is refreshed automatically by a monthly workflow PR; root,
+  targets and snapshot rotation remain manual, and 2-of-3 custody is still open;
 - `--replay` executes recorded commands and is not a sandbox.
 
 ## Which keys exist?

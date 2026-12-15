@@ -11,6 +11,27 @@ lines; see [docs/MANIFEST.md](docs/MANIFEST.md).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
+### Added
+
+- **Automated timestamp refresh**: `scripts/refresh-timestamp.mjs` re-signs
+  `trust/timestamp.json` with a higher version and a bounded expiry after
+  verifying root/targets/snapshot and hash bindings.
+- `.github/workflows/trust-timestamp.yml`: monthly check plus manual dispatch;
+  refreshes only when the timestamp has less than 45 days remaining (or when
+  forced for a drill), verifies the result, and opens a pull request instead of
+  pushing to `main`.
+- Only the timestamp role key is stored as the `POD_TRUST_TIMESTAMP_KEY`
+  Actions secret; root, targets and snapshot keys remain offline.
+
+### Changed
+
+- New timestamp window is 90 days, capped by the root and snapshot expiry;
+  refresh runs through the normal PR/required-check flow.
+- Package version bumped to `0.2.2`; trust metadata remains root v1 / targets
+  v2 / snapshot v2 / timestamp v2.
+
 ## [0.2.1] - 2026-12-15
 
 ### Added

@@ -158,6 +158,58 @@ The key hash above must be re-verified against both the Rekor API and the
 Sigstore TUF target before any rebuild; never copy a key hash from a single
 source.
 
+## Automated timestamp refresh
+
+Timestamp is the only role whose key is stored in CI. The scheduled workflow
+[`.github/workflows/trust-timestamp.yml`](../.github/workflows/trust-timestamp.yml)
+runs monthly and opens a PR when freshness is close to expiring:
+
+1. reads the `POD_TRUST_TIMESTAMP_KEY` repository secret (the timestamp PEM);
+2. runs `scripts/refresh-timestamp.mjs --days 90 --min-remaining-days 45`;
+3. the script verifies root/targets/snapshot and bindings, builds a new
+   timestamp with `version + 1`, signs it, verifies the whole bundle, then
+   writes `trust/timestamp.json`;
+4. CI verifies the refreshed metadata and opens
+   `chore/trust-timestamp-<timestamp>` as a PR (never pushes to `main`).
+
+The new expiry is capped by root and snapshot expiry, so a timestamp can never
+outlive the metadata it points at. If the current timestamp is still more than
+45 days from expiry, the script exits without changes.
+
+Manual run / drill:
+
+```bash
+# Local dry run against a copy of trust/ (does not modify the repository)
+node scripts/refresh-timestamp.mjs --key ../.pod/trust-keys/timestamp.pem \
+  --force --days 90 --dry-run
+
+# Trigger the workflow with force=true from the Actions UI or:
+#   gh workflow run trust-timestamp.yml -f force=true
+```
+
+Secret setup:
+
+```bash
+# Store the timestamp private key as a repository secret (never commit it)
+# GitHub UI: Settings -> Secrets and variables -> Actions -> New repository secret
+# Name: POD_TRUST_TIMESTAMP_KEY
+# Value: contents of .pod/trust-keys/timestamp.pem
+```
+
+If the workflow is unavailable or expired, sign manually:
+
+```bash
+node scripts/refresh-timestamp.mjs --key ../.pod/trust-keys/timestamp.pem \
+  --force --days 90
+node src/cli.mjs trust update --trust-dir trust \
+  --fingerprint "$(tr -d '[:space:]' < trust/root.fingerprint)"
+```
+
+Security boundary: only freshness is delegated to CI. A leaked timestamp key
+could refresh or freeze freshness, but cannot change Rekor pins, registry
+hashes or approver/witness identities — those require the offline targets/root
+keys. The secret is only available to the scheduled/dispatch job (not PRs).
+
 ## Key ceremony (bootstrap)
 
 The current keys were generated on the maintainer's machine and stored outside
@@ -167,7 +219,9 @@ the repository. Before calling this production-grade:
 2. record the root fingerprint in release notes / an external channel;
 3. consider a second custodian for a future 2-of-3 root;
 4. never paste private keys into CI logs or commits;
-5. rotate if a key might have leaked; old receipts remain verifiable against the
+5. timestamp key is also stored in the protected `POD_TRUST_TIMESTAMP_KEY`
+   Actions secret for scheduled refresh; rotate it via a root update if leaked;
+6. rotate if a key might have leaked; old receipts remain verifiable against the
    historical key/pin.
 
 ## What this does and does not solve

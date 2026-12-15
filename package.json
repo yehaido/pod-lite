@@ -1,6 +1,6 @@
 {
   "name": "pod-lite",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "PoD-lite — Proof of Delivery receipts for agent work: capture, seal, verify and publish tamper-evident delivery manifests.",

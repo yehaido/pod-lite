@@ -184,6 +184,15 @@ metadata before it expires).
   or `POD_LIVE_EVENTS_FILE` (validates a real DSH capture log) is set. Do not
   put live tests in the default PR workflow.
 
+## Workflow: trust timestamp refresh
+
+[`.github/workflows/trust-timestamp.yml`](../.github/workflows/trust-timestamp.yml)
+runs monthly and on manual dispatch. It uses the `POD_TRUST_TIMESTAMP_KEY`
+secret (timestamp role only), re-signs `trust/timestamp.json` when less than 45
+days remain (or when `force=true`), verifies the result with `trust update`, and
+opens a pull request. It never pushes to `main`; merge the PR through the normal
+checks. See [TRUST-ROOT.md](TRUST-ROOT.md#automated-timestamp-refresh).
+
 ## Production hardening checklist
 
 - [ ] `pod-lite trust pin` committed; CI verifies with `--require-pinned-log`.
